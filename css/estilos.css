@@ -296,3 +296,19 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 #mapa.modo-relieve .e1.punto { fill: var(--primer); } #mapa.modo-relieve .e2.punto { fill: var(--segundo); }
 #mapa.modo-relieve .e3.punto { fill: var(--tercero); } #mapa.modo-relieve .ex.punto { fill: var(--fallado); }
 #mapa.modo-relieve .etiqueta-astro { font-size: 19px; fill: #2b2418; stroke: rgba(255,255,255,.92); stroke-width: 5px; }
+
+/* Festejo al terminar Países en el mundo entero sin que falte ninguno */
+.festejo { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px;
+  padding: 24px; background: radial-gradient(circle at 50% 45%, #3f8a5a 0%, #2f6b45 55%, #1f4a30 100%); overflow: hidden; text-align: center; }
+.festejo.oculto { display: none; }
+.festejo-frase { position: relative; z-index: 1; margin: 0; font-family: Georgia, serif; font-weight: 800; color: #fff;
+  font-size: clamp(2.6rem, 9vw, 6.5rem); line-height: 1.1; text-shadow: 0 4px 0 #c77d00, 0 8px 24px rgba(0,0,0,.35);
+  animation: festejo-entra .9s cubic-bezier(.2,1.6,.4,1) both, festejo-late 1.6s ease-in-out .9s infinite alternate; }
+.btn-festejo { position: relative; z-index: 1; font-size: 1.4rem; padding: 16px 34px; background: var(--resaltado); color: var(--texto); box-shadow: 0 4px 0 #c77d00; }
+.btn-festejo:hover { background: #ffc633; }
+.confeti { position: absolute; inset: 0; pointer-events: none; }
+.confeti i { position: absolute; top: -30px; border-radius: 2px; opacity: .95; animation-name: confeti-cae; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes confeti-cae { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(110vh) rotate(720deg); } }
+@keyframes festejo-entra { 0% { transform: scale(.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes festejo-late { 0% { transform: scale(1); } 100% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .confeti i, .festejo-frase { animation: none; } }

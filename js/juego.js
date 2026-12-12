@@ -841,8 +841,38 @@
     $('fin-record').textContent = r.mejor
       ? (r.antes ? '¡Nuevo récord en este mapa!' : 'Primer resultado guardado en este mapa.')
       : 'Tu mejor resultado aquí: ' + r.antes.pct + '% en ' + formatoTiempo(r.antes.seg) + '.';
-    setTimeout(function () { $('fin').classList.remove('oculto'); $('btn-otra-vez').focus(); }, 700);
+    // Países en el mundo entero sin que falte ninguno: primero el festejo, luego el resultado
+    var festejar = juegoIdActual === 'paises' && cfgActual.id === 'mundo' && estado.fallados === 0;
+    setTimeout(function () {
+      if (festejar) mostrarFestejo();
+      else { $('fin').classList.remove('oculto'); $('btn-otra-vez').focus(); }
+    }, 700);
   }
+
+  var COLORES_CONFETI = ['#d1495b', '#ffb703', '#4f9d69', '#3d72d9', '#f0a04b', '#a8c545', '#9b5de5', '#ffffff'];
+  function mostrarFestejo() {
+    var c = $('confeti');
+    c.innerHTML = '';
+    for (var i = 0; i < 140; i++) {
+      var p = document.createElement('i');
+      p.style.left = (Math.random() * 100).toFixed(1) + '%';
+      p.style.background = COLORES_CONFETI[i % COLORES_CONFETI.length];
+      p.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
+      p.style.animationDuration = (3 + Math.random() * 3).toFixed(2) + 's';
+      p.style.width = (8 + Math.random() * 8).toFixed(0) + 'px';
+      p.style.height = (12 + Math.random() * 10).toFixed(0) + 'px';
+      c.appendChild(p);
+    }
+    $('festejo').classList.remove('oculto');
+    $('btn-festejo').focus();
+  }
+  function cerrarFestejo() {
+    if ($('festejo').classList.contains('oculto')) return;
+    $('festejo').classList.add('oculto');
+    $('confeti').innerHTML = '';
+    if (estado) { $('fin').classList.remove('oculto'); $('btn-otra-vez').focus(); }
+  }
+  $('btn-festejo').addEventListener('click', cerrarFestejo);
 
   $('btn-otra-vez').addEventListener('click', function () { $('fin').classList.add('oculto'); avisar('', ''); nuevaPartida(); });
   $('btn-menu').addEventListener('click', salirAlMenu);
@@ -870,6 +900,8 @@
 
   // ---------- Arranque ----------
   pintarInicio();
+  // Para ver el festejo sin jugar todo el mapa: abrir la página con #festejo al final
+  if (location.hash === '#festejo') mostrarFestejo();
   cargarDatos().then(pintarInicio).catch(function () { /* se avisa al empezar */ });
 
   // Para pruebas desde la consola del navegador

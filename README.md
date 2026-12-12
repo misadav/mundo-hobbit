@@ -20,6 +20,7 @@ Juego de geografía en español con varios modos de juego, todos sobre el mismo 
 - Si un país tiene varios grupos de islas (Kiribati, Palaos, Micronesia…), lleva un solo punto y una sola figura punteada que los encierra a todos.
 - Al pasar el mouse, el país, su punto y su cuadro se pintan de amarillo, para saber cuál se va a marcar.
 - Zoom con los botones **+**, **−** y **⟲**, o con la rueda del mouse. El mapa se arrastra para moverlo.
+- Si se completa **Países → El mundo entero** sin que falte ningún país (aunque alguno sea al segundo o tercer intento), sale una pantalla de festejo con confeti y la frase de la familia antes del resultado. Para verla sin jugar: abrir la página con `#festejo` al final de la dirección.
 - El mejor resultado de cada modo y mapa (porcentaje de aciertos y tiempo) se guarda en el navegador.
 - **Agua del mundo → Mares y océanos:** 31 lugares (5 océanos, 16 mares, 10 golfos, bahías y el Río de la Plata) en 5 mapas: los cinco océanos, el mundo entero, América, Europa y África, Asia y Oceanía. Los mares pequeños que no se preguntan forman parte de su océano (el Adriático y el Egeo cuentan como Mediterráneo).
 - Capitales con más de una ciudad: se usa la capital oficial y el aviso explica el resto (Bolivia: Sucre, el gobierno está en La Paz; Sudáfrica: Pretoria; Países Bajos: Ámsterdam).

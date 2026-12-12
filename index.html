@@ -7,7 +7,7 @@
   <meta name="claude:search" content="Mundo Hobbit es un juego de geografía en español: aparece el nombre de un país y hay que hacer clic en él en el mapa, o practicar las capitales. Se puede jugar con el mundo entero o por continente, con zoom, puntos grandes para los países pequeños y cuadros punteados para las islas. Parecido a un quiz de mapas o un juego de países.">
   <meta name="description" content="Mundo Hobbit: encuentra los países y aprende las capitales del mundo en el mapa. Juego de geografía en español.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/estilos.css?v=14">
+  <link rel="stylesheet" href="css/estilos.css?v=15">
 </head>
 <body>
   <!-- Pantalla de inicio -->
@@ -75,6 +75,13 @@
     <div id="opciones" class="opciones oculto" aria-label="Opciones de respuesta"></div>
   </main>
 
+  <!-- Festejo: Países, el mundo entero, sin que falte ningún país -->
+  <div id="festejo" class="festejo oculto" role="dialog" aria-modal="true" aria-labelledby="festejo-frase">
+    <div id="confeti" class="confeti" aria-hidden="true"></div>
+    <p id="festejo-frase" class="festejo-frase">¡Estaba chambita chambita!</p>
+    <button id="btn-festejo" class="btn btn-principal btn-festejo" type="button">Ver mi resultado</button>
+  </div>
+
   <!-- Resultado final -->
   <div id="fin" class="fondo-modal oculto" role="dialog" aria-modal="true" aria-labelledby="fin-titulo">
     <div class="modal">
@@ -95,11 +102,11 @@
 
   <script src="vendor/d3.min.js"></script>
   <script src="vendor/topojson-client.min.js"></script>
-  <script src="js/mapas.js?v=14"></script>
-  <script src="js/capitales.js?v=14"></script>
-  <script src="js/espacio.js?v=14"></script>
-  <script src="js/relieve.js?v=14"></script>
-  <script src="js/geometria.js?v=14"></script>
-  <script src="js/juego.js?v=14"></script>
+  <script src="js/mapas.js?v=15"></script>
+  <script src="js/capitales.js?v=15"></script>
+  <script src="js/espacio.js?v=15"></script>
+  <script src="js/relieve.js?v=15"></script>
+  <script src="js/geometria.js?v=15"></script>
+  <script src="js/juego.js?v=15"></script>
 </body>
 </html>
