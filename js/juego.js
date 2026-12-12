@@ -94,8 +94,6 @@
       ]
     }
   ];
-  // mientras se prueba, Espacio solo aparece con ?espacio en la dirección
-  if (!/espacio/.test(location.search + location.hash)) MODOS = MODOS.filter(function (m) { return m.id !== 'espacio'; });
 
   // Espacio: nombre con artículo ("el Sol", "Júpiter") y dato curioso al acertar
   function astroCon(id) { var a = ESP.ASTROS[id]; return a ? (a.a ? a.a + ' ' : '') + a.n : ''; }

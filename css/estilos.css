@@ -228,7 +228,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .contenedor-mapa:has(#mapa.modo-espacio) { background: #03040a; }
 .estrella-fondo { fill: #fff; pointer-events: none; }
 .orbita { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
-.foto-astro { pointer-events: none; }
+.foto-astro { pointer-events: none; mix-blend-mode: lighten; }
 .astro { fill: transparent; stroke: none; cursor: pointer; vector-effect: non-scaling-stroke; }
 #mapa.modo-espacio .astro.encima { stroke: var(--resaltado); stroke-width: 4; }
 .astro.e1 { stroke: var(--primer); stroke-width: 4; }
