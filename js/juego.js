@@ -48,9 +48,11 @@
         aguas = topojson.feature(topo, topo.objects.aguas);
         aguas.features.forEach(function (f) { nombres[f.id] = f.properties.n; articulos[f.id] = f.properties.a; });
         var tierra = { type: 'Feature', properties: {}, geometry: topojson.merge(topoMundo, topoMundo.objects.paises.geometries) };
+        var bordes = topojson.mesh(topo, topo.objects.aguas, function (a, b) { return a !== b; });
+        // la Antártida solo se dibuja en los mapas del mundo (en los otros se deforma en la orilla)
         fondoAgua = {
-          tierra: { type: 'FeatureCollection', features: [tierra].concat(topojson.feature(topo, topo.objects.antartida).features) },
-          bordes: topojson.mesh(topo, topo.objects.aguas, function (a, b) { return a !== b; })
+          conAntartida: { tierra: { type: 'FeatureCollection', features: [tierra].concat(topojson.feature(topo, topo.objects.antartida).features) }, bordes: bordes },
+          sinAntartida: { tierra: tierra, bordes: bordes }
         };
         return aguas;
       });
@@ -447,7 +449,7 @@
     // dejar que la pantalla se dibuje antes de calcular el mapa
     setTimeout(function () {
       (esAgua ? cargarAgua() : cargarDatos()).then(function () {
-        mapaActual = esAgua ? construirMapa(d3, aguas, cfg, [], fondoAgua) : construirMapa(d3, coleccion, cfg, SIEMPRE_PUNTO);
+        mapaActual = esAgua ? construirMapa(d3, aguas, cfg, [], cfg.antartida ? fondoAgua.conAntartida : fondoAgua.sinAntartida) : construirMapa(d3, coleccion, cfg, SIEMPRE_PUNTO);
         dibujarMapa(mapaActual);
         prepararZoom(mapaActual);
         $('cargando').classList.add('oculto');

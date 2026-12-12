@@ -154,6 +154,7 @@
       unidad: 'océanos',
       paises: enRegion('oceanos'),
       proyeccion: MUNDO_AGUA,
+      antartida: true,
       extension: [[-168.99, -80], [190.99, 84]],
       umbralPunto: 0,
       radioPunto: 6
@@ -164,6 +165,7 @@
       descripcion: 'Todos los océanos, mares y golfos',
       paises: function () { return true; },
       proyeccion: MUNDO_AGUA,
+      antartida: true,
       extension: [[-168.99, -80], [190.99, 84]],
       umbralPunto: 9,
       radioPunto: 6
