@@ -274,3 +274,25 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 /* Espacio: galaxias y nebulosas (foto real y cuatro botones) */
 .foto-galaxia { opacity: 0; transition: opacity .4s ease; pointer-events: none; }
 .foto-galaxia.lista { opacity: 1; }
+
+/* Relieve: cordilleras y desiertos (zonas) y montañas y volcanes (puntos) */
+#mapa.modo-relieve .fondo-mar { fill: #a9d3e6; }
+.contenedor-mapa:has(#mapa.modo-relieve) .credito { color: rgba(30,40,50,.7); }
+.tierra-relieve { fill: #f1e8d2; stroke: #b9a98a; stroke-width: 0.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; pointer-events: none; }
+.fronteras-relieve { fill: none; stroke: rgba(110,90,60,.28); stroke-width: 0.6; vector-effect: non-scaling-stroke; pointer-events: none; }
+.cordillera-fondo { fill: rgba(150,110,70,.28); stroke: none; pointer-events: none; }
+.toque-relieve { fill: transparent; stroke: transparent; stroke-width: 16; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer; }
+.zona-relieve { stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer; }
+.zona-relieve.cordillera { fill: #a87b4f; stroke: #6e4a29; }
+.zona-relieve.desierto { fill: #e8b24f; stroke: #a8761f; }
+.zona-relieve.encima { fill: var(--resaltado); stroke: #000; stroke-width: 2.5; }
+.zona-relieve.e1 { fill: var(--primer); } .zona-relieve.e2 { fill: var(--segundo); }
+.zona-relieve.e3 { fill: var(--tercero); } .zona-relieve.ex { fill: var(--fallado); }
+.zona-relieve.e1.encima, .zona-relieve.e2.encima, .zona-relieve.e3.encima, .zona-relieve.ex.encima { fill: var(--resaltado); }
+.zona-relieve.mostrar { stroke-width: 3; animation: parpadeo .55s ease-in-out infinite alternate; }
+.zona-relieve.toque-mal { fill: #f7b1ba !important; }
+#mapa.modo-relieve .punto { fill: #fff; stroke: #5b3d1e; stroke-width: 2.5; }
+#mapa.modo-relieve .punto.encima { fill: var(--resaltado); stroke: #000; }
+#mapa.modo-relieve .e1.punto { fill: var(--primer); } #mapa.modo-relieve .e2.punto { fill: var(--segundo); }
+#mapa.modo-relieve .e3.punto { fill: var(--tercero); } #mapa.modo-relieve .ex.punto { fill: var(--fallado); }
+#mapa.modo-relieve .etiqueta-astro { font-size: 19px; fill: #2b2418; stroke: rgba(255,255,255,.92); stroke-width: 5px; }

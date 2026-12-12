@@ -8,6 +8,7 @@
   var construirMapa = window.MundoGeometria.construirMapa;
   var CAP = window.MundoCapitales;
   var ESP = window.MundoEspacio;
+  var REL = window.MundoRelieve;
   var CLAVE_RECORDS = 'mundoHobbit.records.v1';
   var CLAVE_MODO = 'mundoHobbit.modo.v1';
   var INTENTOS = 3;
@@ -87,6 +88,16 @@
       ]
     },
     {
+      id: 'relieve', nombre: 'Relieve', descripcion: 'Cordilleras, desiertos, las montañas más altas y volcanes famosos.',
+      pregunta: '¿Qué quieres buscar?',
+      variantes: [
+        { id: 'cordilleras', nombre: 'Cordilleras', descripcion: 'Te digo una cordillera y la tocas en el mapa.' },
+        { id: 'desiertos', nombre: 'Desiertos', descripcion: 'Te digo un desierto y lo tocas en el mapa.' },
+        { id: 'montanas', nombre: 'Montañas más altas', descripcion: 'Te digo una montaña y tocas su punto en el mapa.' },
+        { id: 'volcanes', nombre: 'Volcanes famosos', descripcion: 'Te digo un volcán y tocas su punto en el mapa.' }
+      ]
+    },
+    {
       id: 'espacio', nombre: 'Espacio', descripcion: 'Planetas, estrellas, constelaciones y galaxias, con fotos reales.',
       pregunta: '¿Qué quieres buscar?',
       variantes: [
@@ -103,6 +114,28 @@
   function astroNegrita(id) { var a = ESP.ASTROS[id]; return a ? (a.a ? a.a + ' ' : '') + negrita(a.n) : ''; }
   function esSon(id) { var a = ESP.ASTROS[id]; return a && a.pl ? 'son' : 'es'; }
   function notaEspacio(id) { return ESP.NOTAS[id] ? ' ' + texto(ESP.NOTAS[id]) : ''; }
+
+  // Relieve: nombre con artículo ("los Andes", "el Everest") y dato curioso al acertar
+  function lugarCon(id) { var l = REL.LUGARES[id]; return l ? l.a + ' ' + l.n : ''; }
+  function lugarNegrita(id) { var l = REL.LUGARES[id]; return l ? l.a + ' ' + negrita(l.n) : ''; }
+  function esoEs(id) { return REL.LUGARES[id] && REL.LUGARES[id].pl ? 'Esos son ' : 'Eso es '; }
+  function notaRelieve(id) { return REL.LUGARES[id] && REL.LUGARES[id].nota ? ' ' + texto(REL.LUGARES[id].nota) : ''; }
+  function juegoRelieve(titulo, unidad, mapas, todos) {
+    return {
+      titulo: titulo, respuesta: 'mapa', etiqueta: 'Busca:', unidad: unidad,
+      mapas: mapas, escena: REL.escena, cargar: REL.cargar, esperaAcierto: 4200, credito: REL.CREDITO, clase: 'modo-relieve',
+      pregunta: function (id) { return mayuscula(lugarCon(id)); },
+      acierto: function (id) { return '¡Muy bien! ' + esoEs(id) + lugarNegrita(id) + '.' + notaRelieve(id); },
+      fallo: function (id, buscado, quedan) { return esoEs(id) + lugarNegrita(id) + '. ' + quedanTexto(quedan); },
+      revelar: function (buscado, ultimo) {
+        var esta = REL.LUGARES[buscado].pl ? ' están' : ' está';
+        return esoEs(ultimo) + lugarNegrita(ultimo) + '. ' + mayuscula(lugarNegrita(buscado)) + esta + ' aquí, donde parpadea en rojo.';
+      },
+      detalleFin: function (bien, total, ayuda) {
+        return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ' + todos);
+      }
+    };
+  }
 
   // Datos curiosos que se muestran al acertar en el modo del agua
   var NOTAS_AGUA = {
@@ -124,6 +157,10 @@
   }
 
   var JUEGOS = {
+    cordilleras: juegoRelieve('Cordilleras', 'cordilleras', REL.MAPAS_CORDILLERAS, '¡Todas!'),
+    desiertos: juegoRelieve('Desiertos', 'desiertos', REL.MAPAS_DESIERTOS, '¡Todos!'),
+    montanas: juegoRelieve('Montañas más altas', 'montañas', REL.MAPAS_MONTANAS, '¡Todas!'),
+    volcanes: juegoRelieve('Volcanes famosos', 'volcanes', REL.MAPAS_VOLCANES, '¡Todos!'),
     paises: {
       titulo: 'Países', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'países',
       pregunta: function (id) { return nombreDe(id); },
@@ -532,6 +569,7 @@
     var esAgua = juegoActual.datos === 'agua';
     svg.classList.toggle('modo-agua', esAgua);
     svg.classList.toggle('modo-espacio', juegoActual.clase === 'modo-espacio');
+    svg.classList.toggle('modo-relieve', juegoActual.clase === 'modo-relieve');
     $('credito').textContent = juegoActual.credito || '';
     $('credito').classList.toggle('oculto', !juegoActual.credito && !juegoActual.alPreguntar);
     mostrarPantalla('juego');

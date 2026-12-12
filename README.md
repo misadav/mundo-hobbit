@@ -6,6 +6,7 @@ Juego de geografía en español con varios modos de juego, todos sobre el mismo 
 - **Capitales, busca el país:** aparece una capital y hay que hacer clic en su país.
 - **Capitales, elige la capital:** un país se marca en azul y hay que elegir su capital entre cuatro botones (las opciones falsas son de países vecinos).
 - **Agua del mundo:** océanos, mares y golfos.
+- **Relieve:** cordilleras (21) y desiertos (14) como zonas del mapa, y las montañas más altas (12) y volcanes famosos (17) como puntos. Cada acierto muestra un dato curioso.
 - **Espacio:** sistema solar (planetas, lunas y Plutón con fotos reales), constelaciones y estrellas brillantes en un cielo de noche, y galaxias y nebulosas (foto real y cuatro botones). Cada acierto muestra un dato curioso.
 
 ## Cómo se juega
@@ -33,10 +34,12 @@ css/estilos.css       colores y tamaños
 js/mapas.js           los 9 mapas: qué países entran, proyección, puntos y cuadros
 js/capitales.js       capitales en español, notas y regiones para las opciones falsas
 js/geometria.js       calcula el dibujo: países, puntos y cuadros sin que se encimen
+js/relieve.js         sección Relieve: cordilleras, desiertos, montañas, volcanes, mapas y datos curiosos
 js/espacio.js         sección Espacio: astros, constelaciones, estrellas, galaxias, fotos y datos curiosos
 js/juego.js           pantallas, modos de juego (MODOS y JUEGOS), zoom, preguntas, puntaje, tiempo y récords
 data/mundo.json       fronteras de los países (TopoJSON) con nombres en español
 data/agua.json        océanos, mares y golfos (TopoJSON) y la Antártida
+data/relieve.json     zonas de las cordilleras y los desiertos (GeoJSON)
 data/cielo.json       estrellas, líneas de las 88 constelaciones y Vía Láctea
 vendor/               D3 y topojson-client (copias locales)
 herramientas/         script para regenerar data/mundo.json (no hace falta para jugar)
@@ -71,6 +74,12 @@ curl -LO https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/g
 node construir-agua.js ne_50m_geography_marine_polys.geojson ne_50m_admin_0_countries.geojson ../data/agua.json
 ```
 
+Para el relieve, bajar `ne_50m_geography_regions_polys.geojson` y `ne_10m_geography_regions_polys.geojson` de la misma carpeta de Natural Earth y correr:
+
+```
+python3 herramientas/construir-relieve.py CARPETA data/relieve.json
+```
+
 Para el cielo, bajar `stars.6.json`, `constellations.lines.json` y `mw.json` de https://github.com/ofrohn/d3-celestial/tree/master/data a una carpeta y correr:
 
 ```
@@ -90,7 +99,7 @@ Como es una página estática, se puede pasar tal cual a Vercel. Para guardar el
 
 ## Créditos
 
-- Mapa: [Natural Earth](https://www.naturalearthdata.com/), escala 1:50 millones, dominio público.
+- Mapa, cordilleras y desiertos: [Natural Earth](https://www.naturalearthdata.com/), escalas 1:50 y 1:10 millones, dominio público.
 - [D3](https://d3js.org/) y [topojson-client](https://github.com/topojson/topojson-client), licencia ISC (ver `vendor/`).
 - Cielo: datos de [d3-celestial](https://github.com/ofrohn/d3-celestial) de Olaf Frohn (licencia BSD de 3 cláusulas, Copyright (c) 2015, Olaf Frohn), basados en el catálogo Hipparcos.
 - Fotos del espacio: se cargan desde [Wikimedia Commons](https://commons.wikimedia.org/). La página muestra el crédito en la esquina de abajo.
