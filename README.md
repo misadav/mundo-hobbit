@@ -45,6 +45,7 @@ y abrir http://localhost:8000
 - **Qué países llevan punto siempre:** `SIEMPRE_PUNTO` en `js/mapas.js`.
 - **Tamaño de los puntos:** `radioPunto` de cada mapa en `js/mapas.js` (en píxeles de la pantalla).
 - **Colores:** variables al inicio de `css/estilos.css`.
+- **Después de cambiar CSS o JS:** subir el número `?v=` en las etiquetas de `index.html`, para que los navegadores no usen la versión vieja guardada.
 
 ### Regenerar el mapa
 
