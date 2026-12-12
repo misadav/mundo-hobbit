@@ -292,7 +292,7 @@
   var temporizadorAviso = null;
   function avisar(html, tipo) {
     var a = $('aviso');
-    a.innerHTML = html;
+    a.innerHTML = '<span>' + html + '</span>'; // un solo bloque, para que flex no se coma los espacios
     a.className = 'aviso' + (tipo ? ' ' + tipo : '');
     clearTimeout(temporizadorAviso);
   }
