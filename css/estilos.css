@@ -209,3 +209,16 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
   .opcion { font-size: 1.2rem; min-height: 64px; }
   .portada h1 { font-size: 2.2rem; }
 }
+
+/* Agua del mundo: se tocan los mares; la tierra va encima y no se toca */
+#mapa.modo-agua .fondo-mar { fill: #7fb6cf; }
+#mapa.modo-agua .pais { fill: #9ccbe0; stroke: none; }
+#mapa.modo-agua .pais.jugable { fill: #7fb6cf; }
+#mapa.modo-agua .pais.jugable.encima { fill: var(--resaltado); }
+#mapa.modo-agua .e1.pais { fill: var(--primer); }
+#mapa.modo-agua .e2.pais { fill: var(--segundo); }
+#mapa.modo-agua .e3.pais { fill: var(--tercero); }
+#mapa.modo-agua .ex.pais { fill: var(--fallado); }
+#mapa.modo-agua .e1.encima.pais, #mapa.modo-agua .e2.encima.pais, #mapa.modo-agua .e3.encima.pais, #mapa.modo-agua .ex.encima.pais { fill: var(--resaltado); }
+.bordes-agua { fill: none; stroke: #3f7995; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.tierra-fondo { fill: var(--tierra); stroke: var(--borde); stroke-width: 0.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; pointer-events: none; }

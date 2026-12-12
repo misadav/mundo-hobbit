@@ -18,6 +18,7 @@ Juego de geografía en español con varios modos de juego, todos sobre el mismo 
 - Al pasar el mouse, el país, su punto y su cuadro se pintan de amarillo, para saber cuál se va a marcar.
 - Zoom con los botones **+**, **−** y **⟲**, o con la rueda del mouse. El mapa se arrastra para moverlo.
 - El mejor resultado de cada modo y mapa (porcentaje de aciertos y tiempo) se guarda en el navegador.
+- **Agua del mundo → Mares y océanos:** 31 lugares (5 océanos, 16 mares, 10 golfos, bahías y el Río de la Plata) en 5 mapas: los cinco océanos, el mundo entero, América, Europa y África, Asia y Oceanía. Los mares pequeños que no se preguntan forman parte de su océano (el Adriático y el Egeo cuentan como Mediterráneo).
 - Capitales con más de una ciudad: se usa la capital oficial y el aviso explica el resto (Bolivia: Sucre, el gobierno está en La Paz; Sudáfrica: Pretoria; Países Bajos: Ámsterdam).
 
 ## Cómo está hecho
@@ -32,6 +33,7 @@ js/capitales.js       capitales en español, notas y regiones para las opciones 
 js/geometria.js       calcula el dibujo: países, puntos y cuadros sin que se encimen
 js/juego.js           pantallas, modos de juego (MODOS y JUEGOS), zoom, preguntas, puntaje, tiempo y récords
 data/mundo.json       fronteras de los países (TopoJSON) con nombres en español
+data/agua.json        océanos, mares y golfos (TopoJSON) y la Antártida
 vendor/               D3 y topojson-client (copias locales)
 herramientas/         script para regenerar data/mundo.json (no hace falta para jugar)
 ```
@@ -61,7 +63,11 @@ cd herramientas
 npm install
 curl -LO https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson
 node construir-datos.js ne_50m_admin_0_countries.geojson ../data/mundo.json
+curl -LO https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_geography_marine_polys.geojson
+node construir-agua.js ne_50m_geography_marine_polys.geojson ne_50m_admin_0_countries.geojson ../data/agua.json
 ```
+
+En `herramientas/construir-agua.js`, `AGUAS` dice qué se pregunta y en qué mapas, y `ASIGNAR` a qué masa de agua pertenece cada polígono de Natural Earth.
 
 ### Agregar un modo de juego
 

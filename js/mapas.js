@@ -140,7 +140,67 @@
     }
   ];
 
-  var exportar = { MAPAS: MAPAS, SIEMPRE_PUNTO: SIEMPRE_PUNTO };
+  // Mapas de "Agua del mundo": paises(p) aquí recibe las propiedades de una masa de agua
+  function enRegion(id) {
+    return function (p) { return p.r.indexOf(id) !== -1; };
+  }
+  var MUNDO_AGUA = function (d3) { return d3.geoNaturalEarth1().rotate([-11, 0]); };
+
+  var MAPAS_AGUA = [
+    {
+      id: 'oceanos',
+      nombre: 'Los cinco océanos',
+      descripcion: 'Para empezar: el mundo entero, solo los océanos',
+      unidad: 'océanos',
+      paises: enRegion('oceanos'),
+      proyeccion: MUNDO_AGUA,
+      extension: [[-168.99, -80], [190.99, 84]],
+      umbralPunto: 0,
+      radioPunto: 6
+    },
+    {
+      id: 'mundo',
+      nombre: 'El mundo entero',
+      descripcion: 'Todos los océanos, mares y golfos',
+      paises: function () { return true; },
+      proyeccion: MUNDO_AGUA,
+      extension: [[-168.99, -80], [190.99, 84]],
+      umbralPunto: 9,
+      radioPunto: 6
+    },
+    {
+      id: 'america',
+      nombre: 'América',
+      descripcion: 'Del océano Ártico al Río de la Plata',
+      paises: enRegion('america'),
+      proyeccion: function (d3) { return d3.geoConicEqualArea().rotate([82, 0]).parallels([-20, 40]); },
+      extension: [[-172, -58], [-28, 76]],
+      umbralPunto: 12,
+      radioPunto: 8
+    },
+    {
+      id: 'europa-africa',
+      nombre: 'Europa y África',
+      descripcion: 'Del mar del Norte al golfo de Guinea',
+      paises: enRegion('europa-africa'),
+      proyeccion: function (d3) { return d3.geoConicEqualArea().rotate([-15, 0]).parallels([0, 50]); },
+      extension: [[-32, -38], [64, 74]],
+      umbralPunto: 12,
+      radioPunto: 8
+    },
+    {
+      id: 'asia-oceania',
+      nombre: 'Asia y Oceanía',
+      descripcion: 'Del golfo Pérsico al mar de Tasmania',
+      paises: enRegion('asia-oceania'),
+      proyeccion: function (d3) { return d3.geoMercator().rotate([-115, 0]); },
+      extension: [[40, -50], [192, 64]],
+      umbralPunto: 12,
+      radioPunto: 8
+    }
+  ];
+
+  var exportar = { MAPAS: MAPAS, MAPAS_AGUA: MAPAS_AGUA, SIEMPRE_PUNTO: SIEMPRE_PUNTO };
   if (typeof module === 'object' && module.exports) module.exports = exportar;
   else raiz.MundoMapas = exportar;
 })(this);

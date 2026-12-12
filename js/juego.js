@@ -3,6 +3,7 @@
   'use strict';
 
   var MAPAS = window.MundoMapas.MAPAS;
+  var MAPAS_AGUA = window.MundoMapas.MAPAS_AGUA;
   var SIEMPRE_PUNTO = window.MundoMapas.SIEMPRE_PUNTO;
   var construirMapa = window.MundoGeometria.construirMapa;
   var CAP = window.MundoCapitales;
@@ -15,20 +16,47 @@
 
   // ---------- Datos del mapa ----------
   var coleccion = null;     // países (GeoJSON)
+  var topoMundo = null;     // países (TopoJSON), para armar la tierra del modo del agua
   var nombres = {};         // id -> nombre en español
+  var articulos = {};       // id -> 'el' o 'la' (solo para el agua)
   var cargaDatos = null;
+  var aguas = null;         // océanos, mares y golfos (GeoJSON)
+  var fondoAgua = null;     // tierra y líneas entre mares, que se dibujan encima
+  var cargaAgua = null;
 
   function cargarDatos() {
     if (!cargaDatos) {
       cargaDatos = fetch('data/mundo.json')
         .then(function (r) { if (!r.ok) throw new Error('No se pudo cargar el mapa'); return r.json(); })
         .then(function (topo) {
+          topoMundo = topo;
           coleccion = topojson.feature(topo, topo.objects.paises);
           coleccion.features.forEach(function (f) { nombres[f.id] = f.properties.n; continente[f.id] = f.properties.c; });
           return coleccion;
         });
     }
     return cargaDatos;
+  }
+
+  function cargarAgua() {
+    if (!cargaAgua) {
+      cargaAgua = Promise.all([cargarDatos(), fetch('data/agua.json').then(function (r) {
+        if (!r.ok) throw new Error('No se pudo cargar el mapa del agua');
+        return r.json();
+      })]).then(function (res) {
+        var topo = res[1];
+        aguas = topojson.feature(topo, topo.objects.aguas);
+        aguas.features.forEach(function (f) { nombres[f.id] = f.properties.n; articulos[f.id] = f.properties.a; });
+        var tierra = { type: 'Feature', properties: {}, geometry: topojson.merge(topoMundo, topoMundo.objects.paises.geometries) };
+        fondoAgua = {
+          tierra: { type: 'FeatureCollection', features: [tierra].concat(topojson.feature(topo, topo.objects.antartida).features) },
+          bordes: topojson.mesh(topo, topo.objects.aguas, function (a, b) { return a !== b; })
+        };
+        return aguas;
+      });
+      cargaAgua.catch(function () { cargaAgua = null; });
+    }
+    return cargaAgua;
   }
 
   var continente = {};       // id -> continente
@@ -42,12 +70,31 @@
     { id: 'paises', nombre: 'Países', descripcion: 'Te digo un país y lo buscas en el mapa.', juego: 'paises' },
     {
       id: 'capitales', nombre: 'Capitales', descripcion: 'Aprende la capital de cada país.',
+      pregunta: '¿Cómo quieres jugar las capitales?',
       variantes: [
         { id: 'capitales-buscar', nombre: 'Busca el país', descripcion: 'Te digo una capital y tocas su país en el mapa.' },
         { id: 'capitales-elegir', nombre: 'Elige la capital', descripcion: 'Te marco un país en azul y eliges su capital entre cuatro botones.' }
       ]
+    },
+    {
+      id: 'agua', nombre: 'Agua del mundo', descripcion: 'Océanos, mares y golfos. Pronto, más.',
+      pregunta: '¿Qué quieres buscar?',
+      variantes: [
+        { id: 'mares-oceanos', nombre: 'Mares y océanos', descripcion: 'Te digo un océano, un mar o un golfo y lo tocas en el mapa.' }
+      ]
     }
   ];
+
+  // Datos curiosos que se muestran al acertar en el modo del agua
+  var NOTAS_AGUA = {
+    pacifico: 'es el océano más grande y más profundo del mundo',
+    antartico: 'también se llama océano Austral',
+    caspio: 'en realidad es el lago más grande del mundo',
+    plata: 'es donde desembocan los ríos Paraná y Uruguay'
+  };
+  function conArticulo(id) { return articulos[id] ? articulos[id] + ' ' : ''; }
+  function mayuscula(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
+  function notaAgua(id) { return NOTAS_AGUA[id] ? ' ' + mayuscula(conArticulo(id)) + texto(nombreDe(id)) + ' ' + texto(NOTAS_AGUA[id]) + '.' : ''; }
 
   function conNota(id) {
     var n = CAP.NOTAS[id];
@@ -103,6 +150,20 @@
       detalleFin: function (bien, total, ayuda) {
         return 'Acertaste ' + bien + ' de ' + total + ' capitales' + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todas!');
       }
+    },
+    'mares-oceanos': {
+      titulo: 'Mares y océanos', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'mares y océanos',
+      datos: 'agua', mapas: MAPAS_AGUA,
+      pregunta: function (id) { return mayuscula(nombreDe(id)); },
+      acierto: function (id) { return '¡Muy bien! Eso es ' + conArticulo(id) + negrita(nombreDe(id)) + '.' + notaAgua(id); },
+      fallo: function (id, buscado, quedan) { return 'Eso es ' + conArticulo(id) + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan); },
+      revelar: function (buscado, ultimo) {
+        return 'Eso es ' + conArticulo(ultimo) + negrita(nombreDe(ultimo)) + '. ' + mayuscula(conArticulo(buscado)) +
+          negrita(nombreDe(buscado)) + ' está aquí, donde parpadea en rojo.';
+      },
+      detalleFin: function (bien, total, ayuda) {
+        return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todos!');
+      }
     }
   };
 
@@ -111,7 +172,9 @@
   function leerEleccion() {
     var e = null;
     try { e = JSON.parse(localStorage.getItem(CLAVE_MODO)); } catch (err) { /* nada */ }
-    if (!e || !buscarModo(e.modo)) e = { modo: 'paises', variante: 'capitales-buscar' };
+    if (!e || !buscarModo(e.modo)) e = { modo: 'paises' };
+    if (!e.variantes) e.variantes = {};
+    if (e.variante && !e.variantes.capitales) e.variantes.capitales = e.variante; // versión anterior
     return e;
   }
   function guardarEleccion() {
@@ -121,7 +184,8 @@
   function juegoElegido() {
     var m = buscarModo(eleccion.modo);
     if (!m.variantes) return m.juego;
-    return m.variantes.some(function (v) { return v.id === eleccion.variante; }) ? eleccion.variante : m.variantes[0].id;
+    var v = eleccion.variantes[m.id];
+    return m.variantes.some(function (x) { return x.id === v; }) ? v : m.variantes[0].id;
   }
   function claveRecord(juegoId, mapaId) { return juegoId === 'paises' ? mapaId : juegoId + ':' + mapaId; }
 
@@ -151,9 +215,9 @@
   }
 
   // ---------- Pantalla de inicio ----------
-  function contarPaises(cfg) {
-    if (!coleccion) return null;
-    return coleccion.features.filter(function (f) { return f.properties.p && cfg.paises(f.properties); }).length;
+  function contarPaises(cfg, col) {
+    if (!col) return null;
+    return col.features.filter(function (f) { return f.properties.p && cfg.paises(f.properties); }).length;
   }
 
   function tarjetaOpcion(nombre, descripcion, elegida, alTocar) {
@@ -182,11 +246,11 @@
     listaV.innerHTML = '';
     if (modo.variantes) {
       bloque.classList.remove('oculto');
-      $('titulo-variantes').textContent = '2. ¿Cómo quieres jugar las ' + modo.nombre.toLowerCase() + '?';
+      $('titulo-variantes').textContent = '2. ' + modo.pregunta;
       var actual = juegoElegido();
       modo.variantes.forEach(function (v) {
         listaV.appendChild(tarjetaOpcion(v.nombre, v.descripcion, actual === v.id, function () {
-          eleccion.variante = v.id; guardarEleccion(); pintarInicio();
+          eleccion.variantes[modo.id] = v.id; guardarEleccion(); pintarInicio();
         }));
       });
       $('titulo-mapas').textContent = '3. ¿Qué mapa quieres jugar?';
@@ -203,18 +267,20 @@
     var lista = $('lista-mapas');
     var records = leerRecords();
     lista.innerHTML = '';
-    MAPAS.forEach(function (cfg) {
+    var esAgua = juego.datos === 'agua';
+    if (esAgua && !aguas) cargarAgua().then(pintarInicio).catch(function () { /* se avisa al empezar */ });
+    (juego.mapas || MAPAS).forEach(function (cfg) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'tarjeta-mapa';
-      var n = contarPaises(cfg);
+      var n = contarPaises(cfg, esAgua ? aguas : coleccion);
       var rec = records[claveRecord(juegoId, cfg.id)];
       b.innerHTML =
         '<span class="nombre"></span>' +
         '<span class="detalle"></span>' +
         '<span class="record' + (rec ? '' : ' vacio') + '"></span>';
       b.querySelector('.nombre').textContent = cfg.nombre;
-      b.querySelector('.detalle').textContent = (n ? n + ' ' + juego.unidad + ' · ' : '') + cfg.descripcion;
+      b.querySelector('.detalle').textContent = (n ? n + ' ' + (cfg.unidad || juego.unidad) + ' · ' : '') + cfg.descripcion;
       b.querySelector('.record').textContent = rec
         ? 'Mejor resultado: ' + rec.pct + '% en ' + formatoTiempo(rec.seg)
         : 'Todavía sin jugar';
@@ -271,6 +337,9 @@
         var el = crear('path', { d: p.d, 'class': 'pais' + (p.jugable ? ' jugable' : ''), 'data-id': p.id }, gTierra);
         if (p.jugable) registrar(p.id, el);
       });
+      // modo del agua: líneas entre mares y la tierra encima (no se tocan)
+      if (z.bordes) crear('path', { d: z.bordes, 'class': 'bordes-agua' }, g);
+      if (z.tierra) crear('path', { d: z.tierra, 'class': 'tierra-fondo' }, g);
       if (z.recuadro) {
         var rr = z.recuadro.rect;
         var tf = crear('rect', { x: rr[0] + 6, y: rr[1] + 6, height: 24, rx: 5, 'class': 'recuadro-titulo-fondo' }, g);
@@ -369,14 +438,16 @@
     $('opciones').classList.toggle('oculto', juegoActual.respuesta !== 'botones');
     $('opciones').innerHTML = '';
     svg.classList.toggle('solo-ver', juegoActual.respuesta !== 'mapa');
+    var esAgua = juegoActual.datos === 'agua';
+    svg.classList.toggle('modo-agua', esAgua);
     mostrarPantalla('juego');
     $('fin').classList.add('oculto');
     $('cargando').classList.remove('oculto');
     avisar('', '');
     // dejar que la pantalla se dibuje antes de calcular el mapa
     setTimeout(function () {
-      cargarDatos().then(function () {
-        mapaActual = construirMapa(d3, coleccion, cfg, SIEMPRE_PUNTO);
+      (esAgua ? cargarAgua() : cargarDatos()).then(function () {
+        mapaActual = esAgua ? construirMapa(d3, aguas, cfg, [], fondoAgua) : construirMapa(d3, coleccion, cfg, SIEMPRE_PUNTO);
         dibujarMapa(mapaActual);
         prepararZoom(mapaActual);
         $('cargando').classList.add('oculto');
@@ -511,7 +582,7 @@
     return s.innerHTML;
   }
   function negrita(t) { return '<strong>' + texto(t) + '</strong>'; }
-  function nombreSeguro(id) { return negrita(nombreDe(id)); }
+  function nombreSeguro(id) { return conArticulo(id) + negrita(nombreDe(id)); }
 
   svg.addEventListener('click', function (ev) {
     if (!estado || estado.bloqueado || estado.terminado) return;

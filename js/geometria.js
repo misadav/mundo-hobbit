@@ -167,7 +167,8 @@
   }
 
   // Arma todo lo que se dibuja para un mapa
-  function construirMapa(d3, coleccion, cfg, siempre) {
+  // fondo (opcional): { tierra, bordes } que se dibujan encima sin poder tocarse (para el modo del agua)
+  function construirMapa(d3, coleccion, cfg, siempre, fondo) {
     var W = ANCHO;
     var proy = cfg.proyeccion(d3).fitWidth(W, bordeExtension(cfg.extension));
     var bb = d3.geoPath(proy).bounds(bordeExtension(cfg.extension));
@@ -216,6 +217,12 @@
       proyeccion: proy, rect: banda ? [0, 0, W, Hmapa] : rectPrincipal, esJugable: esJugable, conCajas: cfg.cajas,
       umbralCaja: cfg.umbralCaja || 0, umbralPunto: cfg.umbralPunto, sinPunto: enRecuadro, siempre: siempreSet
     });
+
+    if (fondo) {
+      var rutaFondo = d3.geoPath(proy);
+      principal.tierra = fondo.tierra ? rutaFondo(fondo.tierra) : null;
+      principal.bordes = fondo.bordes ? rutaFondo(fondo.bordes) : null;
+    }
 
     return {
       W: W, H: H, Hmapa: Hmapa,
