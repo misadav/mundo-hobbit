@@ -59,6 +59,19 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .tarjeta-mapa .detalle { font-size: 1rem; color: #5d5240; }
 .tarjeta-mapa .record { font-size: 0.95rem; color: var(--cafe); margin-top: 4px; }
 .tarjeta-mapa .record.vacio { color: #8f8570; }
+.lista-modos { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.tarjeta-modo {
+  font: inherit; text-align: left; cursor: pointer; position: relative;
+  background: #fff; border: 3px solid #e3d7b5; border-radius: 16px;
+  padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 6px;
+  transition: border-color .15s, transform .15s, box-shadow .15s, background .15s;
+}
+.tarjeta-modo:hover { border-color: var(--verde); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+.tarjeta-modo .nombre { font-size: 1.5rem; font-weight: 800; color: var(--verde); }
+.tarjeta-modo .detalle { font-size: 1.05rem; color: #5d5240; line-height: 1.4; }
+.tarjeta-modo .marca { display: none; position: absolute; top: 12px; right: 14px; font-size: .9rem; font-weight: 700; color: #fff; background: var(--verde); border-radius: 999px; padding: 3px 10px; }
+.tarjeta-modo.elegida { border-color: var(--verde); background: var(--verde-claro); box-shadow: 0 0 0 2px var(--verde) inset; }
+.tarjeta-modo.elegida .marca { display: inline-block; }
 .como-se-juega { margin-top: 36px; background: #fff; border-radius: 16px; padding: 8px 24px 16px; border: 2px solid #ece3c8; }
 .como-se-juega h2 { font-size: 1.3rem; }
 .como-se-juega li { margin: 8px 0; line-height: 1.45; }
@@ -131,6 +144,40 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .ex.pais { fill: var(--fallado); } .ex.punto { fill: var(--fallado); } .ex.caja { fill: rgba(209,73,91,.35); }
 .e1.encima.pais, .e2.encima.pais, .e3.encima.pais, .ex.encima.pais { fill: var(--resaltado); }
 
+/* capitales: el país de la pregunta, marcado en azul */
+.objetivo.pais { fill: #3d72d9; animation: latido 1.2s ease-in-out infinite alternate; }
+.objetivo.punto { fill: #3d72d9; }
+.objetivo.caja { fill: rgba(61,114,217,.35); stroke: #1f4fa8; stroke-width: 2.5; stroke-dasharray: none; }
+@keyframes latido { 0% { fill: #3d72d9; } 100% { fill: #7ea6f0; } }
+.anillo.anillo-objetivo { stroke: #1f4fa8; }
+#mapa.solo-ver .pais.jugable, #mapa.solo-ver .caja, #mapa.solo-ver .punto-toque { cursor: grab; }
+
+/* botones con las cuatro capitales */
+.opciones {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  padding: 12px 18px; background: var(--papel); border-top: 3px solid #e3d7b5;
+}
+.opcion {
+  font: inherit; font-size: 1.45rem; font-weight: 700; min-height: 78px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center;
+  background: #fff; color: var(--texto); border: 3px solid var(--verde); border-radius: 16px; padding: 8px 14px;
+  transition: background .15s, transform .1s;
+}
+.opcion:hover:not(:disabled) { background: var(--verde-claro); transform: translateY(-1px); }
+.opcion .tecla {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--verde); color: #fff;
+  font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center;
+}
+.opcion:disabled { cursor: default; }
+.opcion.incorrecta { background: #fde4e6; border-color: var(--fallado); color: #8a2433; text-decoration: line-through; }
+.opcion.incorrecta .tecla { background: var(--fallado); }
+.opcion.correcta { background: var(--primer); border-color: var(--verde); color: #fff; }
+.opcion.correcta .tecla { background: #fff; color: var(--verde); }
+.opcion.revelada { animation: brillo .55s ease-in-out infinite alternate; border-color: var(--verde); }
+.opcion.revelada .tecla { background: var(--verde); }
+@keyframes brillo { 0% { background: #fff; } 100% { background: #bfe3c9; } }
+.opcion:disabled:not(.correcta):not(.incorrecta):not(.revelada) { opacity: .6; }
+
 /* mostrar el país correcto después de 3 intentos */
 .mostrar.pais { animation: parpadeo .55s ease-in-out infinite alternate; }
 .mostrar.punto { animation: parpadeo .55s ease-in-out infinite alternate; }
@@ -158,5 +205,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
   :root { font-size: 16px; }
   .barra { flex-wrap: wrap; justify-content: center; }
   .pais-buscado { font-size: 1.5rem; }
+  .opciones { grid-template-columns: 1fr 1fr; padding: 10px; gap: 8px; }
+  .opcion { font-size: 1.2rem; min-height: 64px; }
   .portada h1 { font-size: 2.2rem; }
 }

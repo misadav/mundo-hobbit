@@ -58,6 +58,18 @@
       cajas: false
     },
     {
+      id: 'america',
+      nombre: 'América',
+      descripcion: 'Todo el continente, de Canadá a Argentina',
+      paises: enContinente(['na', 'sa']),
+      proyeccion: function (d3) { return d3.geoConicEqualArea().rotate([82, 0]).parallels([-20, 40]); },
+      extension: [[-168, -56], [-32, 72]],
+      umbralPunto: 14,
+      radioPunto: 8,
+      cajas: true,
+      umbralCaja: 450
+    },
+    {
       id: 'america-norte',
       nombre: 'América del Norte y Central',
       descripcion: 'Con Centroamérica y el Caribe',

@@ -5,7 +5,9 @@
   var MAPAS = window.MundoMapas.MAPAS;
   var SIEMPRE_PUNTO = window.MundoMapas.SIEMPRE_PUNTO;
   var construirMapa = window.MundoGeometria.construirMapa;
+  var CAP = window.MundoCapitales;
   var CLAVE_RECORDS = 'mundoHobbit.records.v1';
+  var CLAVE_MODO = 'mundoHobbit.modo.v1';
   var INTENTOS = 3;
   var NS = 'http://www.w3.org/2000/svg';
 
@@ -22,12 +24,106 @@
         .then(function (r) { if (!r.ok) throw new Error('No se pudo cargar el mapa'); return r.json(); })
         .then(function (topo) {
           coleccion = topojson.feature(topo, topo.objects.paises);
-          coleccion.features.forEach(function (f) { nombres[f.id] = f.properties.n; });
+          coleccion.features.forEach(function (f) { nombres[f.id] = f.properties.n; continente[f.id] = f.properties.c; });
           return coleccion;
         });
     }
     return cargaDatos;
   }
+
+  var continente = {};       // id -> continente
+  function nombreDe(id) { return nombres[id] || ''; }
+  function capitalDe(id) { return CAP.CAPITALES[id] || ''; }
+
+  // ---------- Modos de juego ----------
+  // Cada juego usa el mismo mapa, zoom, 3 intentos y récords; solo cambian la pregunta y cómo se responde.
+  //   respuesta: 'mapa' (se toca el país) o 'botones' (se elige entre cuatro opciones)
+  var MODOS = [
+    { id: 'paises', nombre: 'Países', descripcion: 'Te digo un país y lo buscas en el mapa.', juego: 'paises' },
+    {
+      id: 'capitales', nombre: 'Capitales', descripcion: 'Aprende la capital de cada país.',
+      variantes: [
+        { id: 'capitales-buscar', nombre: 'Busca el país', descripcion: 'Te digo una capital y tocas su país en el mapa.' },
+        { id: 'capitales-elegir', nombre: 'Elige la capital', descripcion: 'Te marco un país en azul y eliges su capital entre cuatro botones.' }
+      ]
+    }
+  ];
+
+  function conNota(id) {
+    var n = CAP.NOTAS[id];
+    return n ? ' (' + texto(n) + ')' : '';
+  }
+  function quedanTexto(quedan) {
+    return 'Te ' + (quedan === 1 ? 'queda 1 intento' : 'quedan ' + quedan + ' intentos') + '.';
+  }
+
+  var JUEGOS = {
+    paises: {
+      titulo: 'Países', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'países',
+      pregunta: function (id) { return nombreDe(id); },
+      acierto: function (id) { return '¡Muy bien! Eso es ' + negrita(nombreDe(id)) + '.'; },
+      fallo: function (id, buscado, quedan) { return 'Eso es ' + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan); },
+      revelar: function (buscado, ultimo) {
+        return 'Eso es ' + negrita(nombreDe(ultimo)) + '. ' + negrita(nombreDe(buscado)) + ' está aquí, donde parpadea en rojo.';
+      },
+      detalleFin: function (bien, total, ayuda) {
+        return 'Encontraste ' + bien + ' de ' + total + ' países' + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todos!');
+      }
+    },
+    'capitales-buscar': {
+      titulo: 'Capitales: busca el país', respuesta: 'mapa', etiqueta: 'Busca el país de:', unidad: 'capitales',
+      pregunta: function (id) { return capitalDe(id); },
+      acierto: function (id) {
+        return '¡Muy bien! ' + negrita(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + conNota(id) + '.';
+      },
+      fallo: function (id, buscado, quedan) {
+        return 'Eso es ' + negrita(nombreDe(id)) + ', su capital es ' + texto(capitalDe(id)) + '. ' + quedanTexto(quedan);
+      },
+      revelar: function (buscado, ultimo) {
+        return 'Eso es ' + negrita(nombreDe(ultimo)) + '. ' + negrita(capitalDe(buscado)) + ' es la capital de ' +
+          negrita(nombreDe(buscado)) + ', que parpadea en rojo.';
+      },
+      detalleFin: function (bien, total, ayuda) {
+        return 'Encontraste ' + bien + ' de ' + total + ' países' + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todos!');
+      }
+    },
+    'capitales-elegir': {
+      titulo: 'Capitales: elige la capital', respuesta: 'botones', etiqueta: 'Elige la capital de:', unidad: 'capitales',
+      pregunta: function (id) { return nombreDe(id); },
+      acierto: function (id) {
+        return '¡Muy bien! ' + negrita(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + conNota(id) + '.';
+      },
+      fallo: function (id, buscado, quedan) {
+        return 'No, ' + texto(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan);
+      },
+      revelar: function (buscado, ultimo) {
+        return 'No, ' + texto(capitalDe(ultimo)) + ' es la capital de ' + texto(nombreDe(ultimo)) + '. La capital de ' +
+          negrita(nombreDe(buscado)) + ' es ' + negrita(capitalDe(buscado)) + conNota(buscado) + '.';
+      },
+      detalleFin: function (bien, total, ayuda) {
+        return 'Acertaste ' + bien + ' de ' + total + ' capitales' + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todas!');
+      }
+    }
+  };
+
+  // modo elegido en la pantalla de inicio (se recuerda en este navegador)
+  var eleccion = leerEleccion();
+  function leerEleccion() {
+    var e = null;
+    try { e = JSON.parse(localStorage.getItem(CLAVE_MODO)); } catch (err) { /* nada */ }
+    if (!e || !buscarModo(e.modo)) e = { modo: 'paises', variante: 'capitales-buscar' };
+    return e;
+  }
+  function guardarEleccion() {
+    try { localStorage.setItem(CLAVE_MODO, JSON.stringify(eleccion)); } catch (err) { /* nada */ }
+  }
+  function buscarModo(id) { return MODOS.find(function (m) { return m.id === id; }); }
+  function juegoElegido() {
+    var m = buscarModo(eleccion.modo);
+    if (!m.variantes) return m.juego;
+    return m.variantes.some(function (v) { return v.id === eleccion.variante; }) ? eleccion.variante : m.variantes[0].id;
+  }
+  function claveRecord(juegoId, mapaId) { return juegoId === 'paises' ? mapaId : juegoId + ':' + mapaId; }
 
   // ---------- Récords (se guardan en este navegador) ----------
   function leerRecords() {
@@ -60,7 +156,50 @@
     return coleccion.features.filter(function (f) { return f.properties.p && cfg.paises(f.properties); }).length;
   }
 
+  function tarjetaOpcion(nombre, descripcion, elegida, alTocar) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tarjeta-modo' + (elegida ? ' elegida' : '');
+    b.setAttribute('aria-pressed', elegida ? 'true' : 'false');
+    b.innerHTML = '<span class="nombre"></span><span class="detalle"></span><span class="marca">✓ Elegido</span>';
+    b.querySelector('.nombre').textContent = nombre;
+    b.querySelector('.detalle').textContent = descripcion;
+    b.addEventListener('click', alTocar);
+    return b;
+  }
+
+  function pintarModos() {
+    var lista = $('lista-modos');
+    lista.innerHTML = '';
+    MODOS.forEach(function (m) {
+      lista.appendChild(tarjetaOpcion(m.nombre, m.descripcion, eleccion.modo === m.id, function () {
+        eleccion.modo = m.id; guardarEleccion(); pintarInicio();
+      }));
+    });
+    var modo = buscarModo(eleccion.modo);
+    var bloque = $('bloque-variantes');
+    var listaV = $('lista-variantes');
+    listaV.innerHTML = '';
+    if (modo.variantes) {
+      bloque.classList.remove('oculto');
+      $('titulo-variantes').textContent = '2. ¿Cómo quieres jugar las ' + modo.nombre.toLowerCase() + '?';
+      var actual = juegoElegido();
+      modo.variantes.forEach(function (v) {
+        listaV.appendChild(tarjetaOpcion(v.nombre, v.descripcion, actual === v.id, function () {
+          eleccion.variante = v.id; guardarEleccion(); pintarInicio();
+        }));
+      });
+      $('titulo-mapas').textContent = '3. ¿Qué mapa quieres jugar?';
+    } else {
+      bloque.classList.add('oculto');
+      $('titulo-mapas').textContent = '2. ¿Qué mapa quieres jugar?';
+    }
+  }
+
   function pintarInicio() {
+    pintarModos();
+    var juegoId = juegoElegido();
+    var juego = JUEGOS[juegoId];
     var lista = $('lista-mapas');
     var records = leerRecords();
     lista.innerHTML = '';
@@ -69,17 +208,17 @@
       b.type = 'button';
       b.className = 'tarjeta-mapa';
       var n = contarPaises(cfg);
-      var rec = records[cfg.id];
+      var rec = records[claveRecord(juegoId, cfg.id)];
       b.innerHTML =
         '<span class="nombre"></span>' +
         '<span class="detalle"></span>' +
         '<span class="record' + (rec ? '' : ' vacio') + '"></span>';
       b.querySelector('.nombre').textContent = cfg.nombre;
-      b.querySelector('.detalle').textContent = (n ? n + ' países · ' : '') + cfg.descripcion;
+      b.querySelector('.detalle').textContent = (n ? n + ' ' + juego.unidad + ' · ' : '') + cfg.descripcion;
       b.querySelector('.record').textContent = rec
         ? 'Mejor resultado: ' + rec.pct + '% en ' + formatoTiempo(rec.seg)
         : 'Todavía sin jugar';
-      b.addEventListener('click', function () { empezar(cfg); });
+      b.addEventListener('click', function () { empezar(cfg, juegoId); });
       lista.appendChild(b);
     });
   }
@@ -169,8 +308,7 @@
       p.visible.setAttribute('r', ((encima ? px * 1.3 : px) / s).toFixed(3));
       p.toque.setAttribute('r', ((px + 7) / s).toFixed(3));
     });
-    var anillo = svg.querySelector('.anillo');
-    if (anillo) anillo.setAttribute('r', (px * 2.6 / s).toFixed(3));
+    svg.querySelectorAll('.anillo').forEach(function (a) { a.setAttribute('r', (px * 2.6 / s).toFixed(3)); });
   }
 
   function prepararZoom(m) {
@@ -203,6 +341,7 @@
     ajustarPuntos();
   }
   svg.addEventListener('pointerover', function (ev) {
+    if (svg.classList.contains('solo-ver')) { marcarEncima(null); return; } // en este modo el mapa solo se mira
     var el = ev.target.closest ? ev.target.closest('[data-id]') : null;
     marcarEncima(el ? el.getAttribute('data-id') : null);
   });
@@ -219,8 +358,17 @@
     return a;
   }
 
-  function empezar(cfg) {
+  var juegoActual = null;
+  var juegoIdActual = null;
+
+  function empezar(cfg, juegoId) {
     cfgActual = cfg;
+    juegoIdActual = juegoId;
+    juegoActual = JUEGOS[juegoId];
+    $('busque').textContent = juegoActual.etiqueta;
+    $('opciones').classList.toggle('oculto', juegoActual.respuesta !== 'botones');
+    $('opciones').innerHTML = '';
+    svg.classList.toggle('solo-ver', juegoActual.respuesta !== 'mapa');
     mostrarPantalla('juego');
     $('fin').classList.add('oculto');
     $('cargando').classList.remove('oculto');
@@ -243,9 +391,9 @@
   function nuevaPartida() {
     // limpiar colores de una partida anterior
     Object.keys(porId).forEach(function (id) {
-      porId[id].forEach(function (el) { el.classList.remove('e1', 'e2', 'e3', 'ex', 'mostrar', 'toque-mal'); });
+      porId[id].forEach(function (el) { el.classList.remove('e1', 'e2', 'e3', 'ex', 'mostrar', 'toque-mal', 'objetivo'); });
     });
-    var a = svg.querySelector('.anillo'); if (a) a.remove();
+    quitarAnillos();
     estado = {
       preguntas: mezclar(mapaActual.jugables.slice()),
       indice: 0,
@@ -269,14 +417,75 @@
 
   function idActual() { return estado.preguntas[estado.indice]; }
 
+  function quitarAnillos() { svg.querySelectorAll('.anillo').forEach(function (a) { a.remove(); }); }
+  function ponerAnillo(id, clase) {
+    var punto = (porId[id] || []).find(function (el) { return el.tagName === 'circle'; });
+    if (!punto) return;
+    crear('circle', { cx: punto.getAttribute('cx'), cy: punto.getAttribute('cy'), r: 1, 'class': 'anillo' + (clase ? ' ' + clase : '') }, capaZoom);
+    ajustarPuntos();
+  }
+
+  // Tres opciones falsas: primero capitales de países vecinos, luego del mismo continente, luego del resto del mapa
+  function opcionesPara(id) {
+    var enMapa = mapaActual.jugables;
+    var usados = {}; usados[id] = true;
+    var vecinos = (CAP.VECINOS[id] || []).filter(function (x) { return enMapa.indexOf(x) !== -1; });
+    vecinos.forEach(function (x) { usados[x] = true; });
+    var mismo = enMapa.filter(function (x) { return !usados[x] && continente[x] === continente[id]; });
+    mismo.forEach(function (x) { usados[x] = true; });
+    var resto = enMapa.filter(function (x) { return !usados[x]; });
+    var orden = mezclar(vecinos).concat(mezclar(mismo), mezclar(resto));
+    return mezclar([id].concat(orden.slice(0, 3)));
+  }
+
+  function pintarOpciones(id) {
+    var cont = $('opciones');
+    cont.innerHTML = '';
+    opcionesPara(id).forEach(function (op, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opcion';
+      b.setAttribute('data-id', op);
+      b.innerHTML = '<span class="tecla"></span><span class="texto"></span>';
+      b.querySelector('.tecla').textContent = String(i + 1);
+      b.querySelector('.texto').textContent = capitalDe(op);
+      b.addEventListener('click', function () { elegirOpcion(b); });
+      cont.appendChild(b);
+    });
+  }
+
+  function elegirOpcion(b) {
+    if (!estado || estado.bloqueado || estado.terminado || b.disabled) return;
+    responder(b.getAttribute('data-id'));
+  }
+
+  function botonDe(id) { return $('opciones').querySelector('.opcion[data-id="' + id + '"]'); }
+
+  document.addEventListener('keydown', function (ev) {
+    if (!juegoActual || juegoActual.respuesta !== 'botones' || !estado || $('juego').classList.contains('oculto')) return;
+    var n = parseInt(ev.key, 10);
+    if (n >= 1 && n <= 4) {
+      var b = $('opciones').querySelectorAll('.opcion')[n - 1];
+      if (b) elegirOpcion(b);
+    }
+  });
+
   function mostrarPregunta() {
     var total = estado.preguntas.length;
     $('progreso').textContent = estado.indice + ' / ' + total;
     $('porcentaje').textContent = (estado.clics ? Math.round(estado.correctos / estado.clics * 100) : 100) + '%';
     var etiqueta = $('pais-buscado');
     etiqueta.classList.remove('bien', 'mal');
-    etiqueta.textContent = nombres[idActual()];
+    var id = idActual();
+    etiqueta.textContent = juegoActual.pregunta(id);
     pintarIntentos();
+    if (juegoActual.respuesta === 'botones') {
+      quitarAnillos();
+      marcar(id, 'objetivo');
+      ponerAnillo(id, 'anillo-objetivo');
+      llevarALaVista(id);
+      pintarOpciones(id);
+    }
   }
 
   function pintarIntentos() {
@@ -296,14 +505,17 @@
     a.className = 'aviso' + (tipo ? ' ' + tipo : '');
     clearTimeout(temporizadorAviso);
   }
-  function nombreSeguro(id) {
+  function texto(t) {
     var s = document.createElement('span');
-    s.textContent = nombres[id] || '';
-    return '<strong>' + s.innerHTML + '</strong>';
+    s.textContent = t || '';
+    return s.innerHTML;
   }
+  function negrita(t) { return '<strong>' + texto(t) + '</strong>'; }
+  function nombreSeguro(id) { return negrita(nombreDe(id)); }
 
   svg.addEventListener('click', function (ev) {
     if (!estado || estado.bloqueado || estado.terminado) return;
+    if (juegoActual.respuesta !== 'mapa') return;
     var el = ev.target.closest ? ev.target.closest('[data-id]') : null;
     if (!el) return;
     var id = el.getAttribute('data-id');
@@ -322,14 +534,19 @@
     var buscado = idActual();
     estado.clics++;
     estado.intentos++;
+    var boton = juegoActual.respuesta === 'botones' ? botonDe(id) : null;
     if (id === buscado) {
       estado.correctos++;
+      quitarAnillos();
+      (porId[buscado] || []).forEach(function (el) { el.classList.remove('objetivo'); });
       marcar(buscado, 'e' + estado.intentos);
       $('pais-buscado').classList.add('bien');
-      avisar('¡Muy bien! Eso es ' + nombreSeguro(buscado) + '.', 'bien');
-      siguiente(650);
+      if (boton) { boton.classList.add('correcta'); bloquearOpciones(); }
+      avisar(juegoActual.acierto(buscado), 'bien');
+      siguiente(boton ? 1600 : 650);
       return;
     }
+    if (boton) { boton.classList.add('incorrecta'); boton.disabled = true; }
     // equivocado
     marcar(id, 'toque-mal');
     setTimeout(function () { (porId[id] || []).forEach(function (el) { el.classList.remove('toque-mal'); }); }, 700);
@@ -341,27 +558,27 @@
       mostrarCorrecto(buscado, id);
     } else {
       var quedan = INTENTOS - estado.intentos;
-      avisar('Eso es ' + nombreSeguro(id) + '. Te ' + (quedan === 1 ? 'queda 1 intento' : 'quedan ' + quedan + ' intentos') + '.', 'error');
+      avisar(juegoActual.fallo(id, buscado, quedan), 'error');
       $('porcentaje').textContent = Math.round(estado.correctos / estado.clics * 100) + '%';
     }
   }
 
   function mostrarCorrecto(buscado, ultimo) {
     estado.bloqueado = true;
+    quitarAnillos();
+    (porId[buscado] || []).forEach(function (el) { el.classList.remove('objetivo'); });
     marcar(buscado, 'mostrar');
-    avisar('Eso es ' + nombreSeguro(ultimo) + '. ' + nombreSeguro(buscado) + ' está aquí, donde parpadea en rojo.', 'error');
+    avisar(juegoActual.revelar(buscado, ultimo), 'error');
+    var boton = juegoActual.respuesta === 'botones' ? botonDe(buscado) : null;
+    if (boton) { boton.classList.add('revelada'); bloquearOpciones(); }
     // un anillo alrededor del punto, si lo tiene
-    var punto = (porId[buscado] || []).find(function (el) { return el.tagName === 'circle'; });
-    if (punto) {
-      var anillo = crear('circle', { cx: punto.getAttribute('cx'), cy: punto.getAttribute('cy'), r: 1, 'class': 'anillo' }, capaZoom);
-      ajustarPuntos();
-    }
+    ponerAnillo(buscado, '');
     llevarALaVista(buscado);
     setTimeout(function () {
-      porId[buscado].forEach(function (el) { el.classList.remove('mostrar'); el.classList.add('ex'); });
-      var a = svg.querySelector('.anillo'); if (a) a.remove();
+      (porId[buscado] || []).forEach(function (el) { el.classList.remove('mostrar'); el.classList.add('ex'); });
+      quitarAnillos();
       siguiente(0);
-    }, 3200);
+    }, boton ? 3800 : 3200);
   }
 
   // Si el país está fuera de la vista (por el zoom), mover el mapa hacia él
@@ -379,6 +596,10 @@
     if (p[0] < 0 || p[1] < 0 || p[0] > mapaActual.W || p[1] > mapaActual.H) {
       d3svg.transition().duration(600).call(zoom.translateTo, cx, cy);
     }
+  }
+
+  function bloquearOpciones() {
+    $('opciones').querySelectorAll('.opcion').forEach(function (b) { b.disabled = true; });
   }
 
   function siguiente(espera) {
@@ -401,14 +622,15 @@
     $('porcentaje').textContent = pct + '%';
     $('pais-buscado').textContent = '¡Listo!';
     $('intentos').innerHTML = '';
+    $('opciones').innerHTML = '';
+    quitarAnillos();
     avisar('Terminaste el mapa. Mira los colores: verde es al primer intento y rojo los que no encontraste.', '');
-    var r = guardarRecord(cfgActual.id, pct, estado.segundos);
-    $('fin-mapa').textContent = cfgActual.nombre;
+    var r = guardarRecord(claveRecord(juegoIdActual, cfgActual.id), pct, estado.segundos);
+    $('fin-mapa').textContent = juegoActual.titulo + ' · ' + cfgActual.nombre;
     $('fin-porcentaje').textContent = pct + '%';
     $('fin-tiempo').textContent = formatoTiempo(estado.segundos);
     var encontrados = total - estado.fallados;
-    $('fin-detalle').textContent = 'Encontraste ' + encontrados + ' de ' + total + ' países' +
-      (estado.fallados ? ' (' + estado.fallados + ' con ayuda).' : '. ¡Todos!');
+    $('fin-detalle').textContent = juegoActual.detalleFin(encontrados, total, estado.fallados);
     $('fin-record').textContent = r.mejor
       ? (r.antes ? '¡Nuevo récord en este mapa!' : 'Primer resultado guardado en este mapa.')
       : 'Tu mejor resultado aquí: ' + r.antes.pct + '% en ' + formatoTiempo(r.antes.seg) + '.';
@@ -433,6 +655,7 @@
   function salirAlMenu() {
     clearInterval(reloj);
     estado = null;
+    juegoActual = null;
     $('fin').classList.add('oculto');
     pintarInicio();
     mostrarPantalla('inicio');
@@ -446,6 +669,8 @@
   window.MundoHobbit = {
     estado: function () { return estado; },
     responder: function (id) { if (estado && !estado.bloqueado) responder(id); },
+    opciones: function () { return Array.prototype.map.call($('opciones').querySelectorAll('.opcion'), function (b) { return b.getAttribute('data-id'); }); },
+    juego: function () { return juegoIdActual; },
     actual: function () { return estado && idActual(); }
   };
 })();

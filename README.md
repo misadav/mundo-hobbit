@@ -1,10 +1,14 @@
 # Mundo Hobbit
 
-Juego de geografía en español: aparece el nombre de un país y hay que hacer clic en él en el mapa.
+Juego de geografía en español con varios modos de juego, todos sobre el mismo mapa:
+
+- **Países:** aparece el nombre de un país y hay que hacer clic en él en el mapa.
+- **Capitales, busca el país:** aparece una capital y hay que hacer clic en su país.
+- **Capitales, elige la capital:** un país se marca en azul y hay que elegir su capital entre cuatro botones (las opciones falsas son de países vecinos).
 
 ## Cómo se juega
 
-- Se elige el mapa: el mundo entero, África, América del Norte y Central, Centroamérica y el Caribe, América del Sur, Europa, Asia u Oceanía.
+- Primero se elige el modo y luego el mapa: el mundo entero, África, América, América del Norte y Central, Centroamérica y el Caribe, América del Sur, Europa, Asia u Oceanía.
 - Arriba aparece un país. Se hace clic en ese país en el mapa.
 - Hay 3 intentos por país. Si no se encuentra, el juego muestra dónde está (parpadea en rojo) y pasa al siguiente.
 - Los colores muestran cómo le fue con cada país: verde al primer intento, verde claro al segundo, naranja al tercero y rojo si no lo encontró.
@@ -13,7 +17,8 @@ Juego de geografía en español: aparece el nombre de un país y hay que hacer c
 - Si un país tiene varios grupos de islas (Kiribati, Palaos, Micronesia…), lleva un solo punto y una sola figura punteada que los encierra a todos.
 - Al pasar el mouse, el país, su punto y su cuadro se pintan de amarillo, para saber cuál se va a marcar.
 - Zoom con los botones **+**, **−** y **⟲**, o con la rueda del mouse. El mapa se arrastra para moverlo.
-- El mejor resultado de cada mapa (porcentaje de aciertos y tiempo) se guarda en el navegador.
+- El mejor resultado de cada modo y mapa (porcentaje de aciertos y tiempo) se guarda en el navegador.
+- Capitales con más de una ciudad: se usa la capital oficial y el aviso explica el resto (Bolivia: Sucre, el gobierno está en La Paz; Sudáfrica: Pretoria; Países Bajos: Ámsterdam).
 
 ## Cómo está hecho
 
@@ -22,9 +27,10 @@ Es una página estática, sin servidor ni base de datos:
 ```
 index.html            la página
 css/estilos.css       colores y tamaños
-js/mapas.js           los 8 mapas: qué países entran, proyección, puntos y cuadros
+js/mapas.js           los 9 mapas: qué países entran, proyección, puntos y cuadros
+js/capitales.js       capitales en español, notas y regiones para las opciones falsas
 js/geometria.js       calcula el dibujo: países, puntos y cuadros sin que se encimen
-js/juego.js           pantallas, zoom, preguntas, puntaje, tiempo y récords
+js/juego.js           pantallas, modos de juego (MODOS y JUEGOS), zoom, preguntas, puntaje, tiempo y récords
 data/mundo.json       fronteras de los países (TopoJSON) con nombres en español
 vendor/               D3 y topojson-client (copias locales)
 herramientas/         script para regenerar data/mundo.json (no hace falta para jugar)
@@ -56,6 +62,10 @@ npm install
 curl -LO https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson
 node construir-datos.js ne_50m_admin_0_countries.geojson ../data/mundo.json
 ```
+
+### Agregar un modo de juego
+
+En `js/juego.js`, cada modo es una entrada de `JUEGOS` con la pregunta, cómo se responde (`'mapa'` o `'botones'`) y los textos de los avisos; `MODOS` dice cómo aparece en la pantalla de inicio. El mapa, el zoom, los 3 intentos y los récords son los mismos para todos.
 
 ### Más adelante
 
