@@ -84,7 +84,7 @@
     {
       id: 'america-sur',
       nombre: 'América del Sur',
-      descripcion: '12 países',
+      descripcion: 'De Colombia a la Patagonia',
       paises: enContinente(['sa']),
       proyeccion: function (d3) { return d3.geoMercator(); },
       extension: [[-82, -56], [-34, 13]],

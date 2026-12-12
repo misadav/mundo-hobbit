@@ -153,7 +153,10 @@
     var Hmapa = Math.ceil(bb[1][1]);
     var banda = cfg.bandaInferior ? Math.round(W * cfg.bandaInferior) : 0;
     var H = Hmapa + banda;
-    proy.clipExtent([[-60, -60], [W + 60, Hmapa + 60]]);
+    // Sin recuadros abajo, se dibuja también la tierra de alrededor, para que no se vea un corte
+    // recto si la pantalla es más ancha o más alta que el mapa
+    var rectPrincipal = banda ? [-60, -60, W + 60, Hmapa + 60] : [-W, -Hmapa, 2 * W, 2 * Hmapa];
+    proy.clipExtent([[rectPrincipal[0], rectPrincipal[1]], [rectPrincipal[2], rectPrincipal[3]]]);
 
     var enMapa = {};
     coleccion.features.forEach(function (f) { if (f.properties.p && cfg.paises(f.properties)) enMapa[f.id] = true; });
@@ -189,7 +192,7 @@
     });
 
     var principal = calcularZona(d3, coleccion.features, {
-      proyeccion: proy, rect: [0, 0, W, Hmapa], esJugable: esJugable, conCajas: cfg.cajas,
+      proyeccion: proy, rect: banda ? [0, 0, W, Hmapa] : rectPrincipal, esJugable: esJugable, conCajas: cfg.cajas,
       umbralCaja: cfg.umbralCaja || 0, umbralPunto: cfg.umbralPunto, sinPunto: enRecuadro, siempre: siempreSet
     });
 
