@@ -270,3 +270,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 #mapa.modo-espacio .punto.encima { fill: var(--resaltado); stroke: #fff; }
 #mapa.modo-espacio .e1.punto { fill: var(--primer); } #mapa.modo-espacio .e2.punto { fill: var(--segundo); }
 #mapa.modo-espacio .e3.punto { fill: var(--tercero); } #mapa.modo-espacio .ex.punto { fill: var(--fallado); }
+
+/* Espacio: galaxias y nebulosas (foto real y cuatro botones) */
+.foto-galaxia { opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+.foto-galaxia.lista { opacity: 1; }

@@ -5,6 +5,8 @@ Juego de geografía en español con varios modos de juego, todos sobre el mismo 
 - **Países:** aparece el nombre de un país y hay que hacer clic en él en el mapa.
 - **Capitales, busca el país:** aparece una capital y hay que hacer clic en su país.
 - **Capitales, elige la capital:** un país se marca en azul y hay que elegir su capital entre cuatro botones (las opciones falsas son de países vecinos).
+- **Agua del mundo:** océanos, mares y golfos.
+- **Espacio:** sistema solar (planetas, lunas y Plutón con fotos reales), constelaciones y estrellas brillantes en un cielo de noche, y galaxias y nebulosas (foto real y cuatro botones). Cada acierto muestra un dato curioso.
 
 ## Cómo se juega
 
@@ -31,9 +33,11 @@ css/estilos.css       colores y tamaños
 js/mapas.js           los 9 mapas: qué países entran, proyección, puntos y cuadros
 js/capitales.js       capitales en español, notas y regiones para las opciones falsas
 js/geometria.js       calcula el dibujo: países, puntos y cuadros sin que se encimen
+js/espacio.js         sección Espacio: astros, constelaciones, estrellas, galaxias, fotos y datos curiosos
 js/juego.js           pantallas, modos de juego (MODOS y JUEGOS), zoom, preguntas, puntaje, tiempo y récords
 data/mundo.json       fronteras de los países (TopoJSON) con nombres en español
 data/agua.json        océanos, mares y golfos (TopoJSON) y la Antártida
+data/cielo.json       estrellas, líneas de las 88 constelaciones y Vía Láctea
 vendor/               D3 y topojson-client (copias locales)
 herramientas/         script para regenerar data/mundo.json (no hace falta para jugar)
 ```
@@ -67,6 +71,13 @@ curl -LO https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/g
 node construir-agua.js ne_50m_geography_marine_polys.geojson ne_50m_admin_0_countries.geojson ../data/agua.json
 ```
 
+Para el cielo, bajar `stars.6.json`, `constellations.lines.json` y `mw.json` de https://github.com/ofrohn/d3-celestial/tree/master/data a una carpeta y correr:
+
+```
+cd herramientas
+python3 construir-cielo.py CARPETA ../data/cielo.json
+```
+
 En `herramientas/construir-agua.js`, `AGUAS` dice qué se pregunta y en qué mapas, y `ASIGNAR` a qué masa de agua pertenece cada polígono de Natural Earth.
 
 ### Agregar un modo de juego
@@ -81,4 +92,12 @@ Como es una página estática, se puede pasar tal cual a Vercel. Para guardar el
 
 - Mapa: [Natural Earth](https://www.naturalearthdata.com/), escala 1:50 millones, dominio público.
 - [D3](https://d3js.org/) y [topojson-client](https://github.com/topojson/topojson-client), licencia ISC (ver `vendor/`).
+- Cielo: datos de [d3-celestial](https://github.com/ofrohn/d3-celestial) de Olaf Frohn (licencia BSD de 3 cláusulas, Copyright (c) 2015, Olaf Frohn), basados en el catálogo Hipparcos.
+- Fotos del espacio: se cargan desde [Wikimedia Commons](https://commons.wikimedia.org/). La página muestra el crédito en la esquina de abajo.
+  - Sistema solar, todas de dominio público (NASA, JPL, ESA, Hubble, SDO, Apolo 17, MESSENGER, New Horizons, Cassini, Voyager): The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA's_Solar_Dynamics_Observatory_-_20100819.jpg, Mercury_in_color_-_Prockter07-edit1.jpg, PIA23791-Venus-NewlyProcessedView-20200608.jpg, The_Earth_seen_from_Apollo_17.jpg, Mars_Valles_Marineris.jpeg, Jupiter_and_its_shrunken_Great_Red_Spot.jpg, Saturn_during_Equinox.jpg, Uranus2.jpg, Neptune_Full.jpg, Pluto_in_True_Color_-_High-Res.jpg, Full_Moon_(5836482263).jpg, Io_highest_resolution_true_color.jpg, Europa-moon-with-margins.jpg, Ganymede_g1_true-edit1.jpg, Titan_in_true_color.jpg.
+  - Galaxias y nebulosas de dominio público (NASA, ESA, CSA, STScI, Hubble y James Webb): Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg, Pillars_of_Creation_(NIRCam_Image).jpg, Crab_Nebula.jpg, Messier51_sRGB.jpg, M104_ngc4594_sombrero_galaxy_hi-res.jpg, NGC6543.jpg, M57_The_Ring_Nebula.JPG, Pleiades_large.jpg, Stephan's_Quintet_taken_by_James_Webb_Space_Telescope.jpg.
+  - Galaxia de Andrómeda: Adam Evans, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) (Andromeda_Galaxy_(with_h-alpha).jpg).
+  - Vía Láctea: ESO/S. Brunier, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (ESO_-_Milky_Way.jpg).
+  - Agujero negro de M87: Event Horizon Telescope, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (Black_hole_-_Messier_87_crop_max_res.jpg, recortada por quien la subió a Commons).
+  - Nebulosa Cabeza de Caballo: Ken Crawford, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (Barnard_33.jpg).
 - Hay 197 países: los 193 miembros de la ONU más Vaticano, Palestina, Kosovo y Taiwán.

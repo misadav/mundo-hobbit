@@ -87,12 +87,13 @@
       ]
     },
     {
-      id: 'espacio', nombre: 'Espacio', descripcion: 'Planetas, lunas, constelaciones y estrellas. Pronto, galaxias.',
+      id: 'espacio', nombre: 'Espacio', descripcion: 'Planetas, estrellas, constelaciones y galaxias, con fotos reales.',
       pregunta: '¿Qué quieres buscar?',
       variantes: [
         { id: 'sistema-solar', nombre: 'Sistema solar', descripcion: 'Te digo un planeta o una luna y lo tocas en la foto.' },
         { id: 'constelaciones', nombre: 'Constelaciones', descripcion: 'Te digo una constelación y la tocas en el cielo.' },
-        { id: 'estrellas', nombre: 'Estrellas brillantes', descripcion: 'Te digo una estrella famosa y la tocas en el cielo.' }
+        { id: 'estrellas', nombre: 'Estrellas brillantes', descripcion: 'Te digo una estrella famosa y la tocas en el cielo.' },
+        { id: 'galaxias', nombre: 'Galaxias y nebulosas', descripcion: 'Te muestro una foto real y eliges qué es entre cuatro botones.' }
       ]
     }
   ];
@@ -100,6 +101,7 @@
   // Espacio: nombre con artículo ("el Sol", "Júpiter") y dato curioso al acertar
   function astroCon(id) { var a = ESP.ASTROS[id]; return a ? (a.a ? a.a + ' ' : '') + a.n : ''; }
   function astroNegrita(id) { var a = ESP.ASTROS[id]; return a ? (a.a ? a.a + ' ' : '') + negrita(a.n) : ''; }
+  function esSon(id) { var a = ESP.ASTROS[id]; return a && a.pl ? 'son' : 'es'; }
   function notaEspacio(id) { return ESP.NOTAS[id] ? ' ' + texto(ESP.NOTAS[id]) : ''; }
 
   // Datos curiosos que se muestran al acertar en el modo del agua
@@ -219,6 +221,20 @@
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todas!');
+      }
+    },
+    'galaxias': {
+      titulo: 'Galaxias y nebulosas', respuesta: 'botones', etiqueta: 'Mira la foto:', unidad: 'fotos',
+      mapas: ESP.MAPAS_GALAXIAS, escena: ESP.escenaGalaxias, esperaAcierto: 4200, esperaRevelar: 5500, clase: 'modo-espacio',
+      opciones: ESP.opcionesGalaxia, textoOpcion: function (id) { return ESP.ASTROS[id].n; }, alPreguntar: ESP.mostrarGalaxia,
+      pregunta: function () { return '¿Qué es?'; },
+      acierto: function (id) { return '¡Muy bien! ' + mayuscula(esSon(id)) + ' ' + astroNegrita(id) + '.' + notaEspacio(id); },
+      fallo: function (id, buscado, quedan) { return 'No, no ' + esSon(id) + ' ' + texto(astroCon(id)) + '. ' + quedanTexto(quedan); },
+      revelar: function (buscado, ultimo) {
+        return 'No, no ' + esSon(ultimo) + ' ' + texto(astroCon(ultimo)) + '. ' + mayuscula(esSon(buscado)) + ' ' + astroNegrita(buscado) + '.' + notaEspacio(buscado);
+      },
+      detalleFin: function (bien, total, ayuda) {
+        return 'Acertaste ' + bien + ' de ' + total + ' fotos' + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todas!');
       }
     }
   };
@@ -517,7 +533,7 @@
     svg.classList.toggle('modo-agua', esAgua);
     svg.classList.toggle('modo-espacio', juegoActual.clase === 'modo-espacio');
     $('credito').textContent = juegoActual.credito || '';
-    $('credito').classList.toggle('oculto', !juegoActual.credito);
+    $('credito').classList.toggle('oculto', !juegoActual.credito && !juegoActual.alPreguntar);
     mostrarPantalla('juego');
     $('fin').classList.add('oculto');
     $('cargando').classList.remove('oculto');
@@ -590,14 +606,14 @@
   function pintarOpciones(id) {
     var cont = $('opciones');
     cont.innerHTML = '';
-    opcionesPara(id).forEach(function (op, i) {
+    (juegoActual.opciones ? juegoActual.opciones(id, mapaActual.jugables) : opcionesPara(id)).forEach(function (op, i) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'opcion';
       b.setAttribute('data-id', op);
       b.innerHTML = '<span class="tecla"></span><span class="texto"></span>';
       b.querySelector('.tecla').textContent = String(i + 1);
-      b.querySelector('.texto').textContent = capitalDe(op);
+      b.querySelector('.texto').textContent = juegoActual.textoOpcion ? juegoActual.textoOpcion(op) : capitalDe(op);
       b.addEventListener('click', function () { elegirOpcion(b); });
       cont.appendChild(b);
     });
@@ -634,6 +650,10 @@
       ponerAnillo(id, 'anillo-objetivo');
       llevarALaVista(id);
       pintarOpciones(id);
+      if (juegoActual.alPreguntar) {
+        var cred = juegoActual.alPreguntar(id, estado.preguntas[estado.indice + 1]);
+        if (cred) $('credito').textContent = cred;
+      }
     }
   }
 
@@ -692,7 +712,7 @@
       $('pais-buscado').classList.add('bien');
       if (boton) { boton.classList.add('correcta'); bloquearOpciones(); }
       avisar(juegoActual.acierto(buscado), 'bien');
-      siguiente(boton ? 1600 : juegoActual.esperaAcierto || 650);
+      siguiente(boton ? (juegoActual.esperaAcierto || 1600) : juegoActual.esperaAcierto || 650);
       return;
     }
     if (boton) { boton.classList.add('incorrecta'); boton.disabled = true; }
@@ -727,7 +747,7 @@
       (porId[buscado] || []).forEach(function (el) { el.classList.remove('mostrar'); el.classList.add('ex'); });
       quitarAnillos();
       siguiente(0);
-    }, boton ? 3800 : 3200);
+    }, boton ? (juegoActual.esperaRevelar || 3800) : 3200);
   }
 
   // Si el país está fuera de la vista (por el zoom), mover el mapa hacia él

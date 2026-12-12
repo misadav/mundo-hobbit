@@ -193,7 +193,7 @@
   var cielo = null;
   function cargarCielo() {
     if (cielo) return Promise.resolve(cielo);
-    return fetch('data/cielo.json?v=12').then(function (r) {
+    return fetch('data/cielo.json?v=13').then(function (r) {
       if (!r.ok) throw new Error('cielo.json ' + r.status);
       return r.json();
     }).then(function (d) { cielo = d; return d; });
@@ -262,6 +262,92 @@
   function escenaConstelaciones(cfg) { return escenaCielo(cfg, 'constelaciones'); }
   function escenaEstrellas(cfg) { return escenaCielo(cfg, 'estrellas'); }
 
+  // ---------- Galaxias y nebulosas: foto real y cuatro botones ----------
+  // w: ancho de la miniatura de Commons (0 = el archivo original, que es pequeño)
+  var GALAXIAS = [
+    { id: 'andromeda', n: 'Galaxia de Andrómeda', a: 'la', ruta: '9/98/Andromeda_Galaxy_%28with_h-alpha%29.jpg', w: 1920,
+      credito: 'Adam Evans (CC BY 2.0)' },
+    { id: 'orion', n: 'Nebulosa de Orión', a: 'la', ruta: 'f/f3/Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg', w: 1920,
+      credito: 'NASA, ESA, M. Robberto y el equipo Hubble Orion Treasury (dominio público)' },
+    { id: 'pilares', n: 'Pilares de la Creación', a: 'los', pl: true, ruta: 'f/f1/Pillars_of_Creation_%28NIRCam_Image%29.jpg', w: 1280,
+      credito: 'NASA, ESA, CSA, STScI, telescopio James Webb (dominio público)' },
+    { id: 'cangrejo', n: 'Nebulosa del Cangrejo', a: 'la', ruta: '0/00/Crab_Nebula.jpg', w: 1920,
+      credito: 'NASA, ESA, J. Hester y A. Loll, telescopio Hubble (dominio público)' },
+    { id: 'remolino', n: 'Galaxia del Remolino', a: 'la', ruta: 'd/db/Messier51_sRGB.jpg', w: 1920,
+      credito: 'NASA y ESA, telescopio Hubble (dominio público)' },
+    { id: 'sombrero', n: 'Galaxia del Sombrero', a: 'la', ruta: '5/5e/M104_ngc4594_sombrero_galaxy_hi-res.jpg', w: 1920,
+      credito: 'NASA, ESA y Hubble Heritage Team (dominio público)' },
+    { id: 'ojo-gato', n: 'Nebulosa Ojo de Gato', a: 'la', ruta: '5/5a/NGC6543.jpg', w: 1920,
+      credito: 'J. P. Harrington, K. J. Borkowski y NASA, telescopio Hubble (dominio público)' },
+    { id: 'anillo', n: 'Nebulosa del Anillo', a: 'la', ruta: '1/13/M57_The_Ring_Nebula.JPG', w: 0,
+      credito: 'Hubble Heritage Team (AURA, STScI, NASA) (dominio público)' },
+    { id: 'pleyades', n: 'Pléyades', a: 'las', pl: true, ruta: '4/4e/Pleiades_large.jpg', w: 1920,
+      credito: 'NASA, ESA, AURA/Caltech y Observatorio Palomar (dominio público)' },
+    { id: 'via-lactea', n: 'Vía Láctea', a: 'la', ruta: '6/60/ESO_-_Milky_Way.jpg', w: 1920,
+      credito: 'ESO/S. Brunier (CC BY 4.0)' },
+    { id: 'agujero-negro', n: 'Agujero negro de M87', a: 'el', ruta: '4/4f/Black_hole_-_Messier_87_crop_max_res.jpg', w: 1920,
+      credito: 'Event Horizon Telescope (CC BY 4.0)' },
+    { id: 'quinteto', n: 'Quinteto de Stephan', a: 'el', ruta: 'b/b1/Stephan%27s_Quintet_taken_by_James_Webb_Space_Telescope.jpg', w: 1920,
+      credito: 'NASA, ESA, CSA, STScI, telescopio James Webb (dominio público)' },
+    { id: 'caballo', n: 'Nebulosa Cabeza de Caballo', a: 'la', ruta: '6/68/Barnard_33.jpg', w: 1920,
+      credito: 'Ken Crawford (CC BY-SA 3.0)' }
+  ];
+  GALAXIAS.forEach(function (g) { g.img = foto(g.ruta, g.w); porAstro[g.id] = g; });
+
+  var NOTAS_GALAXIAS = {
+    andromeda: 'Es la galaxia grande más cercana a la nuestra. Su luz viaja 2,5 millones de años para llegar hasta ti.',
+    orion: 'Es una guardería de estrellas: ahí están naciendo miles. Se ve en la espada de Orión.',
+    pilares: 'Son columnas de gas y polvo donde nacen estrellas. Esta foto la tomó el telescopio James Webb.',
+    cangrejo: 'Es lo que quedó de una estrella que explotó. En el año 1054 se vio brillar incluso de día.',
+    remolino: 'Es una galaxia en espiral que está chocando con otra más pequeña, la que se ve en una punta.',
+    sombrero: 'Se llama así porque su borde de polvo oscuro parece el ala de un sombrero.',
+    'ojo-gato': 'Es el gas que soltó una estrella parecida al Sol al final de su vida.',
+    anillo: 'Es un anillo de gas, y en el centro queda una enana blanca, lo que sobró de su estrella.',
+    pleyades: 'Las llaman las Siete Hermanas. Son estrellas jóvenes y se ven a simple vista en Tauro.',
+    'via-lactea': 'Es nuestra galaxia, con más de 100.000 millones de estrellas. El Sol es una de ellas.',
+    'agujero-negro': 'Es la primera foto de un agujero negro, publicada en 2019. Pesa como 6.000 millones de soles.',
+    quinteto: 'Son cinco galaxias juntas, y cuatro de ellas están chocando entre sí.',
+    caballo: 'Es una nube de polvo oscuro con forma de cabeza de caballo, en la constelación de Orión.'
+  };
+  Object.keys(NOTAS_GALAXIAS).forEach(function (k) { NOTAS[k] = NOTAS_GALAXIAS[k]; });
+
+  var MAPAS_GALAXIAS = [
+    { id: 'famosas', nombre: 'Las más famosas', descripcion: 'Andrómeda, Orión, la Vía Láctea y otras.',
+      ids: ['andromeda', 'orion', 'pilares', 'via-lactea', 'pleyades', 'agujero-negro'] },
+    { id: 'todas', nombre: 'Todas', descripcion: 'Trece galaxias y nebulosas, con fotos del Hubble y del James Webb.', ids: ids(GALAXIAS) }
+  ];
+
+  var fotoGalaxia = null;
+  function escenaGalaxias(cfg) {
+    var W = 1600, H = 800;
+    return {
+      W: W, H: H, jugables: cfg.ids.slice(), radioPunto: 6, zoomMax: 5,
+      zonas: [{ paths: [], cajas: [], puntos: [], formas: [], etiquetas: [] }],
+      decoracion: function (capa, crear) {
+        fotoGalaxia = crear('image', { x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'xMidYMid meet', 'class': 'foto-galaxia' }, capa);
+        fotoGalaxia.addEventListener('load', function () { fotoGalaxia.classList.add('lista'); });
+      }
+    };
+  }
+  // Pone la foto de la pregunta y carga de antemano la siguiente. Devuelve el crédito de la foto.
+  function mostrarGalaxia(id, siguiente) {
+    var g = porAstro[id];
+    if (fotoGalaxia && g) {
+      fotoGalaxia.classList.remove('lista');
+      fotoGalaxia.setAttribute('href', g.img);
+    }
+    if (siguiente && porAstro[siguiente] && typeof Image !== 'undefined') (new Image()).src = porAstro[siguiente].img;
+    return g ? 'Foto: ' + g.credito : '';
+  }
+  // Tres opciones falsas, al azar entre las del mapa
+  function opcionesGalaxia(id, lista) {
+    var otras = lista.filter(function (x) { return x !== id; });
+    for (var i = otras.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = otras[i]; otras[i] = otras[j]; otras[j] = t; }
+    var ops = [id].concat(otras.slice(0, 3));
+    for (var k = ops.length - 1; k > 0; k--) { var m = Math.floor(Math.random() * (k + 1)), u = ops[k]; ops[k] = ops[m]; ops[m] = u; }
+    return ops;
+  }
+
   window.MundoEspacio = {
     ASTROS: porAstro,
     NOTAS: NOTAS,
@@ -269,6 +355,7 @@
     escenaSolar: escenaSolar,
     MAPAS_CONST: MAPAS_CONST, MAPAS_ESTRELLAS: MAPAS_ESTRELLAS, cargarCielo: cargarCielo,
     escenaConstelaciones: escenaConstelaciones, escenaEstrellas: escenaEstrellas,
+    MAPAS_GALAXIAS: MAPAS_GALAXIAS, escenaGalaxias: escenaGalaxias, mostrarGalaxia: mostrarGalaxia, opcionesGalaxia: opcionesGalaxia,
     CREDITO_CIELO: 'Cielo: catálogo Hipparcos y d3-celestial de Olaf Frohn (licencia BSD)',
     CREDITO_SOLAR: 'Fotos: NASA, JPL, ESA, Hubble, SDO, Apolo 17, MESSENGER, New Horizons, Cassini y Voyager (dominio público)'
   };
