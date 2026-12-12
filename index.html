@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mundo Hobbit · Juego de geografía</title>
+  <meta name="claude:search" content="Mundo Hobbit es un juego de geografía en español: aparece el nombre de un país y hay que hacer clic en él en el mapa. Se puede jugar con el mundo entero o por continente, con zoom, puntos grandes para los países pequeños y cuadros punteados para las islas. Parecido a un quiz de mapas o un juego de países.">
+  <meta name="description" content="Mundo Hobbit: encuentre los países del mundo en el mapa. Juego de geografía en español.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <!-- Pantalla de inicio -->
+  <main id="inicio" class="pantalla">
+    <header class="portada">
+      <img src="favicon.svg" alt="" class="logo" width="88" height="88">
+      <div>
+        <h1>Mundo Hobbit</h1>
+        <p class="lema">Encuentre los países del mundo en el mapa</p>
+      </div>
+    </header>
+    <h2 class="elija">¿Qué mapa quiere jugar?</h2>
+    <div id="lista-mapas" class="lista-mapas"></div>
+    <section class="como-se-juega">
+      <h2>Cómo se juega</h2>
+      <ul>
+        <li>Arriba aparece el nombre de un país. Haga clic en ese país en el mapa.</li>
+        <li>Los países muy pequeños tienen un <strong>punto blanco</strong>. Las islas tienen además un <strong>cuadro punteado</strong>: puede hacer clic en cualquier parte del cuadro.</li>
+        <li>Tiene 3 intentos por país. Si no lo encuentra, el juego le muestra dónde está.</li>
+        <li>Use los botones <strong>+</strong> y <strong>−</strong>, o la rueda del mouse, para acercar el mapa. Arrastre el mapa para moverlo.</li>
+      </ul>
+    </section>
+    <footer class="creditos">
+      Mapa: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (dominio público).
+      Hecho con <a href="https://d3js.org/" target="_blank" rel="noopener">D3</a>.
+    </footer>
+  </main>
+
+  <!-- Pantalla de juego -->
+  <main id="juego" class="pantalla oculto">
+    <div class="barra">
+      <div class="marcador" title="Países encontrados y aciertos">
+        <span id="progreso">0 / 0</span>
+        <span class="separador"></span>
+        <span id="porcentaje">100%</span>
+      </div>
+      <div class="pregunta">
+        <span class="busque">Busque:</span>
+        <span id="pais-buscado" class="pais-buscado">…</span>
+        <span id="intentos" class="intentos" aria-label="Intentos que le quedan"></span>
+      </div>
+      <div class="derecha">
+        <span id="reloj" class="reloj" title="Tiempo de juego">00:00</span>
+        <button id="btn-salir" class="btn btn-claro" type="button">Salir</button>
+      </div>
+    </div>
+    <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+    <div id="contenedor-mapa" class="contenedor-mapa">
+      <svg id="mapa" role="img" aria-label="Mapa para jugar"></svg>
+      <div class="zoom">
+        <button id="btn-acercar" type="button" title="Acercar" aria-label="Acercar">+</button>
+        <button id="btn-alejar" type="button" title="Alejar" aria-label="Alejar">−</button>
+        <button id="btn-centrar" type="button" title="Ver el mapa completo" aria-label="Ver el mapa completo">⟲</button>
+      </div>
+      <div id="cargando" class="cargando oculto">Cargando el mapa…</div>
+    </div>
+  </main>
+
+  <!-- Resultado final -->
+  <div id="fin" class="fondo-modal oculto" role="dialog" aria-modal="true" aria-labelledby="fin-titulo">
+    <div class="modal">
+      <h2 id="fin-titulo">¡Terminó!</h2>
+      <p id="fin-mapa" class="fin-mapa"></p>
+      <div class="resultados">
+        <div><span id="fin-porcentaje" class="numero">0%</span><span class="etiqueta">de aciertos</span></div>
+        <div><span id="fin-tiempo" class="numero">00:00</span><span class="etiqueta">de tiempo</span></div>
+      </div>
+      <p id="fin-detalle" class="fin-detalle"></p>
+      <p id="fin-record" class="fin-record"></p>
+      <div class="botones">
+        <button id="btn-otra-vez" class="btn btn-principal" type="button">Jugar otra vez</button>
+        <button id="btn-menu" class="btn btn-claro" type="button">Elegir otro mapa</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/d3.min.js"></script>
+  <script src="vendor/topojson-client.min.js"></script>
+  <script src="js/mapas.js"></script>
+  <script src="js/geometria.js"></script>
+  <script src="js/juego.js"></script>
+</body>
+</html>

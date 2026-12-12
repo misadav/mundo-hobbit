@@ -1,0 +1,163 @@
+/* Mundo Hobbit — estilos. Letra grande y colores con buen contraste. */
+:root {
+  color-scheme: light;
+  --mar: #8cc0d6;
+  --mar-recuadro: #a3cfe2;
+  --tierra: #f1e3b8;
+  --tierra-otra: #d3ccb6;
+  --borde: #6b5434;
+  --resaltado: #ffb703;
+  --resaltado-oscuro: #c77d00;
+  --primer: #4f9d69;     /* encontrado al primer intento */
+  --segundo: #a8c545;    /* al segundo */
+  --tercero: #f0a04b;    /* al tercero */
+  --fallado: #d1495b;    /* no lo encontró */
+  --verde: #2f6b45;
+  --verde-claro: #e7f0e2;
+  --texto: #2b2418;
+  --papel: #fbf6e9;
+  --cafe: #7a5a1a;
+  font-size: 18px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: var(--texto);
+  background: var(--papel);
+}
+.oculto { display: none !important; }
+a { color: var(--verde); }
+
+/* ---------- Botones ---------- */
+.btn {
+  font: inherit; font-weight: 600; font-size: 1.05rem;
+  border-radius: 12px; padding: 0.6em 1.2em; cursor: pointer;
+  border: 2px solid var(--verde);
+}
+.btn-principal { background: var(--verde); color: #fff; }
+.btn-principal:hover { background: #245236; }
+.btn-claro { background: #fff; color: var(--verde); }
+.btn-claro:hover { background: var(--verde-claro); }
+button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px; }
+
+/* ---------- Inicio ---------- */
+#inicio { max-width: 1100px; margin: 0 auto; padding: 28px 24px 40px; }
+.portada { display: flex; align-items: center; gap: 20px; }
+.portada h1 { font-family: Georgia, "Times New Roman", serif; font-size: 3rem; margin: 0; color: var(--verde); }
+.lema { margin: 4px 0 0; font-size: 1.3rem; }
+.elija { font-size: 1.5rem; margin: 32px 0 14px; }
+.lista-mapas { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.tarjeta-mapa {
+  font: inherit; text-align: left; cursor: pointer;
+  background: #fff; border: 3px solid #e3d7b5; border-radius: 16px;
+  padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 6px;
+  transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+.tarjeta-mapa:hover { border-color: var(--verde); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+.tarjeta-mapa .nombre { font-size: 1.35rem; font-weight: 700; color: var(--verde); }
+.tarjeta-mapa .detalle { font-size: 1rem; color: #5d5240; }
+.tarjeta-mapa .record { font-size: 0.95rem; color: var(--cafe); margin-top: 4px; }
+.tarjeta-mapa .record.vacio { color: #8f8570; }
+.como-se-juega { margin-top: 36px; background: #fff; border-radius: 16px; padding: 8px 24px 16px; border: 2px solid #ece3c8; }
+.como-se-juega h2 { font-size: 1.3rem; }
+.como-se-juega li { margin: 8px 0; line-height: 1.45; }
+.creditos { margin-top: 28px; font-size: 0.9rem; color: #6d6450; }
+
+/* ---------- Juego ---------- */
+#juego { display: flex; flex-direction: column; height: 100vh; }
+.barra {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: var(--verde); color: #fff; padding: 10px 18px; min-height: 76px;
+}
+.marcador, .reloj {
+  font-weight: 700; font-size: 1.25rem; background: rgba(255,255,255,.12);
+  border: 2px solid rgba(255,255,255,.35); border-radius: 12px; padding: 6px 14px; white-space: nowrap;
+}
+.marcador .separador { display: inline-block; width: 2px; height: 1em; background: rgba(255,255,255,.4); margin: 0 10px; vertical-align: middle; }
+.pregunta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.busque { font-size: 1.3rem; }
+.pais-buscado {
+  font-size: 2rem; font-weight: 800; background: #fff; color: var(--verde);
+  border-radius: 14px; padding: 4px 18px; transition: background .2s, color .2s;
+}
+.pais-buscado.bien { background: var(--primer); color: #fff; }
+.pais-buscado.mal { animation: sacudir .35s; }
+@keyframes sacudir { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.intentos { display: inline-flex; gap: 6px; }
+.intentos i { width: 16px; height: 16px; border-radius: 50%; background: var(--resaltado); border: 2px solid #fff; }
+.intentos i.gastado { background: transparent; border-color: rgba(255,255,255,.5); }
+.derecha { display: flex; align-items: center; gap: 12px; }
+
+.aviso {
+  min-height: 46px; display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; padding: 6px 12px; background: #fff7dc; border-bottom: 2px solid #eadfb8; text-align: center;
+}
+.aviso.error { background: #fde4e6; }
+.aviso.bien { background: #e3f3e7; }
+
+.contenedor-mapa { position: relative; flex: 1; min-height: 0; background: var(--mar); overflow: hidden; }
+#mapa { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }
+#mapa:active { cursor: grabbing; }
+.cargando { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: rgba(140,192,214,.85); }
+
+.zoom { position: absolute; right: 18px; bottom: 18px; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.zoom button {
+  width: 58px; height: 58px; font-size: 2rem; font-weight: 700; line-height: 1;
+  background: var(--verde); color: #fff; border: 0; border-top: 1px solid rgba(255,255,255,.25); cursor: pointer;
+}
+.zoom button:first-child { border-top: 0; }
+.zoom button:hover { background: #245236; }
+
+/* ---------- Mapa (SVG) ---------- */
+.fondo-mar { fill: var(--mar); }
+.pais { fill: var(--tierra-otra); stroke: var(--borde); stroke-width: 0.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.pais.jugable { fill: var(--tierra); cursor: pointer; }
+.recuadro-fondo { fill: var(--mar-recuadro); stroke: #4a3c26; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.recuadro-titulo-fondo { fill: rgba(255,255,255,.85); }
+.recuadro-titulo { font-size: 15px; font-weight: 700; fill: #3b2f1e; pointer-events: none; }
+.caja { fill: rgba(255,255,255,.18); stroke: #b0581f; stroke-width: 1.4; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; cursor: pointer; }
+.punto { fill: #fff; stroke: #2b2418; stroke-width: 2.5; vector-effect: non-scaling-stroke; cursor: pointer; pointer-events: none; }
+.punto-toque { fill: transparent; cursor: pointer; }
+
+/* resaltado al pasar el mouse */
+.pais.jugable.encima { fill: var(--resaltado); }
+.caja.encima { fill: rgba(255,183,3,.45); stroke: var(--resaltado-oscuro); stroke-width: 2.5; stroke-dasharray: none; }
+.punto.encima { fill: var(--resaltado); stroke: #000; stroke-width: 3; }
+
+/* países ya respondidos */
+.e1.pais { fill: var(--primer); } .e1.punto { fill: var(--primer); } .e1.caja { fill: rgba(79,157,105,.35); }
+.e2.pais { fill: var(--segundo); } .e2.punto { fill: var(--segundo); } .e2.caja { fill: rgba(168,197,69,.35); }
+.e3.pais { fill: var(--tercero); } .e3.punto { fill: var(--tercero); } .e3.caja { fill: rgba(240,160,75,.35); }
+.ex.pais { fill: var(--fallado); } .ex.punto { fill: var(--fallado); } .ex.caja { fill: rgba(209,73,91,.35); }
+.e1.encima.pais, .e2.encima.pais, .e3.encima.pais, .ex.encima.pais { fill: var(--resaltado); }
+
+/* mostrar el país correcto después de 3 intentos */
+.mostrar.pais { animation: parpadeo .55s ease-in-out infinite alternate; }
+.mostrar.punto { animation: parpadeo .55s ease-in-out infinite alternate; }
+.mostrar.caja { fill: rgba(209,73,91,.4); stroke: var(--fallado); stroke-width: 3; stroke-dasharray: none; }
+@keyframes parpadeo { 0% { fill: var(--fallado); } 100% { fill: #fff; } }
+.anillo { fill: none; stroke: var(--fallado); stroke-width: 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+
+/* error: el país que se tocó parpadea un momento */
+.toque-mal.pais, .toque-mal.punto { fill: #f7b1ba !important; }
+
+/* ---------- Final ---------- */
+.fondo-modal { position: fixed; inset: 0; background: rgba(30,25,15,.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+.modal { background: var(--papel); border-radius: 20px; padding: 28px 32px; max-width: 520px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+.modal h2 { font-family: Georgia, serif; font-size: 2.2rem; margin: 0 0 4px; color: var(--verde); }
+.fin-mapa { font-size: 1.2rem; margin: 0 0 18px; }
+.resultados { display: flex; justify-content: center; gap: 28px; }
+.resultados div { display: flex; flex-direction: column; }
+.numero { font-size: 2.6rem; font-weight: 800; color: var(--verde); }
+.etiqueta { font-size: 1rem; color: #5d5240; }
+.fin-detalle { font-size: 1.05rem; margin: 16px 0 6px; }
+.fin-record { font-size: 1.15rem; font-weight: 700; color: var(--cafe); min-height: 1.4em; }
+.botones { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+@media (max-width: 760px) {
+  :root { font-size: 16px; }
+  .barra { flex-wrap: wrap; justify-content: center; }
+  .pais-buscado { font-size: 1.5rem; }
+  .portada h1 { font-size: 2.2rem; }
+}
