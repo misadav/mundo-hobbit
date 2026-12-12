@@ -69,7 +69,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .tarjeta-modo:hover { border-color: var(--verde); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
 .tarjeta-modo .nombre { font-size: 1.5rem; font-weight: 800; color: var(--verde); }
 .tarjeta-modo .detalle { font-size: 1.05rem; color: #5d5240; line-height: 1.4; }
-.tarjeta-modo .marca { display: none; position: absolute; top: 12px; right: 14px; font-size: .9rem; font-weight: 700; color: #fff; background: var(--verde); border-radius: 999px; padding: 3px 10px; }
+.tarjeta-modo .marca { display: none; position: absolute; top: -14px; right: 14px; box-shadow: 0 0 0 3px var(--papel); font-size: .9rem; font-weight: 700; color: #fff; background: var(--verde); border-radius: 999px; padding: 3px 10px; }
 .tarjeta-modo.elegida { border-color: var(--verde); background: var(--verde-claro); box-shadow: 0 0 0 2px var(--verde) inset; }
 .tarjeta-modo.elegida .marca { display: inline-block; }
 .como-se-juega { margin-top: 36px; background: #fff; border-radius: 16px; padding: 8px 24px 16px; border: 2px solid #ece3c8; }
