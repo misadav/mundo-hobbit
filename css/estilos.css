@@ -62,7 +62,6 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .como-se-juega { margin-top: 36px; background: #fff; border-radius: 16px; padding: 8px 24px 16px; border: 2px solid #ece3c8; }
 .como-se-juega h2 { font-size: 1.3rem; }
 .como-se-juega li { margin: 8px 0; line-height: 1.45; }
-.creditos { margin-top: 28px; font-size: 0.9rem; color: #6d6450; }
 
 /* ---------- Juego ---------- */
 #juego { display: flex; flex-direction: column; height: 100vh; }

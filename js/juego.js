@@ -176,7 +176,7 @@
   function prepararZoom(m) {
     zoom = d3.zoom()
       .scaleExtent([1, m.W > 0 && cfgActual.id === 'mundo' ? 60 : 30])
-      .translateExtent([[0, 0], [m.W, m.H]])
+      .translateExtent([[-m.W * 0.5, -m.H * 0.5], [m.W * 1.5, m.H * 1.5]]) // se puede arrastrar aunque no se haya acercado
       .extent([[0, 0], [m.W, m.H]])
       .clickDistance(8)
       .on('zoom', function (ev) {
@@ -234,7 +234,7 @@
         $('cargando').classList.add('oculto');
         nuevaPartida();
       }).catch(function (e) {
-        $('cargando').textContent = 'No se pudo cargar el mapa. Revise la conexión a internet y vuelva a intentarlo.';
+        $('cargando').textContent = 'No se pudo cargar el mapa. Revisa la conexión a internet y vuelve a intentarlo.';
         console.error(e);
       });
     }, 30);
@@ -341,7 +341,7 @@
       mostrarCorrecto(buscado, id);
     } else {
       var quedan = INTENTOS - estado.intentos;
-      avisar('Eso es ' + nombreSeguro(id) + '. Le ' + (quedan === 1 ? 'queda 1 intento' : 'quedan ' + quedan + ' intentos') + '.', 'error');
+      avisar('Eso es ' + nombreSeguro(id) + '. Te ' + (quedan === 1 ? 'queda 1 intento' : 'quedan ' + quedan + ' intentos') + '.', 'error');
       $('porcentaje').textContent = Math.round(estado.correctos / estado.clics * 100) + '%';
     }
   }
@@ -401,17 +401,17 @@
     $('porcentaje').textContent = pct + '%';
     $('pais-buscado').textContent = '¡Listo!';
     $('intentos').innerHTML = '';
-    avisar('Terminó el mapa. Puede mirar los colores: verde es al primer intento y rojo los que no encontró.', '');
+    avisar('Terminaste el mapa. Mira los colores: verde es al primer intento y rojo los que no encontraste.', '');
     var r = guardarRecord(cfgActual.id, pct, estado.segundos);
     $('fin-mapa').textContent = cfgActual.nombre;
     $('fin-porcentaje').textContent = pct + '%';
     $('fin-tiempo').textContent = formatoTiempo(estado.segundos);
     var encontrados = total - estado.fallados;
-    $('fin-detalle').textContent = 'Encontró ' + encontrados + ' de ' + total + ' países' +
+    $('fin-detalle').textContent = 'Encontraste ' + encontrados + ' de ' + total + ' países' +
       (estado.fallados ? ' (' + estado.fallados + ' con ayuda).' : '. ¡Todos!');
     $('fin-record').textContent = r.mejor
       ? (r.antes ? '¡Nuevo récord en este mapa!' : 'Primer resultado guardado en este mapa.')
-      : 'Su mejor resultado aquí: ' + r.antes.pct + '% en ' + formatoTiempo(r.antes.seg) + '.';
+      : 'Tu mejor resultado aquí: ' + r.antes.pct + '% en ' + formatoTiempo(r.antes.seg) + '.';
     setTimeout(function () { $('fin').classList.remove('oculto'); $('btn-otra-vez').focus(); }, 700);
   }
 

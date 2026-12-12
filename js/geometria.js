@@ -59,6 +59,7 @@
     var rect = o.rect;
     var zona = { paths: [], cajas: [], puntos: [] };
     var grupos = []; // grupos de islas que llevan caja
+    var paisesConCaja = []; // por país: índices de sus grupos
 
     paises.forEach(function (f) {
       var d = ruta(f);
@@ -112,15 +113,21 @@
             }
           }
         }
+        // Un país = un punto (en su grupo de islas más grande) y una sola figura que encierra todos sus grupos
+        var principalG = null, areaMax = -1, indices = [];
         grupo.forEach(function (g) {
           var c = g.r, margen = 9, minimo = 15;
           var cx = (c[0] + c[2]) / 2, cy = (c[1] + c[3]) / 2;
           var mx = Math.max((c[2] - c[0]) / 2 + margen, minimo), my = Math.max((c[3] - c[1]) / 2 + margen, minimo);
+          indices.push(grupos.length);
           grupos.push({ id: f.id, centro: [cx, cy], rect: [cx - mx, cy - my, cx + mx, cy + my] });
-          var m = g.partes.reduce(function (a, p) { return p.area > a.area ? p : a; }, g.partes[0]);
-          var pc = (m.area > 0.5 && isFinite(m.c[0])) ? m.c : [(m.b[0][0] + m.b[1][0]) / 2, (m.b[0][1] + m.b[1][1]) / 2];
-          zona.puntos.push({ id: f.id, x: pc[0], y: pc[1] });
+          var a = g.partes.reduce(function (s, p) { return s + p.area; }, 0);
+          if (a > areaMax) { areaMax = a; principalG = g; }
         });
+        var m = principalG.partes.reduce(function (a, p) { return p.area > a.area ? p : a; }, principalG.partes[0]);
+        var pc = (m.area > 0.5 && isFinite(m.c[0])) ? m.c : [(m.b[0][0] + m.b[1][0]) / 2, (m.b[0][1] + m.b[1][1]) / 2];
+        zona.puntos.push({ id: f.id, x: pc[0], y: pc[1] });
+        paisesConCaja.push({ id: f.id, grupos: indices });
       } else if (lleva_punto) {
         zona.puntos.push({ id: f.id, x: centro[0], y: centro[1] });
       }
@@ -134,13 +141,27 @@
         var voronoi = d3.Delaunay.from(sitios).voronoi([rect[0] - 500, rect[1] - 500, rect[2] + 500, rect[3] + 500]);
         celdas = grupos.map(function (g, i) { return voronoi.cellPolygon(i); });
       }
-      grupos.forEach(function (g, i) {
+      var piezas = grupos.map(function (g, i) {
         var r = [Math.max(g.rect[0], rect[0] + 2), Math.max(g.rect[1], rect[1] + 2), Math.min(g.rect[2], rect[2] - 2), Math.min(g.rect[3], rect[3] - 2)];
-        var base = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]];
-        var pol = base;
+        var pol = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]];
         if (celdas && celdas[i]) pol = recortarARect(celdas[i].slice(0, -1), r);
-        if (pol.length >= 3) zona.cajas.push({ id: g.id, d: aTrazo(pol) });
+        return pol;
       });
+      var cajas = [];
+      paisesConCaja.forEach(function (pc) {
+        var pol;
+        if (pc.grupos.length === 1) pol = piezas[pc.grupos[0]];
+        else {
+          // varios grupos de islas: una figura que los encierra a todos
+          var pts = [];
+          pc.grupos.forEach(function (i) { pts = pts.concat(piezas[i]); });
+          pol = d3.polygonHull(pts) || [];
+        }
+        if (pol.length >= 3) cajas.push({ id: pc.id, d: aTrazo(pol), area: Math.abs(d3.polygonArea(pol)) });
+      });
+      // las figuras grandes van debajo, así las cajas pequeñas que quedan encima se pueden tocar
+      cajas.sort(function (a, b) { return b.area - a.area; });
+      zona.cajas = cajas.map(function (c) { return { id: c.id, d: c.d }; });
     }
     return zona;
   }

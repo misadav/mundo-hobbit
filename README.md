@@ -10,6 +10,7 @@ Juego de geografía en español: aparece el nombre de un país y hay que hacer c
 - Los colores muestran cómo le fue con cada país: verde al primer intento, verde claro al segundo, naranja al tercero y rojo si no lo encontró.
 - Los países muy pequeños (Luxemburgo, Andorra, Mónaco, San Marino, Vaticano, Liechtenstein, Malta, islas de África y Asia) tienen un **punto blanco** grande.
 - Las islas del Caribe y del Pacífico tienen además un **cuadro punteado**: se puede hacer clic en cualquier parte del cuadro.
+- Si un país tiene varios grupos de islas (Kiribati, Palaos, Micronesia…), lleva un solo punto y una sola figura punteada que los encierra a todos.
 - Al pasar el mouse, el país, su punto y su cuadro se pintan de amarillo, para saber cuál se va a marcar.
 - Zoom con los botones **+**, **−** y **⟲**, o con la rueda del mouse. El mapa se arrastra para moverlo.
 - El mejor resultado de cada mapa (porcentaje de aciertos y tiempo) se guarda en el navegador.
