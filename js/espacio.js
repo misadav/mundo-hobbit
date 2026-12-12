@@ -99,9 +99,24 @@
           if (a.y !== sol.y || a.id === 'sol') return;
           crear('circle', { cx: sol.x, cy: sol.y, r: a.x - sol.x, 'class': 'orbita' }, capa);
         });
+        // cada foto se recorta en su disco, para que no se vea el cuadro de la foto
+        var defs = crear('defs', {}, capa);
+        var grad = crear('radialGradient', { id: 'grad-sol' }, defs);
+        crear('stop', { offset: '0.85', 'stop-color': '#fff' }, grad);
+        crear('stop', { offset: '1', 'stop-color': '#000' }, grad);
         lista.forEach(function (a) {
           var ancho = a.r * 2 / a.f, alto = ancho * (a.ar || 1);
-          crear('image', { href: a.img, x: a.x - ancho / 2, y: a.y - alto / 2, width: ancho, height: alto, 'class': 'foto-astro' }, capa);
+          var recorte;
+          if (a.id === 'sol') {
+            recorte = crear('mask', { id: 'recorte-sol', maskUnits: 'userSpaceOnUse', x: a.x - ancho, y: a.y - ancho, width: ancho * 2, height: ancho * 2 }, defs);
+            crear('circle', { cx: a.x, cy: a.y, r: Math.min(a.r * 1.25, alto / 2), fill: 'url(#grad-sol)' }, recorte);
+          } else {
+            recorte = crear('clipPath', { id: 'recorte-' + a.id }, defs);
+            if (a.anillo) crear('ellipse', { cx: a.x, cy: a.y, rx: ancho * 0.495, ry: alto * 0.48 }, recorte);
+            else crear('circle', { cx: a.x, cy: a.y, r: a.r * 1.03 }, recorte);
+          }
+          var img = crear('image', { href: a.img, x: a.x - ancho / 2, y: a.y - alto / 2, width: ancho, height: alto, 'class': 'foto-astro' }, capa);
+          img.setAttribute(a.id === 'sol' ? 'mask' : 'clip-path', 'url(#recorte-' + a.id + ')');
         });
       }
     };
