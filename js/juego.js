@@ -87,10 +87,12 @@
       ]
     },
     {
-      id: 'espacio', nombre: 'Espacio', descripcion: 'Planetas y lunas con fotos reales. Pronto, estrellas y galaxias.',
+      id: 'espacio', nombre: 'Espacio', descripcion: 'Planetas, lunas, constelaciones y estrellas. Pronto, galaxias.',
       pregunta: '¿Qué quieres buscar?',
       variantes: [
-        { id: 'sistema-solar', nombre: 'Sistema solar', descripcion: 'Te digo un planeta o una luna y lo tocas en la foto.' }
+        { id: 'sistema-solar', nombre: 'Sistema solar', descripcion: 'Te digo un planeta o una luna y lo tocas en la foto.' },
+        { id: 'constelaciones', nombre: 'Constelaciones', descripcion: 'Te digo una constelación y la tocas en el cielo.' },
+        { id: 'estrellas', nombre: 'Estrellas brillantes', descripcion: 'Te digo una estrella famosa y la tocas en el cielo.' }
       ]
     }
   ];
@@ -191,6 +193,32 @@
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todos!');
+      }
+    },
+    'constelaciones': {
+      titulo: 'Constelaciones', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'constelaciones',
+      mapas: ESP.MAPAS_CONST, escena: ESP.escenaConstelaciones, cargar: ESP.cargarCielo, esperaAcierto: 4200, credito: ESP.CREDITO_CIELO, clase: 'modo-espacio',
+      pregunta: function (id) { return mayuscula(astroCon(id)); },
+      acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.' + notaEspacio(id); },
+      fallo: function (id, buscado, quedan) { return 'Eso es ' + astroNegrita(id) + '. ' + quedanTexto(quedan); },
+      revelar: function (buscado, ultimo) {
+        return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, donde parpadea en rojo.';
+      },
+      detalleFin: function (bien, total, ayuda) {
+        return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todas!');
+      }
+    },
+    'estrellas': {
+      titulo: 'Estrellas brillantes', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'estrellas',
+      mapas: ESP.MAPAS_ESTRELLAS, escena: ESP.escenaEstrellas, cargar: ESP.cargarCielo, esperaAcierto: 4200, credito: ESP.CREDITO_CIELO, clase: 'modo-espacio',
+      pregunta: function (id) { return mayuscula(astroCon(id)); },
+      acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.' + notaEspacio(id); },
+      fallo: function (id, buscado, quedan) { return 'Eso es ' + astroNegrita(id) + '. ' + quedanTexto(quedan); },
+      revelar: function (buscado, ultimo) {
+        return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, donde parpadea en rojo.';
+      },
+      detalleFin: function (bien, total, ayuda) {
+        return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todas!');
       }
     }
   };
@@ -369,7 +397,11 @@
       // figuras que se tocan (astros, constelaciones)
       if (z.formas) {
         var gF = crear('g', {}, g);
-        z.formas.forEach(function (f) { registrar(f.id, crear('path', { d: f.d, 'class': f.clase, 'data-id': f.id }, gF)); });
+        z.formas.forEach(function (f) {
+          // trazo: dibujo que cambia de color con la respuesta (líneas de una constelación)
+          if (f.trazo) registrar(f.id, crear('path', { d: f.trazo, 'class': 'linea-jugable' }, gF));
+          registrar(f.id, crear('path', { d: f.d, 'class': f.clase, 'data-id': f.id }, gF));
+        });
       }
       // modo del agua: líneas entre mares y la tierra encima (no se tocan)
       if (z.bordes) crear('path', { d: z.bordes, 'class': 'bordes-agua' }, g);
@@ -492,7 +524,7 @@
     avisar('', '');
     // dejar que la pantalla se dibuje antes de calcular el mapa
     setTimeout(function () {
-      (juegoActual.escena ? Promise.resolve() : esAgua ? cargarAgua() : cargarDatos()).then(function () {
+      (juegoActual.cargar ? juegoActual.cargar() : juegoActual.escena ? Promise.resolve() : esAgua ? cargarAgua() : cargarDatos()).then(function () {
         mapaActual = juegoActual.escena ? juegoActual.escena(cfg) : esAgua ? construirMapa(d3, aguas, cfg, [], cfg.antartida ? fondoAgua.conAntartida : fondoAgua.sinAntartida) : construirMapa(d3, coleccion, cfg, SIEMPRE_PUNTO);
         dibujarMapa(mapaActual);
         prepararZoom(mapaActual);

@@ -122,11 +122,154 @@
     };
   }
 
+  // ---------- El cielo: constelaciones y estrellas brillantes ----------
+  // Datos en data/cielo.json (de d3-celestial, Olaf Frohn, BSD-3; ver README).
+  var CONSTELACIONES = [
+    { id: 'Ori', n: 'Orión' }, { id: 'UMa', n: 'Osa Mayor', a: 'la' }, { id: 'UMi', n: 'Osa Menor', a: 'la' },
+    { id: 'Cas', n: 'Casiopea' }, { id: 'Cru', n: 'Cruz del Sur', a: 'la' }, { id: 'Sco', n: 'Escorpio' },
+    { id: 'Leo', n: 'Leo' }, { id: 'Gem', n: 'Géminis' }, { id: 'Tau', n: 'Tauro' }, { id: 'Cyg', n: 'Cisne', a: 'el' },
+    { id: 'Lyr', n: 'Lira', a: 'la' }, { id: 'Sgr', n: 'Sagitario' }, { id: 'Peg', n: 'Pegaso' },
+    { id: 'CMa', n: 'Can Mayor', a: 'el' }, { id: 'Cen', n: 'Centauro' }
+  ];
+  var ESTRELLAS = [
+    { id: 'sirio', n: 'Sirio' }, { id: 'canopo', n: 'Canopo' }, { id: 'arturo', n: 'Arturo' }, { id: 'vega', n: 'Vega' },
+    { id: 'capella', n: 'Capella' }, { id: 'rigel', n: 'Rigel' }, { id: 'betelgeuse', n: 'Betelgeuse' },
+    { id: 'procion', n: 'Proción' }, { id: 'aldebaran', n: 'Aldebarán' }, { id: 'antares', n: 'Antares' },
+    { id: 'espiga', n: 'Espiga' }, { id: 'polar', n: 'Estrella Polar', a: 'la' }, { id: 'altair', n: 'Altair' },
+    { id: 'deneb', n: 'Deneb' }, { id: 'regulo', n: 'Régulo' }, { id: 'alfa-centauri', n: 'Alfa Centauri' },
+    { id: 'polux', n: 'Pólux' }, { id: 'fomalhaut', n: 'Fomalhaut' }
+  ];
+  CONSTELACIONES.concat(ESTRELLAS).forEach(function (c) { porAstro[c.id] = c; });
+
+  var NOTAS_CIELO = {
+    Ori: 'Las tres estrellas en fila del centro forman el Cinturón de Orión, muy fácil de ver.',
+    UMa: 'Siete de sus estrellas forman el Carro. Las dos del borde apuntan a la Estrella Polar.',
+    UMi: 'La Estrella Polar está en la punta de su cola.',
+    Cas: 'Se reconoce por su forma de W, o de M según cómo la mires.',
+    Cru: 'Es la constelación más pequeña y aparece en las banderas de Australia, Nueva Zelanda, Brasil, Samoa y Papúa Nueva Guinea.',
+    Sco: 'Antares, la estrella roja, es el corazón del escorpión.',
+    Leo: 'Su cabeza parece un signo de interrogación al revés, y Régulo es su corazón.',
+    Gem: 'Sus dos estrellas más brillantes, Cástor y Pólux, son las cabezas de los gemelos.',
+    Tau: 'Aldebarán es el ojo del toro, y en su lomo están las Pléyades.',
+    Cyg: 'También le dicen la Cruz del Norte. Su estrella Deneb está lejísimos.',
+    Lyr: 'Es pequeña, pero tiene a Vega, una de las estrellas más brillantes del cielo.',
+    Sgr: 'Parece una tetera, y apunta hacia el centro de nuestra galaxia.',
+    Peg: 'Es un caballo con alas. Cuatro de sus estrellas forman un gran cuadrado.',
+    CMa: 'Es el perro grande de Orión, y ahí brilla Sirio.',
+    Cen: 'Ahí está Alfa Centauri, el sistema de estrellas más cercano al Sol.',
+    sirio: 'Es la estrella más brillante del cielo nocturno. Su luz tarda 8,6 años en llegar a la Tierra.',
+    canopo: 'Es la segunda estrella más brillante del cielo nocturno.',
+    arturo: 'Es una estrella naranja y la más brillante del norte del cielo.',
+    vega: 'Hace unos 14.000 años era la estrella polar, y lo volverá a ser dentro de unos 12.000 años.',
+    capella: 'Parece una sola estrella, pero en realidad son cuatro.',
+    rigel: 'Es el pie azul de Orión, una estrella muchísimo más brillante que el Sol.',
+    betelgeuse: 'Es una supergigante roja, el hombro de Orión. Algún día explotará como supernova.',
+    procion: 'Su nombre quiere decir antes del perro, porque sale un poco antes que Sirio.',
+    aldebaran: 'Es el ojo rojo de Tauro, el toro.',
+    antares: 'Su nombre quiere decir rival de Marte, por su color rojo.',
+    espiga: 'Es la estrella más brillante de Virgo, y es de color azul.',
+    polar: 'Siempre marca el norte, por eso la usaban los navegantes para orientarse.',
+    altair: 'Gira tan rápido que está achatada, como una pelota aplastada.',
+    deneb: 'Está tan lejos que su luz tarda más de mil años en llegar a la Tierra.',
+    regulo: 'Es el corazón de Leo, el león.',
+    'alfa-centauri': 'Es el sistema de estrellas más cercano al Sol: su luz tarda 4,4 años en llegar.',
+    polux: 'Es el gemelo más brillante de Géminis, al lado de Cástor.',
+    fomalhaut: 'La llaman la estrella solitaria del otoño, porque brilla sola en su parte del cielo.'
+  };
+  Object.keys(NOTAS_CIELO).forEach(function (k) { NOTAS[k] = NOTAS_CIELO[k]; });
+
+  var ids = function (lista) { return lista.map(function (c) { return c.id; }); };
+  var MAPAS_CONST = [
+    { id: 'famosas', nombre: 'Las más famosas', descripcion: 'Orión, las osas, Casiopea, la Cruz del Sur y otras.',
+      ids: ['Ori', 'UMa', 'UMi', 'Cas', 'Cru', 'Sco', 'Leo', 'Cyg'] },
+    { id: 'todas', nombre: 'Todas', descripcion: 'Las 15 constelaciones más conocidas.', ids: ids(CONSTELACIONES) }
+  ];
+  var MAPAS_ESTRELLAS = [
+    { id: 'famosas', nombre: 'Las más famosas', descripcion: 'Sirio, la Estrella Polar, Betelgeuse y otras.',
+      ids: ['sirio', 'betelgeuse', 'rigel', 'polar', 'vega', 'antares', 'aldebaran', 'alfa-centauri'] },
+    { id: 'todas', nombre: 'Todas', descripcion: 'Las 18 estrellas más famosas del cielo.', ids: ids(ESTRELLAS) }
+  ];
+
+  var cielo = null;
+  function cargarCielo() {
+    if (cielo) return Promise.resolve(cielo);
+    return fetch('data/cielo.json?v=12').then(function (r) {
+      if (!r.ok) throw new Error('cielo.json ' + r.status);
+      return r.json();
+    }).then(function (d) { cielo = d; return d; });
+  }
+
+  // Todo el cielo en un óvalo, girado para que ninguna de las 15 constelaciones quede cortada en el borde
+  function escenaCielo(cfg, tipo) {
+    var W = 1600, H = 800;
+    var proy = d3.geoNaturalEarth1().reflectX(true).rotate([315, -30]).fitExtent([[10, 10], [W - 10, H - 10]], { type: 'Sphere' });
+    var camino = d3.geoPath(proy);
+    var jugables = cfg.ids.slice();
+    var formas = [], puntos = [], etiquetas = [];
+
+    if (tipo === 'constelaciones') {
+      jugables.forEach(function (id) {
+        var tramos = cielo.lineas[id];
+        var pts = [];
+        tramos.forEach(function (t) { t.forEach(function (q) { pts.push(proy(q)); }); });
+        // zona que se toca: el contorno de la constelación con un margen alrededor de cada estrella
+        var alrededor = [];
+        pts.forEach(function (p) {
+          for (var k = 0; k < 12; k++) {
+            var ang = k * Math.PI / 6;
+            alrededor.push([p[0] + 22 * Math.cos(ang), p[1] + 22 * Math.sin(ang)]);
+          }
+        });
+        var casco = d3.polygonHull(alrededor);
+        formas.push({ id: id, d: 'M' + casco.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join('L') + 'Z',
+          clase: 'zona-const', area: Math.abs(d3.polygonArea(casco)),
+          trazo: camino({ type: 'MultiLineString', coordinates: tramos }) });
+        var abajo = d3.max(casco, function (p) { return p[1]; });
+        var cx = d3.mean(pts, function (p) { return p[0]; });
+        etiquetas.push({ id: id, x: cx, y: Math.min(abajo + 26, H - 8), texto: porAstro[id].n });
+      });
+      formas.sort(function (a, b) { return b.area - a.area; }); // las pequeñas encima
+    } else {
+      jugables.forEach(function (id) {
+        var p = proy(cielo.brillantes[id]);
+        puntos.push({ id: id, x: p[0], y: p[1] });
+        etiquetas.push({ id: id, x: p[0], y: p[1] + 30, texto: porAstro[id].n });
+      });
+    }
+
+    return {
+      W: W, H: H, jugables: jugables, radioPunto: 7, zoomMax: 8,
+      zonas: [{ paths: [], cajas: [], puntos: puntos, formas: formas, etiquetas: etiquetas }],
+      decoracion: function (capa, crear) {
+        crear('path', { d: camino({ type: 'Sphere' }), 'class': 'cielo-fondo' }, capa);
+        crear('path', { d: camino(d3.geoGraticule().step([30, 30])()), 'class': 'cielo-reticula' }, capa);
+        crear('path', { d: camino({ type: 'MultiPolygon', coordinates: cielo.via }), 'class': 'via-lactea' }, capa);
+        var todas = [];
+        Object.keys(cielo.lineas).forEach(function (id) {
+          if (tipo === 'constelaciones' && jugables.indexOf(id) >= 0) return;
+          todas = todas.concat(cielo.lineas[id]);
+        });
+        crear('path', { d: camino({ type: 'MultiLineString', coordinates: todas }), 'class': 'linea-const' + (tipo === 'estrellas' ? ' guia' : '') }, capa);
+        var gE = crear('g', { 'class': 'estrellas-cielo' }, capa);
+        cielo.estrellas.forEach(function (e) {
+          var p = proy([e[0], e[1]]);
+          if (!p) return;
+          crear('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: Math.max(0.7, (5.8 - e[2]) * 0.62).toFixed(2) }, gE);
+        });
+      }
+    };
+  }
+  function escenaConstelaciones(cfg) { return escenaCielo(cfg, 'constelaciones'); }
+  function escenaEstrellas(cfg) { return escenaCielo(cfg, 'estrellas'); }
+
   window.MundoEspacio = {
     ASTROS: porAstro,
     NOTAS: NOTAS,
     MAPAS_SOLAR: MAPAS_SOLAR,
     escenaSolar: escenaSolar,
+    MAPAS_CONST: MAPAS_CONST, MAPAS_ESTRELLAS: MAPAS_ESTRELLAS, cargarCielo: cargarCielo,
+    escenaConstelaciones: escenaConstelaciones, escenaEstrellas: escenaEstrellas,
+    CREDITO_CIELO: 'Cielo: catálogo Hipparcos y d3-celestial de Olaf Frohn (licencia BSD)',
     CREDITO_SOLAR: 'Fotos: NASA, JPL, ESA, Hubble, SDO, Apolo 17, MESSENGER, New Horizons, Cassini y Voyager (dominio público)'
   };
 })();

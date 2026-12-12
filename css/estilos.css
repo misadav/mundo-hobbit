@@ -247,3 +247,26 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
   position: absolute; left: 10px; bottom: 6px; right: 100px; margin: 0;
   font-size: .78rem; color: rgba(255,255,255,.7); pointer-events: none;
 }
+
+/* Espacio: el cielo de noche (constelaciones y estrellas) */
+.cielo-fondo { fill: #070b1d; stroke: rgba(140,170,255,.25); stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
+.cielo-reticula { fill: none; stroke: rgba(140,170,255,.08); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+.via-lactea { fill: rgba(190,205,255,.07); stroke: none; pointer-events: none; }
+.linea-const { fill: none; stroke: rgba(150,180,255,.22); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+.linea-const.guia { stroke: rgba(150,180,255,.3); }
+.estrellas-cielo circle { fill: #f4f1e6; pointer-events: none; }
+.linea-jugable { fill: none; stroke: rgba(170,200,255,.75); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.zona-const { fill: transparent; stroke: none; cursor: pointer; vector-effect: non-scaling-stroke; }
+#mapa.modo-espacio .zona-const.encima { fill: rgba(255,214,90,.14); stroke: var(--resaltado); stroke-width: 2; stroke-dasharray: 5 4; }
+.linea-jugable.encima { stroke: var(--resaltado); stroke-width: 3; }
+.linea-jugable.e1 { stroke: var(--primer); stroke-width: 3.5; } .zona-const.e1 { fill: rgba(79,157,105,.18); }
+.linea-jugable.e2 { stroke: var(--segundo); stroke-width: 3.5; } .zona-const.e2 { fill: rgba(168,197,69,.18); }
+.linea-jugable.e3 { stroke: var(--tercero); stroke-width: 3.5; } .zona-const.e3 { fill: rgba(240,160,75,.18); }
+.linea-jugable.ex { stroke: var(--fallado); stroke-width: 3.5; } .zona-const.ex { fill: rgba(209,73,91,.2); }
+.linea-jugable.mostrar { stroke-width: 4.5; animation: parpadeo-borde .55s ease-in-out infinite alternate; }
+.zona-const.mostrar { fill: rgba(209,73,91,.18); }
+.zona-const.toque-mal { fill: rgba(247,177,186,.22); }
+#mapa.modo-espacio .punto { fill: #fff8d8; stroke: #ffd65a; stroke-width: 2; }
+#mapa.modo-espacio .punto.encima { fill: var(--resaltado); stroke: #fff; }
+#mapa.modo-espacio .e1.punto { fill: var(--primer); } #mapa.modo-espacio .e2.punto { fill: var(--segundo); }
+#mapa.modo-espacio .e3.punto { fill: var(--tercero); } #mapa.modo-espacio .ex.punto { fill: var(--fallado); }
