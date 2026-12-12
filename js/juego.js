@@ -7,6 +7,7 @@
   var SIEMPRE_PUNTO = window.MundoMapas.SIEMPRE_PUNTO;
   var construirMapa = window.MundoGeometria.construirMapa;
   var CAP = window.MundoCapitales;
+  var ESP = window.MundoEspacio;
   var CLAVE_RECORDS = 'mundoHobbit.records.v1';
   var CLAVE_MODO = 'mundoHobbit.modo.v1';
   var INTENTOS = 3;
@@ -84,8 +85,22 @@
       variantes: [
         { id: 'mares-oceanos', nombre: 'Mares y océanos', descripcion: 'Te digo un océano, un mar o un golfo y lo tocas en el mapa.' }
       ]
+    },
+    {
+      id: 'espacio', nombre: 'Espacio', descripcion: 'Planetas y lunas con fotos reales. Pronto, estrellas y galaxias.',
+      pregunta: '¿Qué quieres buscar?',
+      variantes: [
+        { id: 'sistema-solar', nombre: 'Sistema solar', descripcion: 'Te digo un planeta o una luna y lo tocas en la foto.' }
+      ]
     }
   ];
+  // mientras se prueba, Espacio solo aparece con ?espacio en la dirección
+  if (!/espacio/.test(location.search + location.hash)) MODOS = MODOS.filter(function (m) { return m.id !== 'espacio'; });
+
+  // Espacio: nombre con artículo ("el Sol", "Júpiter") y dato curioso al acertar
+  function astroCon(id) { var a = ESP.ASTROS[id]; return a ? (a.a ? a.a + ' ' : '') + a.n : ''; }
+  function astroNegrita(id) { var a = ESP.ASTROS[id]; return a ? (a.a ? a.a + ' ' : '') + negrita(a.n) : ''; }
+  function notaEspacio(id) { return ESP.NOTAS[id] ? ' ' + texto(ESP.NOTAS[id]) : ''; }
 
   // Datos curiosos que se muestran al acertar en el modo del agua
   var NOTAS_AGUA = {
@@ -162,6 +177,19 @@
       revelar: function (buscado, ultimo) {
         return 'Eso es ' + conArticulo(ultimo) + negrita(nombreDe(ultimo)) + '. ' + mayuscula(conArticulo(buscado)) +
           negrita(nombreDe(buscado)) + ' está aquí, donde parpadea en rojo.';
+      },
+      detalleFin: function (bien, total, ayuda) {
+        return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todos!');
+      }
+    },
+    'sistema-solar': {
+      titulo: 'Sistema solar', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'astros',
+      mapas: ESP.MAPAS_SOLAR, escena: ESP.escenaSolar, esperaAcierto: 4200, credito: ESP.CREDITO_SOLAR, clase: 'modo-espacio',
+      pregunta: function (id) { return mayuscula(astroCon(id)); },
+      acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.' + notaEspacio(id); },
+      fallo: function (id, buscado, quedan) { return 'Eso es ' + astroNegrita(id) + '. ' + quedanTexto(quedan); },
+      revelar: function (buscado, ultimo) {
+        return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, donde parpadea en rojo.';
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todos!');
@@ -275,7 +303,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'tarjeta-mapa';
-      var n = contarPaises(cfg, esAgua ? aguas : coleccion);
+      var n = cfg.ids ? cfg.ids.length : contarPaises(cfg, esAgua ? aguas : coleccion);
       var rec = records[claveRecord(juegoId, cfg.id)];
       b.innerHTML =
         '<span class="nombre"></span>' +
@@ -322,6 +350,7 @@
     crear('rect', { x: -5000, y: -5000, width: 10000 + m.W, height: 10000 + m.H, 'class': 'fondo-mar' }, svg);
     capaZoom = crear('g', { 'class': 'capa-zoom' }, svg);
     var capaPuntos = null;
+    if (m.decoracion) m.decoracion(crear('g', { 'class': 'decoracion' }, capaZoom), crear);
 
     m.zonas.forEach(function (z) {
       var g = crear('g', {}, capaZoom);
@@ -339,6 +368,11 @@
         var el = crear('path', { d: p.d, 'class': 'pais' + (p.jugable ? ' jugable' : ''), 'data-id': p.id }, gTierra);
         if (p.jugable) registrar(p.id, el);
       });
+      // figuras que se tocan (astros, constelaciones)
+      if (z.formas) {
+        var gF = crear('g', {}, g);
+        z.formas.forEach(function (f) { registrar(f.id, crear('path', { d: f.d, 'class': f.clase, 'data-id': f.id }, gF)); });
+      }
       // modo del agua: líneas entre mares y la tierra encima (no se tocan)
       if (z.bordes) crear('path', { d: z.bordes, 'class': 'bordes-agua' }, g);
       if (z.tierra) crear('path', { d: z.tierra, 'class': 'tierra-fondo' }, g);
@@ -358,6 +392,15 @@
         var c = crear('circle', { cx: p.x, cy: p.y, r: 6, 'class': 'punto', 'data-id': p.id }, capaPuntos);
         registrar(p.id, c);
         puntos.push({ visible: c, toque: toque });
+      });
+    });
+    // nombres que aparecen cuando ya se respondió
+    var capaEtiquetas = crear('g', { 'class': 'capa-etiquetas' }, capaZoom);
+    m.zonas.forEach(function (z) {
+      (z.etiquetas || []).forEach(function (e) {
+        var t = crear('text', { x: e.x, y: e.y, 'class': 'etiqueta-astro', 'text-anchor': 'middle' }, capaEtiquetas);
+        t.textContent = e.texto;
+        registrar(e.id, t);
       });
     });
   }
@@ -384,7 +427,7 @@
 
   function prepararZoom(m) {
     zoom = d3.zoom()
-      .scaleExtent([1, m.W > 0 && cfgActual.id === 'mundo' ? 60 : 30])
+      .scaleExtent([1, m.zoomMax || (cfgActual.id === 'mundo' ? 60 : 30)])
       .translateExtent([[-m.W * 0.5, -m.H * 0.5], [m.W * 1.5, m.H * 1.5]]) // se puede arrastrar aunque no se haya acercado
       .extent([[0, 0], [m.W, m.H]])
       .clickDistance(8)
@@ -442,14 +485,17 @@
     svg.classList.toggle('solo-ver', juegoActual.respuesta !== 'mapa');
     var esAgua = juegoActual.datos === 'agua';
     svg.classList.toggle('modo-agua', esAgua);
+    svg.classList.toggle('modo-espacio', juegoActual.clase === 'modo-espacio');
+    $('credito').textContent = juegoActual.credito || '';
+    $('credito').classList.toggle('oculto', !juegoActual.credito);
     mostrarPantalla('juego');
     $('fin').classList.add('oculto');
     $('cargando').classList.remove('oculto');
     avisar('', '');
     // dejar que la pantalla se dibuje antes de calcular el mapa
     setTimeout(function () {
-      (esAgua ? cargarAgua() : cargarDatos()).then(function () {
-        mapaActual = esAgua ? construirMapa(d3, aguas, cfg, [], cfg.antartida ? fondoAgua.conAntartida : fondoAgua.sinAntartida) : construirMapa(d3, coleccion, cfg, SIEMPRE_PUNTO);
+      (juegoActual.escena ? Promise.resolve() : esAgua ? cargarAgua() : cargarDatos()).then(function () {
+        mapaActual = juegoActual.escena ? juegoActual.escena(cfg) : esAgua ? construirMapa(d3, aguas, cfg, [], cfg.antartida ? fondoAgua.conAntartida : fondoAgua.sinAntartida) : construirMapa(d3, coleccion, cfg, SIEMPRE_PUNTO);
         dibujarMapa(mapaActual);
         prepararZoom(mapaActual);
         $('cargando').classList.add('oculto');
@@ -616,7 +662,7 @@
       $('pais-buscado').classList.add('bien');
       if (boton) { boton.classList.add('correcta'); bloquearOpciones(); }
       avisar(juegoActual.acierto(buscado), 'bien');
-      siguiente(boton ? 1600 : 650);
+      siguiente(boton ? 1600 : juegoActual.esperaAcierto || 650);
       return;
     }
     if (boton) { boton.classList.add('incorrecta'); boton.disabled = true; }
