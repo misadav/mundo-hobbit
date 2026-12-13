@@ -7,6 +7,7 @@ Juego de geografía en español con varios modos de juego, todos sobre el mismo 
 - **Capitales, elige la capital:** un país se marca en azul y hay que elegir su capital entre cuatro botones (las opciones falsas son de países vecinos).
 - **Agua del mundo:** océanos, mares y golfos.
 - **Relieve:** cordilleras (21) y desiertos (14) como zonas del mapa, y las montañas más altas (12) y volcanes famosos (17) como puntos. Cada acierto muestra un dato curioso.
+- **Datos curiosos en Países, Capitales y Agua:** 91 países, 36 capitales y 22 de los 31 mares y océanos muestran un dato al acertar (en `js/datos.js` y `NOTAS_AGUA` en `js/juego.js`).
 - **Espacio:** sistema solar (planetas, lunas y Plutón con fotos reales), constelaciones y estrellas brillantes en un cielo de noche, y galaxias y nebulosas (foto real y cuatro botones). Cada acierto muestra un dato curioso.
 
 ## Cómo se juega
@@ -34,6 +35,7 @@ index.html            la página
 css/estilos.css       colores y tamaños
 js/mapas.js           los 8 mapas: qué países entran, proyección, puntos y cuadros
 js/capitales.js       capitales en español, notas y regiones para las opciones falsas
+js/datos.js           datos curiosos de países y capitales que se muestran al acertar (solo los que tienen algo distintivo)
 js/geometria.js       calcula el dibujo: países, puntos y cuadros sin que se encimen
 js/relieve.js         sección Relieve: cordilleras, desiertos, montañas, volcanes, mapas y datos curiosos
 js/espacio.js         sección Espacio: astros, constelaciones, estrellas, galaxias, fotos y datos curiosos

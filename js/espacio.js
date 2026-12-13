@@ -193,7 +193,7 @@
   var cielo = null;
   function cargarCielo() {
     if (cielo) return Promise.resolve(cielo);
-    return fetch('data/cielo.json?v=16').then(function (r) {
+    return fetch('data/cielo.json?v=17').then(function (r) {
       if (!r.ok) throw new Error('cielo.json ' + r.status);
       return r.json();
     }).then(function (d) { cielo = d; return d; });

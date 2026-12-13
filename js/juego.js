@@ -140,10 +140,31 @@
   // Datos curiosos que se muestran al acertar en el modo del agua
   var NOTAS_AGUA = {
     pacifico: 'es el océano más grande y más profundo del mundo',
-    antartico: 'también se llama océano Austral',
+    atlantico: 'es el segundo océano más grande; Colón lo cruzó en 1492',
+    indico: 'es el océano más cálido del mundo',
+    artico: 'es el océano más pequeño y pasa gran parte del año cubierto de hielo',
+    antartico: 'también se llama océano Austral y rodea toda la Antártida',
+    mediterraneo: 'debe su nombre a que está «en medio de las tierras»',
+    caribe: 'debe su nombre a los caribes, un pueblo indígena de la región',
+    rojo: 'es uno de los mares más salados del mundo',
+    negro: 'casi no tiene oxígeno en lo profundo, y por eso allí se conservan barcos de hace miles de años',
+    baltico: 'tiene agua poco salada porque le llegan muchísimos ríos',
     caspio: 'en realidad es el lago más grande del mundo',
-    plata: 'es donde desembocan los ríos Paraná y Uruguay'
+    amarillo: 'debe su nombre al color de la arena que le traen los ríos',
+    bering: 'separa Asia de América; en la era del hielo aquí había un puente de tierra entre los dos',
+    coral: 'tiene la Gran Barrera de Coral, el arrecife más grande del mundo',
+    mexico: 'es el golfo más grande del mundo',
+    persico: 'tiene bajo sus aguas y sus orillas una de las mayores reservas de petróleo del mundo',
+    california: 'es tan rico en vida marina que Jacques Cousteau lo llamó «el acuario del mundo»',
+    guinea: 'es donde se cruzan la línea del ecuador y el meridiano de Greenwich',
+    vizcaya: 'es famoso por sus olas grandes y sus tormentas',
+    bengala: 'es la bahía más grande del mundo',
+    hudson: 'lleva el nombre del explorador Henry Hudson y pasa gran parte del año congelada',
+    plata: 'es el estuario más ancho del mundo; allí desembocan los ríos Paraná y Uruguay'
   };
+  var DATOS = window.MundoDatos || { PAISES: {}, CAPITALES: {} };
+  function notaPais(id) { return DATOS.PAISES[id] ? ' ' + texto(DATOS.PAISES[id]) : ''; }
+  function notaCapital(id) { return DATOS.CAPITALES[id] ? ' ' + texto(DATOS.CAPITALES[id]) : ''; }
   function conArticulo(id) { return articulos[id] ? articulos[id] + ' ' : ''; }
   function mayuscula(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
   function notaAgua(id) { return NOTAS_AGUA[id] ? ' ' + mayuscula(conArticulo(id)) + texto(nombreDe(id)) + ' ' + texto(NOTAS_AGUA[id]) + '.' : ''; }
@@ -164,7 +185,7 @@
     paises: {
       titulo: 'Países', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'países',
       pregunta: function (id) { return nombreDe(id); },
-      acierto: function (id) { return '¡Muy bien! Eso es ' + negrita(nombreDe(id)) + '.'; },
+      acierto: function (id) { return '¡Muy bien! Eso es ' + negrita(nombreDe(id)) + '.' + notaPais(id); },
       fallo: function (id, buscado, quedan) { return 'Eso es ' + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
         return 'Eso es ' + negrita(nombreDe(ultimo)) + '. ' + negrita(nombreDe(buscado)) + ' está aquí, donde parpadea en rojo.';
@@ -177,7 +198,7 @@
       titulo: 'Capitales: busca el país', respuesta: 'mapa', etiqueta: 'Busca el país de:', unidad: 'capitales',
       pregunta: function (id) { return capitalDe(id); },
       acierto: function (id) {
-        return '¡Muy bien! ' + negrita(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + conNota(id) + '.';
+        return '¡Muy bien! ' + negrita(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + conNota(id) + '.' + notaCapital(id);
       },
       fallo: function (id, buscado, quedan) {
         return 'Eso es ' + negrita(nombreDe(id)) + ', su capital es ' + texto(capitalDe(id)) + '. ' + quedanTexto(quedan);
@@ -194,7 +215,7 @@
       titulo: 'Capitales: elige la capital', respuesta: 'botones', etiqueta: 'Elige la capital de:', unidad: 'capitales',
       pregunta: function (id) { return nombreDe(id); },
       acierto: function (id) {
-        return '¡Muy bien! ' + negrita(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + conNota(id) + '.';
+        return '¡Muy bien! ' + negrita(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + conNota(id) + '.' + notaCapital(id);
       },
       fallo: function (id, buscado, quedan) {
         return 'No, ' + texto(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan);

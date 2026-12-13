@@ -79,7 +79,7 @@
     sonora: { n: 'desierto de Sonora', a: 'el', e: 'Sonora',
       nota: 'Está entre México y Estados Unidos. Ahí vive el sahuaro, el cactus gigante que puede vivir más de 150 años.' },
     chihuahua: { n: 'desierto de Chihuahua', a: 'el', e: 'Chihuahua',
-      nota: 'Es el desierto más grande de América del Norte, entre México y Estados Unidos.' },
+      nota: 'Está entre México y Estados Unidos, y es el desierto más grande de México.' },
 
     // ---------- Montañas más altas ----------
     everest: { n: 'Everest', a: 'el', ll: [86.925, 27.988],
@@ -206,7 +206,7 @@
     if (!carga) {
       carga = Promise.all([
         fetch('data/mundo.json').then(function (r) { if (!r.ok) throw new Error('mundo'); return r.json(); }),
-        fetch('data/relieve.json?v=16').then(function (r) { if (!r.ok) throw new Error('relieve'); return r.json(); })
+        fetch('data/relieve.json?v=17').then(function (r) { if (!r.ok) throw new Error('relieve'); return r.json(); })
       ]).then(function (res) {
         var topo = res[0];
         tierra = topojson.merge(topo, topo.objects.paises.geometries);
