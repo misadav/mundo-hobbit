@@ -284,6 +284,7 @@
     'galaxias': {
       titulo: 'Galaxias y nebulosas', respuesta: 'botones', etiqueta: 'Mira la foto:', unidad: 'fotos',
       mapas: ESP.MAPAS_GALAXIAS, escena: ESP.escenaGalaxias, esperaAcierto: 4200, esperaRevelar: 5500, clase: 'modo-espacio',
+      repasoEnLista: true,
       opciones: ESP.opcionesGalaxia, textoOpcion: function (id) { return ESP.ASTROS[id].n; }, alPreguntar: ESP.mostrarGalaxia,
       pregunta: function () { return '¿Qué es?'; },
       acierto: function (id) { return '¡Muy bien! ' + mayuscula(esSon(id)) + ' ' + astroNegrita(id) + '.' + notaEspacio(id); },
@@ -626,8 +627,11 @@
       correctos: 0,
       fallados: 0,
       segundos: 0,
-      bloqueado: false
+      bloqueado: false,
+      resultado: {},   // id -> intento en que acertó (1, 2 o 3), o 0 si se lo mostró el juego
+      repaso: false
     };
+    salirDelRepaso();
     clearInterval(reloj);
     $('reloj').textContent = '00:00';
     reloj = setInterval(function () {
@@ -742,6 +746,11 @@
   function nombreSeguro(id) { return conArticulo(id) + negrita(nombreDe(id)); }
 
   svg.addEventListener('click', function (ev) {
+    if (estado && estado.repaso) {
+      var lugar = ev.target.closest ? ev.target.closest('[data-id]') : null;
+      if (lugar) repasarLugar(lugar.getAttribute('data-id'));
+      return;
+    }
     if (!estado || estado.bloqueado || estado.terminado) return;
     if (juegoActual.respuesta !== 'mapa') return;
     var el = ev.target.closest ? ev.target.closest('[data-id]') : null;
@@ -765,6 +774,7 @@
     var boton = juegoActual.respuesta === 'botones' ? botonDe(id) : null;
     if (id === buscado) {
       estado.correctos++;
+      estado.resultado[buscado] = estado.intentos;
       quitarAnillos();
       (porId[buscado] || []).forEach(function (el) { el.classList.remove('objetivo'); });
       marcar(buscado, 'e' + estado.intentos);
@@ -793,6 +803,7 @@
 
   function mostrarCorrecto(buscado, ultimo) {
     estado.bloqueado = true;
+    estado.resultado[buscado] = 0;
     quitarAnillos();
     (porId[buscado] || []).forEach(function (el) { el.classList.remove('objetivo'); });
     marcar(buscado, 'mostrar');
@@ -852,7 +863,7 @@
     $('intentos').innerHTML = '';
     $('opciones').innerHTML = '';
     quitarAnillos();
-    avisar('Terminaste el mapa. Mira los colores: verde es al primer intento y rojo los que no encontraste.', '');
+    avisar('Terminaste el mapa. Con «Repasar el mapa» puedes ver cómo te fue en cada lugar.', '');
     var r = guardarRecord(claveRecord(juegoIdActual, cfgActual.id), pct, estado.segundos);
     $('fin-mapa').textContent = juegoActual.titulo + ' · ' + cfgActual.nombre;
     $('fin-porcentaje').textContent = pct + '%';
@@ -887,6 +898,89 @@
     $('festejo').classList.remove('oculto');
     $('btn-festejo').focus();
   }
+  // ---------- Repaso del mapa al terminar ----------
+  var MUESTRAS = '<span class="leyenda"><i class="m1"></i>a la primera <i class="m2"></i>al segundo intento ' +
+    '<i class="m3"></i>al tercero <i class="m0"></i>con ayuda</span>';
+  var COMO_TE_FUE = ['Aquí necesitaste ayuda.', 'A la primera.', 'Al segundo intento.', 'Al tercer intento.'];
+
+  function repasar() {
+    if (!estado || !estado.terminado) return;
+    $('fin').classList.add('oculto');
+    estado.repaso = true;
+    $('btn-ver-resultado').classList.remove('oculto');
+    $('busque').textContent = 'Repaso:';
+    $('pais-buscado').textContent = cfgActual.nombre;
+    svg.classList.add('en-repaso');
+    svg.classList.remove('solo-ver');
+    if (juegoActual.repasoEnLista) {
+      pintarRepasoEnLista();
+      avisar('Toca una foto de la lista para verla otra vez. ' + MUESTRAS, '');
+    } else {
+      $('opciones').classList.add('oculto');
+      avisar('Toca cualquier lugar para ver qué es y cómo te fue. ' + MUESTRAS, '');
+    }
+  }
+
+  function salirDelRepaso() {
+    $('btn-ver-resultado').classList.add('oculto');
+    svg.classList.remove('en-repaso');
+    svg.querySelectorAll('.repaso-sel').forEach(function (el) { el.classList.remove('repaso-sel'); });
+    if (juegoActual) {
+      $('busque').textContent = juegoActual.etiqueta;
+      svg.classList.toggle('solo-ver', juegoActual.respuesta !== 'mapa');
+      $('opciones').classList.toggle('oculto', juegoActual.respuesta !== 'botones');
+    }
+    $('opciones').classList.remove('repaso');
+  }
+
+  function repasarLugar(id) {
+    if (!(id in estado.resultado)) {
+      if (!porId[id] && nombreDe(id)) avisar('Eso es ' + nombreSeguro(id) + ', que no está en este mapa.', '');
+      return;
+    }
+    var r = estado.resultado[id];
+    var info = juegoActual.acierto(id).replace(/^¡Muy bien! /, '');
+    avisar('<strong>' + COMO_TE_FUE[r] + '</strong> ' + info, r ? 'bien' : 'error');
+    svg.querySelectorAll('.repaso-sel').forEach(function (el) { el.classList.remove('repaso-sel'); });
+    marcar(id, 'repaso-sel');
+    quitarAnillos();
+    ponerAnillo(id, 'anillo-repaso');
+    if (juegoActual.alPreguntar) {
+      var cred = juegoActual.alPreguntar(id);
+      if (cred) $('credito').textContent = cred;
+    }
+    $('opciones').querySelectorAll('.opcion').forEach(function (b) {
+      b.classList.toggle('elegida', b.getAttribute('data-id') === id);
+    });
+  }
+
+  // Para los juegos sin mapa (fotos): un botón por pregunta, con el color de cómo te fue
+  function pintarRepasoEnLista() {
+    var cont = $('opciones');
+    cont.innerHTML = '';
+    cont.classList.remove('oculto');
+    cont.classList.add('repaso');
+    estado.preguntas.forEach(function (id) {
+      var r = estado.resultado[id] || 0;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opcion rep-' + r;
+      b.setAttribute('data-id', id);
+      b.innerHTML = '<span class="tecla"></span><span class="texto"></span>';
+      b.querySelector('.tecla').textContent = r ? '✓' : '✗';
+      b.querySelector('.texto').textContent = juegoActual.textoOpcion ? juegoActual.textoOpcion(id) : capitalDe(id);
+      b.addEventListener('click', function () { repasarLugar(id); });
+      cont.appendChild(b);
+    });
+  }
+
+  $('btn-repasar').addEventListener('click', repasar);
+  $('btn-ver-resultado').addEventListener('click', function () {
+    if (!estado) return;
+    $('fin').classList.remove('oculto');
+    $('btn-repasar').focus();
+  });
+
   function cerrarFestejo() {
     if ($('festejo').classList.contains('oculto')) return;
     $('festejo').classList.add('oculto');
@@ -913,6 +1007,7 @@
   function salirAlMenu() {
     clearInterval(reloj);
     estado = null;
+    salirDelRepaso();
     juegoActual = null;
     $('fin').classList.add('oculto');
     pintarInicio();

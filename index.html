@@ -7,7 +7,7 @@
   <meta name="claude:search" content="Mundo Hobbit es un juego de geografía en español: aparece el nombre de un país y hay que hacer clic en él en el mapa, o practicar las capitales. Se puede jugar con el mundo entero o por continente, con zoom, puntos grandes para los países pequeños y cuadros punteados para las islas. Parecido a un quiz de mapas o un juego de países.">
   <meta name="description" content="Mundo Hobbit: encuentra los países y aprende las capitales del mundo en el mapa. Juego de geografía en español.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/estilos.css?v=17">
+  <link rel="stylesheet" href="css/estilos.css?v=18">
 </head>
 <body>
   <!-- Pantalla de inicio -->
@@ -38,6 +38,7 @@
         <li><strong>Espacio:</strong> arriba aparece el nombre de un planeta, una luna, una constelación o una estrella. Haz clic en él en la foto o en el cielo. En galaxias y nebulosas ves una foto real y eliges qué es entre cuatro botones. Cuando aciertas, te cuento un dato curioso.</li>
         <li>Los países muy pequeños tienen un <strong>punto blanco</strong>. Las islas tienen además un <strong>cuadro punteado</strong>: puedes hacer clic en cualquier parte del cuadro.</li>
         <li>Tienes 3 intentos por país. Si no lo encuentras, el juego te muestra dónde está.</li>
+        <li>Al terminar, toca <strong>Repasar el mapa</strong> para ver cómo te fue en cada lugar: toca cualquiera y te digo qué es y su dato curioso.</li>
         <li>Usa los botones <strong>+</strong> y <strong>−</strong>, o la rueda del mouse, para acercar el mapa. Arrastra el mapa para moverlo.</li>
       </ul>
     </section>
@@ -58,6 +59,7 @@
       </div>
       <div class="derecha">
         <span id="reloj" class="reloj" title="Tiempo de juego">00:00</span>
+        <button id="btn-ver-resultado" class="btn btn-resultado oculto" type="button">Ver mi resultado</button>
         <button id="btn-salir" class="btn btn-claro" type="button">Salir</button>
       </div>
     </div>
@@ -95,6 +97,7 @@
       <p id="fin-record" class="fin-record"></p>
       <div class="botones">
         <button id="btn-otra-vez" class="btn btn-principal" type="button">Jugar otra vez</button>
+        <button id="btn-repasar" class="btn btn-repasar" type="button">Repasar el mapa</button>
         <button id="btn-menu" class="btn btn-claro" type="button">Volver al inicio</button>
       </div>
     </div>
@@ -102,12 +105,12 @@
 
   <script src="vendor/d3.min.js"></script>
   <script src="vendor/topojson-client.min.js"></script>
-  <script src="js/mapas.js?v=17"></script>
-  <script src="js/capitales.js?v=17"></script>
-  <script src="js/datos.js?v=17"></script>
-  <script src="js/espacio.js?v=17"></script>
-  <script src="js/relieve.js?v=17"></script>
-  <script src="js/geometria.js?v=17"></script>
-  <script src="js/juego.js?v=17"></script>
+  <script src="js/mapas.js?v=18"></script>
+  <script src="js/capitales.js?v=18"></script>
+  <script src="js/datos.js?v=18"></script>
+  <script src="js/espacio.js?v=18"></script>
+  <script src="js/relieve.js?v=18"></script>
+  <script src="js/geometria.js?v=18"></script>
+  <script src="js/juego.js?v=18"></script>
 </body>
 </html>

@@ -312,3 +312,24 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 @keyframes festejo-entra { 0% { transform: scale(.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes festejo-late { 0% { transform: scale(1); } 100% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .confeti i, .festejo-frase { animation: none; } }
+
+/* ---------- Repaso del mapa al terminar ---------- */
+.btn-repasar { background: var(--resaltado); color: var(--texto); border: 2px solid #d9a400; }
+.btn-repasar:hover { filter: brightness(1.05); }
+.btn-resultado { background: var(--resaltado); color: var(--texto); border: 2px solid #d9a400; font-weight: 700; }
+.leyenda { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-left: 6px; font-size: 1rem; }
+.leyenda i { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,.25); margin-left: 8px; }
+.leyenda .m1 { background: var(--primer); } .leyenda .m2 { background: var(--segundo); }
+.leyenda .m3 { background: var(--tercero); } .leyenda .m0 { background: var(--fallado); }
+#mapa.en-repaso [data-id] { cursor: pointer; }
+.repaso-sel:not(text) { stroke: #1f4fa8 !important; stroke-width: 3px !important; vector-effect: non-scaling-stroke; }
+.anillo.anillo-repaso { stroke: #1f4fa8; }
+.opciones.repaso { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; max-height: 34vh; overflow-y: auto; }
+.opciones.repaso .opcion { font-size: 1.1rem; min-height: 54px; justify-content: flex-start; text-align: left; }
+.opciones.repaso .opcion .tecla { color: #fff; }
+.opciones.repaso .rep-1 .tecla { background: var(--primer); }
+.opciones.repaso .rep-2 .tecla { background: var(--segundo); }
+.opciones.repaso .rep-3 .tecla { background: var(--tercero); }
+.opciones.repaso .rep-0 .tecla { background: var(--fallado); }
+.opciones.repaso .opcion.elegida { background: var(--verde-claro); border-color: #1f4fa8; }
+@media (max-width: 760px) { .opciones.repaso { grid-template-columns: 1fr 1fr; } }
