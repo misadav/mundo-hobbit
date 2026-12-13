@@ -206,7 +206,7 @@
     if (!carga) {
       carga = Promise.all([
         fetch('data/mundo.json').then(function (r) { if (!r.ok) throw new Error('mundo'); return r.json(); }),
-        fetch('data/relieve.json?v=15').then(function (r) { if (!r.ok) throw new Error('relieve'); return r.json(); })
+        fetch('data/relieve.json?v=16').then(function (r) { if (!r.ok) throw new Error('relieve'); return r.json(); })
       ]).then(function (res) {
         var topo = res[0];
         tierra = topojson.merge(topo, topo.objects.paises.geometries);

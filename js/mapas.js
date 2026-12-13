@@ -82,18 +82,6 @@
       umbralCaja: 500
     },
     {
-      id: 'caribe',
-      nombre: 'Centroamérica y el Caribe',
-      descripcion: 'Más de cerca',
-      paises: function (p) { return p.s === 'car' || p.s === 'cam'; },
-      proyeccion: function (d3) { return d3.geoMercator(); },
-      extension: [[-118, 6], [-58.5, 32.8]],
-      umbralPunto: 14,
-      radioPunto: 8,
-      cajas: true,
-      umbralCaja: 450
-    },
-    {
       id: 'america-sur',
       nombre: 'América del Sur',
       descripcion: 'De Colombia a la Patagonia',

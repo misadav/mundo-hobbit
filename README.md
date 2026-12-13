@@ -11,7 +11,7 @@ Juego de geografía en español con varios modos de juego, todos sobre el mismo 
 
 ## Cómo se juega
 
-- Primero se elige el modo y luego el mapa: el mundo entero, África, América, América del Norte y Central, Centroamérica y el Caribe, América del Sur, Europa, Asia u Oceanía.
+- Primero se elige el modo y luego el mapa: el mundo entero, África, América, América del Norte y Central, América del Sur, Europa, Asia u Oceanía.
 - Arriba aparece un país. Se hace clic en ese país en el mapa.
 - Hay 3 intentos por país. Si no se encuentra, el juego muestra dónde está (parpadea en rojo) y pasa al siguiente.
 - Los colores muestran cómo le fue con cada país: verde al primer intento, verde claro al segundo, naranja al tercero y rojo si no lo encontró.
@@ -32,7 +32,7 @@ Es una página estática, sin servidor ni base de datos:
 ```
 index.html            la página
 css/estilos.css       colores y tamaños
-js/mapas.js           los 9 mapas: qué países entran, proyección, puntos y cuadros
+js/mapas.js           los 8 mapas: qué países entran, proyección, puntos y cuadros
 js/capitales.js       capitales en español, notas y regiones para las opciones falsas
 js/geometria.js       calcula el dibujo: países, puntos y cuadros sin que se encimen
 js/relieve.js         sección Relieve: cordilleras, desiertos, montañas, volcanes, mapas y datos curiosos
