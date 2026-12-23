@@ -9,6 +9,8 @@
   var CAP = window.MundoCapitales;
   var ESP = window.MundoEspacio;
   var REL = window.MundoRelieve;
+  var BAN = window.MundoBanderas;
+  var CR = window.MundoCostaRica;
   var CLAVE_RECORDS = 'mundoHobbit.records.v1';
   var CLAVE_MODO = 'mundoHobbit.modo.v1';
   var INTENTOS = 3;
@@ -64,7 +66,7 @@
   }
 
   var continente = {};       // id -> continente
-  function nombreDe(id) { return nombres[id] || ''; }
+  function nombreDe(id) { return nombres[id] || CR.nombres[id] || ''; }
   function capitalDe(id) { return CAP.CAPITALES[id] || ''; }
 
   // ---------- Modos de juego ----------
@@ -78,6 +80,17 @@
       variantes: [
         { id: 'capitales-buscar', nombre: 'Busca el país', descripcion: 'Te digo una capital y tocas su país en el mapa.' },
         { id: 'capitales-elegir', nombre: 'Elige la capital', descripcion: 'Te marco un país en azul y eliges su capital entre cuatro botones.' }
+      ]
+    },
+    { id: 'banderas', nombre: 'Banderas', descripcion: 'Te digo un país y tocas su bandera entre muchas.', juego: 'banderas' },
+    {
+      id: 'costarica', nombre: 'Costa Rica', descripcion: 'Provincias, cantones, volcanes y parques nacionales.',
+      pregunta: '¿Qué quieres buscar?',
+      variantes: [
+        { id: 'cr-provincias', nombre: 'Provincias', descripcion: 'Te digo una provincia y la tocas en el mapa.' },
+        { id: 'cr-cantones', nombre: 'Cantones', descripcion: 'Te digo un cantón y lo tocas en el mapa: los 84 juntos o por provincia.' },
+        { id: 'cr-volcanes', nombre: 'Volcanes', descripcion: 'Te digo un volcán y tocas su punto en el mapa.' },
+        { id: 'cr-parques', nombre: 'Parques nacionales', descripcion: 'Te digo un parque nacional y tocas su punto en el mapa.' }
       ]
     },
     {
@@ -113,19 +126,20 @@
   function astroCon(id) { var a = ESP.ASTROS[id]; return a ? (a.a ? a.a + ' ' : '') + a.n : ''; }
   function astroNegrita(id) { var a = ESP.ASTROS[id]; return a ? (a.a ? a.a + ' ' : '') + negrita(a.n) : ''; }
   function esSon(id) { var a = ESP.ASTROS[id]; return a && a.pl ? 'son' : 'es'; }
-  function notaEspacio(id) { return ESP.NOTAS[id] ? ' ' + texto(ESP.NOTAS[id]) : ''; }
+  function notaEspacio(id) { return ESP.NOTAS[id] ? texto(ESP.NOTAS[id]) : ''; }
 
   // Relieve: nombre con artículo ("los Andes", "el Everest") y dato curioso al acertar
   function lugarCon(id) { var l = REL.LUGARES[id]; return l ? l.a + ' ' + l.n : ''; }
   function lugarNegrita(id) { var l = REL.LUGARES[id]; return l ? l.a + ' ' + negrita(l.n) : ''; }
   function esoEs(id) { return REL.LUGARES[id] && REL.LUGARES[id].pl ? 'Esos son ' : 'Eso es '; }
-  function notaRelieve(id) { return REL.LUGARES[id] && REL.LUGARES[id].nota ? ' ' + texto(REL.LUGARES[id].nota) : ''; }
+  function notaRelieve(id) { return REL.LUGARES[id] && REL.LUGARES[id].nota ? texto(REL.LUGARES[id].nota) : ''; }
   function juegoRelieve(titulo, unidad, mapas, todos) {
     return {
       titulo: titulo, respuesta: 'mapa', etiqueta: 'Busca:', unidad: unidad,
       mapas: mapas, escena: REL.escena, cargar: REL.cargar, esperaAcierto: 4200, credito: REL.CREDITO, clase: 'modo-relieve',
       pregunta: function (id) { return mayuscula(lugarCon(id)); },
-      acierto: function (id) { return '¡Muy bien! ' + esoEs(id) + lugarNegrita(id) + '.' + notaRelieve(id); },
+      dato: notaRelieve,
+      acierto: function (id) { return '¡Muy bien! ' + esoEs(id) + lugarNegrita(id) + '.'; },
       fallo: function (id, buscado, quedan) { return esoEs(id) + lugarNegrita(id) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
         var esta = REL.LUGARES[buscado].pl ? ' están' : ' está';
@@ -163,11 +177,13 @@
     plata: 'es el estuario más ancho del mundo; allí desembocan los ríos Paraná y Uruguay'
   };
   var DATOS = window.MundoDatos || { PAISES: {}, CAPITALES: {} };
-  function notaPais(id) { return DATOS.PAISES[id] ? ' ' + texto(DATOS.PAISES[id]) : ''; }
-  function notaCapital(id) { return DATOS.CAPITALES[id] ? ' ' + texto(DATOS.CAPITALES[id]) : ''; }
+  function notaPais(id) { return DATOS.PAISES[id] ? texto(DATOS.PAISES[id]) : ''; }
+  function notaCapital(id) { return DATOS.CAPITALES[id] ? texto(DATOS.CAPITALES[id]) : ''; }
+  function notaBandera(id) { return BAN.NOTAS[id] ? texto(BAN.NOTAS[id]) : ''; }
+  function notaCR(id) { return CR.NOTAS[id] ? texto(CR.NOTAS[id]) : CR.LUGARES[id] && CR.LUGARES[id].nota ? texto(CR.LUGARES[id].nota) : ''; }
   function conArticulo(id) { return articulos[id] ? articulos[id] + ' ' : ''; }
   function mayuscula(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
-  function notaAgua(id) { return NOTAS_AGUA[id] ? ' ' + mayuscula(conArticulo(id)) + texto(nombreDe(id)) + ' ' + texto(NOTAS_AGUA[id]) + '.' : ''; }
+  function notaAgua(id) { return NOTAS_AGUA[id] ? mayuscula(conArticulo(id)) + texto(nombreDe(id)) + ' ' + texto(NOTAS_AGUA[id]) + '.' : ''; }
 
   function conNota(id) {
     var n = CAP.NOTAS[id];
@@ -175,6 +191,25 @@
   }
   function quedanTexto(quedan) {
     return 'Te ' + (quedan === 1 ? 'queda 1 intento' : 'quedan ' + quedan + ' intentos') + '.';
+  }
+
+  function nombreCR(id) { return CR.LUGARES[id] ? CR.LUGARES[id].n : nombreDe(id); }
+  function juegoCR(titulo, unidad, etiqueta, mapas, escena, esEse, elLugar, todos) {
+    return {
+      titulo: titulo, respuesta: 'mapa', etiqueta: etiqueta, unidad: unidad, mapas: mapas,
+      cargar: CR.cargar, escena: escena, clase: escena === CR.escenaPuntos ? 'modo-relieve' : '',
+      esperaAcierto: 900,
+      pregunta: nombreCR,
+      dato: notaCR,
+      acierto: function (id) { return '¡Muy bien! ' + esEse(id) + '.'; },
+      fallo: function (id, buscado, quedan) { return esEse(id) + '. ' + quedanTexto(quedan); },
+      revelar: function (buscado, ultimo) {
+        return esEse(ultimo) + '. ' + mayuscula(elLugar) + ' ' + negrita(nombreCR(buscado)) + ' está aquí, donde parpadea en rojo.';
+      },
+      detalleFin: function (bien, total, ayuda) {
+        return 'Encontraste ' + bien + ' de ' + total + ' ' + unidad + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ' + todos);
+      }
+    };
   }
 
   var JUEGOS = {
@@ -185,7 +220,8 @@
     paises: {
       titulo: 'Países', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'países',
       pregunta: function (id) { return nombreDe(id); },
-      acierto: function (id) { return '¡Muy bien! Eso es ' + negrita(nombreDe(id)) + '.' + notaPais(id); },
+      dato: notaPais,
+      acierto: function (id) { return '¡Muy bien! Eso es ' + negrita(nombreDe(id)) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Eso es ' + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
         return 'Eso es ' + negrita(nombreDe(ultimo)) + '. ' + negrita(nombreDe(buscado)) + ' está aquí, donde parpadea en rojo.';
@@ -197,8 +233,9 @@
     'capitales-buscar': {
       titulo: 'Capitales: busca el país', respuesta: 'mapa', etiqueta: 'Busca el país de:', unidad: 'capitales',
       pregunta: function (id) { return capitalDe(id); },
+      dato: notaCapital, respuestaTexto: nombreDe, // el dato no se muestra antes si dice el nombre del país
       acierto: function (id) {
-        return '¡Muy bien! ' + negrita(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + conNota(id) + '.' + notaCapital(id);
+        return '¡Muy bien! ' + negrita(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + conNota(id) + '.';
       },
       fallo: function (id, buscado, quedan) {
         return 'Eso es ' + negrita(nombreDe(id)) + ', su capital es ' + texto(capitalDe(id)) + '. ' + quedanTexto(quedan);
@@ -214,8 +251,11 @@
     'capitales-elegir': {
       titulo: 'Capitales: elige la capital', respuesta: 'botones', etiqueta: 'Elige la capital de:', unidad: 'capitales',
       pregunta: function (id) { return nombreDe(id); },
+      // mientras eliges se ve el dato del país; al acertar, el de su capital
+      dato: notaPais, respuestaTexto: capitalDe,
+      datoAcierto: function (id) { return notaCapital(id) || notaPais(id); },
       acierto: function (id) {
-        return '¡Muy bien! ' + negrita(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + conNota(id) + '.' + notaCapital(id);
+        return '¡Muy bien! ' + negrita(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + conNota(id) + '.';
       },
       fallo: function (id, buscado, quedan) {
         return 'No, ' + texto(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan);
@@ -228,11 +268,40 @@
         return 'Acertaste ' + bien + ' de ' + total + ' capitales' + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todas!');
       }
     },
+    'banderas': {
+      titulo: 'Banderas', respuesta: 'botones', rejilla: true, etiqueta: 'Busca la bandera de:', unidad: 'banderas',
+      cargar: cargarDatos, esperaAcierto: 900, esperaRevelar: 3600, credito: BAN.CREDITO,
+      escena: function (cfg) {
+        var ids = coleccion.features.filter(function (f) { return f.properties.p && cfg.paises(f.properties); }).map(function (f) { return f.id; });
+        return { W: 100, H: 100, zonas: [], jugables: ids, radioPunto: 6 };
+      },
+      descripcionMapa: function (cfg) { return cfg.id === 'mundo' ? 'Todos los países, en grupos de unas 30 banderas' : cfg.descripcion; },
+      pregunta: function (id) { return nombreDe(id); },
+      // el dato diría cómo es la bandera, así que solo sale al responder
+      datoAcierto: notaBandera,
+      acierto: function (id) { return '¡Muy bien! Esa es la bandera de ' + negrita(nombreDe(id)) + '.'; },
+      fallo: function (id, buscado, quedan) { return 'Esa es la bandera de ' + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan); },
+      revelar: function (buscado, ultimo) {
+        return 'Esa es la bandera de ' + negrita(nombreDe(ultimo)) + '. La de ' + negrita(nombreDe(buscado)) + ' es la que parpadea.';
+      },
+      detalleFin: function (bien, total, ayuda) {
+        return 'Encontraste ' + bien + ' de ' + total + ' banderas' + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todas!');
+      }
+    },
+    'cr-provincias': juegoCR('Costa Rica: provincias', 'provincias', 'Busca la provincia:', CR.MAPAS_PROVINCIAS, CR.escenaZonas,
+      function (id) { return 'Esa es la provincia de ' + negrita(nombreDe(id)); }, 'la provincia', '¡Todas!'),
+    'cr-cantones': juegoCR('Costa Rica: cantones', 'cantones', 'Busca el cantón:', CR.MAPAS_CANTONES, CR.escenaZonas,
+      function (id) { return 'Ese es el cantón de ' + negrita(nombreDe(id)); }, 'el cantón', '¡Todos!'),
+    'cr-volcanes': juegoCR('Costa Rica: volcanes', 'volcanes', 'Busca el volcán:', CR.MAPAS_VOLCANES, CR.escenaPuntos,
+      function (id) { return 'Ese es el volcán ' + negrita(CR.LUGARES[id].n); }, 'el volcán', '¡Todos!'),
+    'cr-parques': juegoCR('Costa Rica: parques nacionales', 'parques', 'Busca el parque nacional:', CR.MAPAS_PARQUES, CR.escenaPuntos,
+      function (id) { return 'Ese es el parque nacional ' + negrita(CR.LUGARES[id].n); }, 'el parque', '¡Todos!'),
     'mares-oceanos': {
       titulo: 'Mares y océanos', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'mares y océanos',
       datos: 'agua', mapas: MAPAS_AGUA,
       pregunta: function (id) { return mayuscula(nombreDe(id)); },
-      acierto: function (id) { return '¡Muy bien! Eso es ' + conArticulo(id) + negrita(nombreDe(id)) + '.' + notaAgua(id); },
+      dato: notaAgua,
+      acierto: function (id) { return '¡Muy bien! Eso es ' + conArticulo(id) + negrita(nombreDe(id)) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Eso es ' + conArticulo(id) + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
         return 'Eso es ' + conArticulo(ultimo) + negrita(nombreDe(ultimo)) + '. ' + mayuscula(conArticulo(buscado)) +
@@ -246,7 +315,8 @@
       titulo: 'Sistema solar', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'astros',
       mapas: ESP.MAPAS_SOLAR, escena: ESP.escenaSolar, esperaAcierto: 4200, credito: ESP.CREDITO_SOLAR, clase: 'modo-espacio',
       pregunta: function (id) { return mayuscula(astroCon(id)); },
-      acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.' + notaEspacio(id); },
+      dato: notaEspacio,
+      acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Eso es ' + astroNegrita(id) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
         return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, donde parpadea en rojo.';
@@ -259,7 +329,8 @@
       titulo: 'Constelaciones', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'constelaciones',
       mapas: ESP.MAPAS_CONST, escena: ESP.escenaConstelaciones, cargar: ESP.cargarCielo, esperaAcierto: 4200, credito: ESP.CREDITO_CIELO, clase: 'modo-espacio',
       pregunta: function (id) { return mayuscula(astroCon(id)); },
-      acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.' + notaEspacio(id); },
+      dato: notaEspacio,
+      acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Eso es ' + astroNegrita(id) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
         return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, donde parpadea en rojo.';
@@ -272,7 +343,8 @@
       titulo: 'Estrellas brillantes', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'estrellas',
       mapas: ESP.MAPAS_ESTRELLAS, escena: ESP.escenaEstrellas, cargar: ESP.cargarCielo, esperaAcierto: 4200, credito: ESP.CREDITO_CIELO, clase: 'modo-espacio',
       pregunta: function (id) { return mayuscula(astroCon(id)); },
-      acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.' + notaEspacio(id); },
+      dato: notaEspacio,
+      acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Eso es ' + astroNegrita(id) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
         return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, donde parpadea en rojo.';
@@ -287,10 +359,12 @@
       repasoEnLista: true,
       opciones: ESP.opcionesGalaxia, textoOpcion: function (id) { return ESP.ASTROS[id].n; }, alPreguntar: ESP.mostrarGalaxia,
       pregunta: function () { return '¿Qué es?'; },
-      acierto: function (id) { return '¡Muy bien! ' + mayuscula(esSon(id)) + ' ' + astroNegrita(id) + '.' + notaEspacio(id); },
+      // el dato diría qué es la foto, así que solo sale al responder
+      datoAcierto: notaEspacio,
+      acierto: function (id) { return '¡Muy bien! ' + mayuscula(esSon(id)) + ' ' + astroNegrita(id) + '.'; },
       fallo: function (id, buscado, quedan) { return 'No, no ' + esSon(id) + ' ' + texto(astroCon(id)) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
-        return 'No, no ' + esSon(ultimo) + ' ' + texto(astroCon(ultimo)) + '. ' + mayuscula(esSon(buscado)) + ' ' + astroNegrita(buscado) + '.' + notaEspacio(buscado);
+        return 'No, no ' + esSon(ultimo) + ' ' + texto(astroCon(ultimo)) + '. ' + mayuscula(esSon(buscado)) + ' ' + astroNegrita(buscado) + '.';
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Acertaste ' + bien + ' de ' + total + ' fotos' + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todas!');
@@ -404,14 +478,15 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'tarjeta-mapa';
-      var n = cfg.ids ? cfg.ids.length : contarPaises(cfg, esAgua ? aguas : coleccion);
+      var n = cfg.ids ? cfg.ids.length : cfg.cuenta || contarPaises(cfg, esAgua ? aguas : coleccion);
       var rec = records[claveRecord(juegoId, cfg.id)];
       b.innerHTML =
         '<span class="nombre"></span>' +
         '<span class="detalle"></span>' +
         '<span class="record' + (rec ? '' : ' vacio') + '"></span>';
       b.querySelector('.nombre').textContent = cfg.nombre;
-      b.querySelector('.detalle').textContent = (n ? n + ' ' + (cfg.unidad || juego.unidad) + ' · ' : '') + cfg.descripcion;
+      b.querySelector('.detalle').textContent = (n ? n + ' ' + (cfg.unidad || juego.unidad) + ' · ' : '') +
+        (juego.descripcionMapa ? juego.descripcionMapa(cfg) : cfg.descripcion);
       b.querySelector('.record').textContent = rec
         ? 'Mejor resultado: ' + rec.pct + '% en ' + formatoTiempo(rec.seg)
         : 'Todavía sin jugar';
@@ -585,15 +660,18 @@
     juegoIdActual = juegoId;
     juegoActual = JUEGOS[juegoId];
     $('busque').textContent = juegoActual.etiqueta;
-    $('opciones').classList.toggle('oculto', juegoActual.respuesta !== 'botones');
+    $('opciones').classList.toggle('oculto', juegoActual.respuesta !== 'botones' || !!juegoActual.rejilla);
     $('opciones').innerHTML = '';
+    $('rejilla').innerHTML = '';
+    $('rejilla').classList.toggle('oculto', !juegoActual.rejilla);
+    $('contenedor-mapa').classList.toggle('oculto', !!juegoActual.rejilla);
     svg.classList.toggle('solo-ver', juegoActual.respuesta !== 'mapa');
     var esAgua = juegoActual.datos === 'agua';
     svg.classList.toggle('modo-agua', esAgua);
     svg.classList.toggle('modo-espacio', juegoActual.clase === 'modo-espacio');
     svg.classList.toggle('modo-relieve', juegoActual.clase === 'modo-relieve');
     $('credito').textContent = juegoActual.credito || '';
-    $('credito').classList.toggle('oculto', !juegoActual.credito && !juegoActual.alPreguntar);
+    $('credito').classList.toggle('oculto', (!juegoActual.credito && !juegoActual.alPreguntar) || !!juegoActual.rejilla);
     mostrarPantalla('juego');
     $('fin').classList.add('oculto');
     $('cargando').classList.remove('oculto');
@@ -631,6 +709,12 @@
       resultado: {},   // id -> intento en que acertó (1, 2 o 3), o 0 si se lo mostró el juego
       repaso: false
     };
+    if (juegoActual.rejilla) {
+      // banderas: se juegan por grupos; cada grupo es una rejilla fija mientras se responden sus banderas
+      // en los continentes se ven todas sus banderas juntas; en el mundo entero, de a unas 30
+      estado.grupos = cfgActual.id === 'mundo' ? BAN.grupos(estado.preguntas) : [estado.preguntas.slice()];
+      estado.grupo = -1;
+    }
     salirDelRepaso();
     clearInterval(reloj);
     $('reloj').textContent = '00:00';
@@ -687,10 +771,62 @@
     responder(b.getAttribute('data-id'));
   }
 
-  function botonDe(id) { return $('opciones').querySelector('.opcion[data-id="' + id + '"]'); }
+  function botonDe(id) {
+    if (juegoActual && juegoActual.rejilla) return $('rejilla').querySelector('.bandera[data-id="' + id + '"]');
+    return $('opciones').querySelector('.opcion[data-id="' + id + '"]');
+  }
+
+  // ---------- Rejilla de banderas ----------
+  function botonBandera(id, alTocar) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bandera';
+    b.setAttribute('data-id', id);
+    var img = document.createElement('img');
+    img.src = BAN.imagen(id);
+    img.alt = 'Bandera'; // sin el nombre del país, para no dar la respuesta
+    img.draggable = false;
+    b.appendChild(img);
+    b.addEventListener('click', alTocar);
+    return b;
+  }
+  function grupoDe(indice) {
+    var cuenta = 0;
+    for (var g = 0; g < estado.grupos.length; g++) {
+      cuenta += estado.grupos[g].length;
+      if (indice < cuenta) return g;
+    }
+    return estado.grupos.length - 1;
+  }
+  function prepararRejilla() {
+    var cont = $('rejilla');
+    var g = grupoDe(estado.indice);
+    if (g !== estado.grupo) {
+      estado.grupo = g;
+      cont.innerHTML = '';
+      cont.classList.remove('repaso');
+      cont.classList.toggle('muchas', estado.grupos[g].length > 30);
+      mezclar(estado.grupos[g].slice()).forEach(function (id) {
+        cont.appendChild(botonBandera(id, function (ev) {
+          var b = ev.currentTarget;
+          if (!estado || estado.bloqueado || estado.terminado || estado.repaso || b.disabled) return;
+          responder(id);
+        }));
+      });
+      cont.scrollTop = 0;
+    }
+    // las banderas tocadas mal en la pregunta anterior se pueden volver a tocar
+    cont.querySelectorAll('.bandera').forEach(function (b) {
+      b.classList.remove('incorrecta');
+      if (!b.classList.contains('hallada')) b.disabled = false;
+    });
+    if (estado.grupos.length > 1) {
+      avisar('Grupo ' + (g + 1) + ' de ' + estado.grupos.length + ': ' + estado.grupos[g].length + ' banderas.', '');
+    }
+  }
 
   document.addEventListener('keydown', function (ev) {
-    if (!juegoActual || juegoActual.respuesta !== 'botones' || !estado || $('juego').classList.contains('oculto')) return;
+    if (!juegoActual || juegoActual.respuesta !== 'botones' || juegoActual.rejilla || !estado || $('juego').classList.contains('oculto')) return;
     var n = parseInt(ev.key, 10);
     if (n >= 1 && n <= 4) {
       var b = $('opciones').querySelectorAll('.opcion')[n - 1];
@@ -707,6 +843,12 @@
     var id = idActual();
     etiqueta.textContent = juegoActual.pregunta(id);
     pintarIntentos();
+    // el dato curioso es siempre del lugar que se está buscando, y cambia junto con el título
+    avisar('', '', datoPregunta(id));
+    if (juegoActual.rejilla) {
+      prepararRejilla();
+      return;
+    }
     if (juegoActual.respuesta === 'botones') {
       quitarAnillos();
       marcar(id, 'objetivo');
@@ -731,11 +873,28 @@
   }
 
   var temporizadorAviso = null;
-  function avisar(html, tipo) {
+  // html: mensaje principal; dato (opcional): dato curioso del lugar que se busca, en su propia línea
+  function avisar(html, tipo, dato) {
     var a = $('aviso');
-    a.innerHTML = '<span>' + html + '</span>'; // un solo bloque, para que flex no se coma los espacios
-    a.className = 'aviso' + (tipo ? ' ' + tipo : '');
+    // cada línea es un solo bloque, para que flex no se coma los espacios
+    a.innerHTML = (html ? '<span class="aviso-texto">' + html + '</span>' : '') +
+      (dato ? '<span class="aviso-dato"><strong>Dato curioso:</strong> ' + dato + '</span>' : '');
+    a.className = 'aviso' + (tipo ? ' ' + tipo : '') + (dato && !html ? ' solo-dato' : '');
     clearTimeout(temporizadorAviso);
+  }
+  // Dato que se ve mientras se busca un lugar. Si el dato dijera la respuesta, no se muestra todavía.
+  function sinAcentos(t) { return (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function datoPregunta(id) {
+    var d = juegoActual.dato ? juegoActual.dato(id) : '';
+    if (d && juegoActual.respuestaTexto) {
+      var r = sinAcentos(juegoActual.respuestaTexto(id));
+      if (r && sinAcentos(d).indexOf(r) !== -1) return '';
+    }
+    return d;
+  }
+  // Dato que se ve después de responder (puede ser otro, por ejemplo el de la capital)
+  function datoRespuesta(id) {
+    return juegoActual.datoAcierto ? juegoActual.datoAcierto(id) : juegoActual.dato ? juegoActual.dato(id) : '';
   }
   function texto(t) {
     var s = document.createElement('span');
@@ -757,7 +916,7 @@
     if (!el) return;
     var id = el.getAttribute('data-id');
     if (!porId[id]) {
-      avisar('Eso es ' + nombreSeguro(id) + ', que no está en este mapa.', '');
+      avisar('Eso es ' + nombreSeguro(id) + ', que no está en este mapa.', '', datoPregunta(idActual()));
       return;
     }
     responder(id);
@@ -779,9 +938,14 @@
       (porId[buscado] || []).forEach(function (el) { el.classList.remove('objetivo'); });
       marcar(buscado, 'e' + estado.intentos);
       $('pais-buscado').classList.add('bien');
-      if (boton) { boton.classList.add('correcta'); bloquearOpciones(); }
-      avisar(juegoActual.acierto(buscado), 'bien');
-      siguiente(boton ? (juegoActual.esperaAcierto || 1600) : juegoActual.esperaAcierto || 650);
+      if (boton && juegoActual.rejilla) { boton.classList.add('hallada', 'r' + estado.intentos); boton.disabled = true; }
+      else if (boton) { boton.classList.add('correcta'); bloquearOpciones(); }
+      var antes = datoPregunta(buscado), despues = datoRespuesta(buscado);
+      avisar(juegoActual.acierto(buscado), 'bien', despues);
+      var espera = boton ? (juegoActual.esperaAcierto || 1600) : juegoActual.esperaAcierto || 650;
+      // si el dato apareció recién ahora, hay que darle tiempo para leerlo
+      if (despues && despues !== antes) espera = Math.max(espera, 4000);
+      siguiente(espera);
       return;
     }
     if (boton) { boton.classList.add('incorrecta'); boton.disabled = true; }
@@ -796,7 +960,7 @@
       mostrarCorrecto(buscado, id);
     } else {
       var quedan = INTENTOS - estado.intentos;
-      avisar(juegoActual.fallo(id, buscado, quedan), 'error');
+      avisar(juegoActual.fallo(id, buscado, quedan), 'error', datoPregunta(buscado));
       $('porcentaje').textContent = Math.round(estado.correctos / estado.clics * 100) + '%';
     }
   }
@@ -807,17 +971,21 @@
     quitarAnillos();
     (porId[buscado] || []).forEach(function (el) { el.classList.remove('objetivo'); });
     marcar(buscado, 'mostrar');
-    avisar(juegoActual.revelar(buscado, ultimo), 'error');
+    var dato = datoRespuesta(buscado);
+    avisar(juegoActual.revelar(buscado, ultimo), 'error', dato);
     var boton = juegoActual.respuesta === 'botones' ? botonDe(buscado) : null;
-    if (boton) { boton.classList.add('revelada'); bloquearOpciones(); }
+    if (boton) { boton.classList.add('revelada'); if (!juegoActual.rejilla) bloquearOpciones(); }
     // un anillo alrededor del punto, si lo tiene
     ponerAnillo(buscado, '');
     llevarALaVista(buscado);
+    var esperaRevelar = boton ? (juegoActual.esperaRevelar || 3800) : 3200;
+    if (dato && dato !== datoPregunta(buscado)) esperaRevelar = Math.max(esperaRevelar, 5000);
     setTimeout(function () {
       (porId[buscado] || []).forEach(function (el) { el.classList.remove('mostrar'); el.classList.add('ex'); });
+      if (boton && juegoActual.rejilla) { boton.classList.remove('revelada'); boton.classList.add('hallada', 'r0'); boton.disabled = true; }
       quitarAnillos();
       siguiente(0);
-    }, boton ? (juegoActual.esperaRevelar || 3800) : 3200);
+    }, esperaRevelar);
   }
 
   // Si el país está fuera de la vista (por el zoom), mover el mapa hacia él
@@ -912,7 +1080,10 @@
     $('pais-buscado').textContent = cfgActual.nombre;
     svg.classList.add('en-repaso');
     svg.classList.remove('solo-ver');
-    if (juegoActual.repasoEnLista) {
+    if (juegoActual.rejilla) {
+      pintarRepasoRejilla();
+      avisar('Toca una bandera para ver de qué país es y cómo te fue. ' + MUESTRAS, '');
+    } else if (juegoActual.repasoEnLista) {
       pintarRepasoEnLista();
       avisar('Toca una foto de la lista para verla otra vez. ' + MUESTRAS, '');
     } else {
@@ -928,9 +1099,10 @@
     if (juegoActual) {
       $('busque').textContent = juegoActual.etiqueta;
       svg.classList.toggle('solo-ver', juegoActual.respuesta !== 'mapa');
-      $('opciones').classList.toggle('oculto', juegoActual.respuesta !== 'botones');
+      $('opciones').classList.toggle('oculto', juegoActual.respuesta !== 'botones' || !!juegoActual.rejilla);
     }
     $('opciones').classList.remove('repaso');
+    $('rejilla').querySelectorAll('.elegida').forEach(function (b) { b.classList.remove('elegida'); });
   }
 
   function repasarLugar(id) {
@@ -940,7 +1112,10 @@
     }
     var r = estado.resultado[id];
     var info = juegoActual.acierto(id).replace(/^¡Muy bien! /, '');
-    avisar('<strong>' + COMO_TE_FUE[r] + '</strong> ' + info, r ? 'bien' : 'error');
+    avisar('<strong>' + COMO_TE_FUE[r] + '</strong> ' + info, r ? 'bien' : 'error', datoRespuesta(id));
+    $('rejilla').querySelectorAll('.bandera').forEach(function (b) {
+      b.classList.toggle('elegida', b.getAttribute('data-id') === id);
+    });
     svg.querySelectorAll('.repaso-sel').forEach(function (el) { el.classList.remove('repaso-sel'); });
     marcar(id, 'repaso-sel');
     quitarAnillos();
@@ -952,6 +1127,20 @@
     $('opciones').querySelectorAll('.opcion').forEach(function (b) {
       b.classList.toggle('elegida', b.getAttribute('data-id') === id);
     });
+  }
+
+  // Banderas: todas las banderas del mapa, con el color de cómo te fue
+  function pintarRepasoRejilla() {
+    var cont = $('rejilla');
+    cont.innerHTML = '';
+    cont.classList.add('repaso');
+    cont.classList.toggle('muchas', estado.preguntas.length > 30);
+    estado.preguntas.slice().sort(function (a, b) { return nombreDe(a).localeCompare(nombreDe(b), 'es'); }).forEach(function (id) {
+      var b = botonBandera(id, function () { repasarLugar(id); });
+      b.classList.add('rep-' + (estado.resultado[id] || 0));
+      cont.appendChild(b);
+    });
+    cont.scrollTop = 0;
   }
 
   // Para los juegos sin mapa (fotos): un botón por pregunta, con el color de cómo te fue

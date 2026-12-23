@@ -5,10 +5,12 @@ Juego de geografía en español con varios modos de juego, todos sobre el mismo 
 - **Países:** aparece el nombre de un país y hay que hacer clic en él en el mapa.
 - **Capitales, busca el país:** aparece una capital y hay que hacer clic en su país.
 - **Capitales, elige la capital:** un país se marca en azul y hay que elegir su capital entre cuatro botones (las opciones falsas son de países vecinos).
+- **Banderas:** aparece el nombre de un país y hay que tocar su bandera, como en Seterra. En cada continente se ven todas sus banderas juntas; en el mundo entero van en 7 grupos de unas 30 (`POR_GRUPO` en `js/banderas.js`). Las banderas encontradas quedan marcadas con ✓. Al acertar se muestra un dato curioso de la bandera cuando lo tiene.
+- **Costa Rica:** las 7 provincias, los 84 cantones (todos juntos o por provincia), 9 volcanes y 14 parques nacionales, con datos curiosos.
 - **Agua del mundo:** océanos, mares y golfos.
 - **Relieve:** cordilleras (21) y desiertos (14) como zonas del mapa, y las montañas más altas (12) y volcanes famosos (17) como puntos. Cada acierto muestra un dato curioso.
 - **Repasar el mapa:** al terminar, el botón «Repasar el mapa» deja el mapa como quedó, con los colores de cada intento. Al tocar un lugar se ve qué es, cómo te fue y su dato curioso; «Ver mi resultado» vuelve a la ventana final. En Galaxias y nebulosas el repaso es una lista con cada foto.
-- **Datos curiosos en Países, Capitales y Agua:** 91 países, 36 capitales y 22 de los 31 mares y océanos muestran un dato al acertar (en `js/datos.js` y `NOTAS_AGUA` en `js/juego.js`).
+- **Datos curiosos:** 91 países, 36 capitales y 22 de los 31 mares y océanos tienen un dato (en `js/datos.js` y `NOTAS_AGUA` en `js/juego.js`). El dato sale debajo del título desde que se pregunta el lugar y cambia junto con el título, así siempre es del lugar que se busca. Cuando el dato diría la respuesta (la foto de una galaxia, cómo es una bandera, un dato de la capital que nombra al país), sale solo al responder. Cada juego lo define con `dato` (mientras se busca) y `datoAcierto` (al responder).
 - **Espacio:** sistema solar (planetas, lunas y Plutón con fotos reales), constelaciones y estrellas brillantes en un cielo de noche, y galaxias y nebulosas (foto real y cuatro botones). Cada acierto muestra un dato curioso.
 
 ## Cómo se juega
@@ -36,7 +38,9 @@ index.html            la página
 css/estilos.css       colores y tamaños
 js/mapas.js           los 8 mapas: qué países entran, proyección, puntos y cuadros
 js/capitales.js       capitales en español, notas y regiones para las opciones falsas
-js/datos.js           datos curiosos de países y capitales que se muestran al acertar (solo los que tienen algo distintivo)
+js/datos.js           datos curiosos de países y capitales (solo los que tienen algo distintivo)
+js/banderas.js        Banderas: datos curiosos de las banderas y grupos de banderas para el mundo entero
+js/costarica.js       Costa Rica: mapas de provincias y cantones, volcanes, parques nacionales y datos curiosos
 js/geometria.js       calcula el dibujo: países, puntos y cuadros sin que se encimen
 js/relieve.js         sección Relieve: cordilleras, desiertos, montañas, volcanes, mapas y datos curiosos
 js/espacio.js         sección Espacio: astros, constelaciones, estrellas, galaxias, fotos y datos curiosos
@@ -45,6 +49,8 @@ data/mundo.json       fronteras de los países (TopoJSON) con nombres en españo
 data/agua.json        océanos, mares y golfos (TopoJSON) y la Antártida
 data/relieve.json     zonas de las cordilleras y los desiertos (GeoJSON)
 data/cielo.json       estrellas, líneas de las 88 constelaciones y Vía Láctea
+data/costarica.json   84 cantones y 7 provincias de Costa Rica, con Nicaragua y Panamá de fondo (TopoJSON)
+banderas/             las 197 banderas en SVG, con el código del país en minúsculas (cri.svg)
 vendor/               D3 y topojson-client (copias locales)
 herramientas/         script para regenerar data/mundo.json (no hace falta para jugar)
 ```
@@ -91,6 +97,13 @@ cd herramientas
 python3 construir-cielo.py CARPETA ../data/cielo.json
 ```
 
+Para Costa Rica, bajar https://github.com/schweini/CR_distritos_geojson y correr:
+
+```
+cd herramientas
+node construir-costarica.js CARPETA/geojson ../data/mundo.json ../data/costarica.json
+```
+
 En `herramientas/construir-agua.js`, `AGUAS` dice qué se pregunta y en qué mapas, y `ASIGNAR` a qué masa de agua pertenece cada polígono de Natural Earth.
 
 ### Agregar un modo de juego
@@ -113,4 +126,6 @@ Como es una página estática, se puede pasar tal cual a Vercel. Para guardar el
   - Vía Láctea: ESO/S. Brunier, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (ESO_-_Milky_Way.jpg).
   - Agujero negro de M87: Event Horizon Telescope, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (Black_hole_-_Messier_87_crop_max_res.jpg, recortada por quien la subió a Commons).
   - Nebulosa Cabeza de Caballo: Ken Crawford, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (Barnard_33.jpg).
+- Banderas: colección [country-flags](https://github.com/hampusborgos/country-flags) de Hampus Joakim Borgos, versión 1.2.10, basada en Wikimedia Commons, dominio público. La de Afganistán es la que sigue usando en la ONU (negra, roja y verde); su dato curioso explica que el gobierno talibán usa otra.
+- Costa Rica: límites de los distritos de [CR_distritos_geojson](https://github.com/schweini/CR_distritos_geojson) (licencia Apache-2.0, copia en `data/LICENCIA-CR_distritos_geojson.txt`), convertidos del mapa de distritos de datos abiertos de geotecnologías (daticos-geotec). Los distritos se unieron en cantones y provincias, y los cantones nuevos (Río Cuarto, Monteverde y Puerto Jiménez) se armaron con el distrito del que salieron. Volcanes y parques son puntos aproximados.
 - Hay 197 países: los 193 miembros de la ONU más Vaticano, Palestina, Kosovo y Taiwán.

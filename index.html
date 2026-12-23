@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mundo Hobbit · Juego de geografía</title>
-  <meta name="claude:search" content="Mundo Hobbit es un juego de geografía en español: aparece el nombre de un país y hay que hacer clic en él en el mapa, o practicar las capitales. Se puede jugar con el mundo entero o por continente, con zoom, puntos grandes para los países pequeños y cuadros punteados para las islas. Parecido a un quiz de mapas o un juego de países.">
+  <meta name="claude:search" content="Mundo Hobbit es un juego de geografía en español: aparece el nombre de un país y hay que hacer clic en él en el mapa, o practicar las capitales y las banderas, o las provincias, cantones, volcanes y parques nacionales de Costa Rica. Se puede jugar con el mundo entero o por continente, con zoom, puntos grandes para los países pequeños y cuadros punteados para las islas. Parecido a un quiz de mapas o un juego de países.">
   <meta name="description" content="Mundo Hobbit: encuentra los países y aprende las capitales del mundo en el mapa. Juego de geografía en español.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/estilos.css?v=18">
+  <link rel="stylesheet" href="css/estilos.css?v=19">
 </head>
 <body>
   <!-- Pantalla de inicio -->
@@ -16,7 +16,7 @@
       <img src="favicon.svg" alt="" class="logo" width="88" height="88">
       <div>
         <h1>Mundo Hobbit</h1>
-        <p class="lema">Aprende los países, las capitales, los mares, el relieve y el espacio jugando</p>
+        <p class="lema">Aprende los países, las capitales, las banderas, Costa Rica, los mares, el relieve y el espacio jugando</p>
       </div>
     </header>
     <h2 class="elija">1. ¿A qué quieres jugar?</h2>
@@ -33,10 +33,13 @@
         <li>Primero elige a qué quieres jugar y luego el mapa: un continente o el mundo entero.</li>
         <li><strong>Países:</strong> arriba aparece el nombre de un país. Haz clic en ese país en el mapa.</li>
         <li><strong>Capitales:</strong> puedes buscar en el mapa el país de una capital, o ver un país marcado en azul y elegir su capital entre cuatro botones. Los botones también se eligen con las teclas 1, 2, 3 y 4.</li>
+        <li><strong>Banderas:</strong> arriba aparece el nombre de un país. Toca su bandera entre todas las de ese continente. En el mundo entero van en grupos de unas 30.</li>
+        <li><strong>Costa Rica:</strong> busca en el mapa las provincias, los cantones (los 84 juntos o por provincia), los volcanes y los parques nacionales.</li>
         <li><strong>Agua del mundo:</strong> arriba aparece el nombre de un océano, un mar o un golfo. Haz clic en esa agua en el mapa.</li>
         <li><strong>Relieve:</strong> arriba aparece el nombre de una cordillera, un desierto, una montaña o un volcán. Tócalo en el mapa; las montañas y los volcanes son puntos. Cuando aciertas, te cuento un dato curioso.</li>
         <li><strong>Espacio:</strong> arriba aparece el nombre de un planeta, una luna, una constelación o una estrella. Haz clic en él en la foto o en el cielo. En galaxias y nebulosas ves una foto real y eliges qué es entre cuatro botones. Cuando aciertas, te cuento un dato curioso.</li>
         <li>Los países muy pequeños tienen un <strong>punto blanco</strong>. Las islas tienen además un <strong>cuadro punteado</strong>: puedes hacer clic en cualquier parte del cuadro.</li>
+        <li>Mientras buscas un lugar, abajo del nombre sale un <strong>dato curioso</strong> de ese mismo lugar.</li>
         <li>Tienes 3 intentos por país. Si no lo encuentras, el juego te muestra dónde está.</li>
         <li>Al terminar, toca <strong>Repasar el mapa</strong> para ver cómo te fue en cada lugar: toca cualquiera y te digo qué es y su dato curioso.</li>
         <li>Usa los botones <strong>+</strong> y <strong>−</strong>, o la rueda del mouse, para acercar el mapa. Arrastra el mapa para moverlo.</li>
@@ -64,6 +67,7 @@
       </div>
     </div>
     <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+    <div id="rejilla" class="rejilla oculto" aria-label="Banderas para elegir"></div>
     <div id="contenedor-mapa" class="contenedor-mapa">
       <svg id="mapa" role="img" aria-label="Mapa para jugar"></svg>
       <div class="zoom">
@@ -105,12 +109,14 @@
 
   <script src="vendor/d3.min.js"></script>
   <script src="vendor/topojson-client.min.js"></script>
-  <script src="js/mapas.js?v=18"></script>
-  <script src="js/capitales.js?v=18"></script>
-  <script src="js/datos.js?v=18"></script>
-  <script src="js/espacio.js?v=18"></script>
-  <script src="js/relieve.js?v=18"></script>
-  <script src="js/geometria.js?v=18"></script>
-  <script src="js/juego.js?v=18"></script>
+  <script src="js/mapas.js?v=19"></script>
+  <script src="js/capitales.js?v=19"></script>
+  <script src="js/datos.js?v=19"></script>
+  <script src="js/banderas.js?v=19"></script>
+  <script src="js/costarica.js?v=19"></script>
+  <script src="js/espacio.js?v=19"></script>
+  <script src="js/relieve.js?v=19"></script>
+  <script src="js/geometria.js?v=19"></script>
+  <script src="js/juego.js?v=19"></script>
 </body>
 </html>

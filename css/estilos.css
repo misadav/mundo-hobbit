@@ -102,9 +102,12 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .derecha { display: flex; align-items: center; gap: 12px; }
 
 .aviso {
-  min-height: 46px; display: flex; align-items: center; justify-content: center;
+  min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   font-size: 1.2rem; padding: 6px 12px; background: #fff7dc; border-bottom: 2px solid #eadfb8; text-align: center;
 }
+.aviso-dato { font-size: 1.1rem; color: #4a3f2c; }
+.aviso-dato strong { color: var(--cafe); }
+.aviso.solo-dato { background: #fff7dc; }
 .aviso.error { background: #fde4e6; }
 .aviso.bien { background: #e3f3e7; }
 
@@ -333,3 +336,43 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .opciones.repaso .rep-0 .tecla { background: var(--fallado); }
 .opciones.repaso .opcion.elegida { background: var(--verde-claro); border-color: #1f4fa8; }
 @media (max-width: 760px) { .opciones.repaso { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Banderas: rejilla de banderas para tocar ---------- */
+.rejilla {
+  flex: 1; min-height: 0; overflow-y: auto; background: #ece7da;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px;
+  padding: 18px 22px; align-content: start;
+}
+.rejilla.muchas { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.bandera {
+  position: relative; aspect-ratio: 3 / 2; padding: 8px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 3px solid transparent; border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.12); transition: transform .1s, border-color .15s;
+}
+.bandera img { max-width: 100%; max-height: 100%; display: block; box-shadow: 0 0 0 1px rgba(0,0,0,.18); pointer-events: none; user-select: none; }
+.bandera:hover:not(:disabled) { border-color: var(--resaltado); transform: translateY(-2px); }
+.bandera:disabled { cursor: default; }
+.bandera.incorrecta { border-color: var(--fallado); background: #fde4e6; animation: sacudir .35s; }
+.bandera.incorrecta img { opacity: .55; }
+.bandera.hallada img { opacity: .35; }
+.bandera.hallada::after {
+  content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 2.6rem; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6);
+}
+.bandera.hallada.r0::after { content: '✗'; }
+.bandera.r1 { border-color: var(--primer); } .bandera.r2 { border-color: var(--segundo); }
+.bandera.r3 { border-color: var(--tercero); } .bandera.r0 { border-color: var(--fallado); }
+.bandera.revelada { border-color: var(--fallado); animation: brillo-bandera .55s ease-in-out infinite alternate; }
+@keyframes brillo-bandera { 0% { background: #fff; } 100% { background: #f7b1ba; } }
+/* repaso: todas las banderas con el color de cómo te fue */
+.rejilla.repaso .bandera { border-width: 5px; cursor: pointer; }
+.rejilla.repaso .rep-1 { border-color: var(--primer); } .rejilla.repaso .rep-2 { border-color: var(--segundo); }
+.rejilla.repaso .rep-3 { border-color: var(--tercero); } .rejilla.repaso .rep-0 { border-color: var(--fallado); }
+.rejilla.repaso .bandera.elegida { outline: 4px solid var(--resaltado-oscuro); outline-offset: 2px; transform: scale(1.04); }
+@media (max-width: 760px) {
+  .rejilla, .rejilla.muchas { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; padding: 12px; }
+}
+
+/* Costa Rica: Nicaragua y Panamá de fondo en volcanes y parques */
+.vecino-cr { fill: var(--tierra-otra); }

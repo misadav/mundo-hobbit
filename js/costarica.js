@@ -1,0 +1,203 @@
+// Mundo Hobbit · Costa Rica: provincias, cantones, volcanes y parques nacionales.
+// Los límites están en data/costarica.json (ver herramientas/construir-costarica.js y el README).
+// Solo llevan dato curioso los lugares que tienen algo realmente distintivo.
+(function (raiz) {
+  'use strict';
+
+  var EXTENSION = [[-86.05, 8.0], [-82.5, 11.3]];
+  var NOMBRES_PROV = { 1: 'San José', 2: 'Alajuela', 3: 'Cartago', 4: 'Heredia', 5: 'Guanacaste', 6: 'Puntarenas', 7: 'Limón' };
+  var CANTONES_PROV = { 1: 20, 2: 16, 3: 8, 4: 10, 5: 11, 6: 13, 7: 6 };
+
+  var NOTAS = {
+    // provincias
+    P1: 'Es la provincia de la capital y la que tiene más habitantes.',
+    P2: 'Aquí nació Juan Santamaría, el héroe nacional, y aquí está el aeropuerto que lleva su nombre.',
+    P3: 'Su ciudad, Cartago, fue la capital de Costa Rica hasta 1823.',
+    P4: 'A su ciudad, Heredia, la llaman la Ciudad de las Flores.',
+    P5: 'Se unió a Costa Rica en 1824; por eso cada 25 de julio se celebra la Anexión del Partido de Nicoya.',
+    P6: 'Es la provincia más grande del país, y a ella pertenece la isla del Coco.',
+    P7: 'A sus costas llegó Cristóbal Colón en 1502, en su cuarto viaje.',
+    // cantones
+    C105: 'Es famoso por su café, uno de los mejores del país.',
+    C113: 'Aquí está el estadio Ricardo Saprissa.',
+    C115: 'Aquí está la Universidad de Costa Rica, en San Pedro.',
+    C119: 'Desde aquí se sube al cerro Chirripó, el más alto del país.',
+    C201: 'Aquí está el aeropuerto Juan Santamaría.',
+    C212: 'Es la cuna de la carreta típica pintada, símbolo nacional del trabajo.',
+    C216: 'Se convirtió en cantón en 2017.',
+    C301: 'Aquí está la Basílica de los Ángeles, a donde llegan los romeros cada 2 de agosto.',
+    C305: 'Es famoso por su queso, y aquí está el monumento arqueológico Guayabo.',
+    C502: 'La península de Nicoya es una de las «zonas azules» del mundo, donde mucha gente llega a los 100 años.',
+    C503: 'La llaman la Ciudad Folclórica de Costa Rica.',
+    C507: 'Es famoso por sus antiguas minas de oro.',
+    C606: 'Aquí está el parque nacional Manuel Antonio.',
+    C612: 'Es famoso por su bosque nuboso, y es uno de los cantones más nuevos del país; antes era parte de Puntarenas.',
+    C613: 'Es uno de los cantones más nuevos del país; antes era parte de Golfito.',
+    C701: 'Aquí se celebra en octubre el carnaval más grande del país.',
+    C702: 'Aquí está Tortuguero, adonde llegan las tortugas a poner sus huevos.'
+  };
+
+  // Volcanes y parques: n nombre corto, t tipo, ll [longitud, latitud]
+  var LUGARES = {
+    'v-arenal': { n: 'Arenal', t: 'volcán', ll: [-84.703, 10.463],
+      nota: 'Despertó de sorpresa en 1968, después de siglos dormido, y estuvo activo hasta 2010.' },
+    'v-poas': { n: 'Poás', t: 'volcán', ll: [-84.233, 10.2],
+      nota: 'Su cráter es uno de los más anchos del mundo y tiene una laguna muy ácida.' },
+    'v-irazu': { n: 'Irazú', t: 'volcán', ll: [-83.852, 9.979],
+      nota: 'Es el volcán más alto de Costa Rica; en días despejados, desde la cima se ven los dos océanos.' },
+    'v-turrialba': { n: 'Turrialba', t: 'volcán', ll: [-83.767, 10.025],
+      nota: 'Despertó en 2010 y desde entonces su ceniza ha llegado varias veces hasta el Valle Central.' },
+    'v-rincon': { n: 'Rincón de la Vieja', t: 'volcán', ll: [-85.324, 10.83],
+      nota: 'A sus pies hay pailas de barro que hierven.' },
+    'v-miravalles': { n: 'Miravalles', t: 'volcán', ll: [-85.153, 10.748],
+      nota: 'Con su calor se produce electricidad en una planta geotérmica.' },
+    'v-barva': { n: 'Barva', t: 'volcán', ll: [-84.1, 10.135],
+      nota: 'En su cráter hay una laguna rodeada de bosque nuboso.' },
+    'v-tenorio': { n: 'Tenorio', t: 'volcán', ll: [-85.015, 10.673],
+      nota: 'A sus pies corre el río Celeste, de agua color celeste.' },
+    'v-orosi': { n: 'Orosí', t: 'volcán', ll: [-85.473, 10.98],
+      nota: 'Está casi en la frontera con Nicaragua.' },
+
+    'pn-manuel-antonio': { n: 'Manuel Antonio', t: 'parque', ll: [-84.142, 9.383],
+      nota: 'Es de los parques más visitados del país, con playas y monos cariblancos.' },
+    'pn-corcovado': { n: 'Corcovado', t: 'parque', ll: [-83.58, 8.54],
+      nota: 'National Geographic lo llamó «el lugar biológicamente más intenso del planeta».' },
+    'pn-tortuguero': { n: 'Tortuguero', t: 'parque', ll: [-83.52, 10.5],
+      nota: 'Es el lugar más importante del Caribe donde la tortuga verde llega a poner sus huevos.' },
+    'pn-chirripo': { n: 'Chirripó', t: 'parque', ll: [-83.488, 9.484],
+      nota: 'Tiene el cerro Chirripó, la montaña más alta de Costa Rica, de unos 3820 metros.' },
+    'pn-cahuita': { n: 'Cahuita', t: 'parque', ll: [-82.82, 9.738],
+      nota: 'Protege uno de los arrecifes de coral más importantes del país.' },
+    'pn-santa-rosa': { n: 'Santa Rosa', t: 'parque', ll: [-85.615, 10.837],
+      nota: 'Allí se ganó en 1856 la batalla de Santa Rosa contra los filibusteros de William Walker.' },
+    'pn-braulio': { n: 'Braulio Carrillo', t: 'parque', ll: [-83.95, 10.17],
+      nota: 'La carretera de San José a Limón lo atraviesa por el medio.' },
+    'pn-carara': { n: 'Carara', t: 'parque', ll: [-84.6, 9.78],
+      nota: 'Es famoso por sus lapas rojas, y muy cerca, en el río Tárcoles, se ven cocodrilos enormes.' },
+    'pn-palo-verde': { n: 'Palo Verde', t: 'parque', ll: [-85.35, 10.35],
+      nota: 'En la época seca llegan miles de aves acuáticas.' },
+    'pn-ballena': { n: 'Marino Ballena', t: 'parque', ll: [-83.745, 9.14],
+      nota: 'Cuando baja la marea, su playa forma una cola de ballena.' },
+    'pn-tapanti': { n: 'Tapantí', t: 'parque', ll: [-83.78, 9.7],
+      nota: 'Es uno de los lugares más lluviosos del país.' },
+    'pn-barra-honda': { n: 'Barra Honda', t: 'parque', ll: [-85.35, 10.18],
+      nota: 'Tiene cavernas de piedra caliza bajo tierra.' },
+    'pn-piedras-blancas': { n: 'Piedras Blancas', t: 'parque', ll: [-83.25, 8.69],
+      nota: 'Está junto al golfo Dulce, en la zona sur.' },
+    'pn-rincon': { n: 'Rincón de la Vieja', t: 'parque', ll: [-85.35, 10.77],
+      nota: 'Tiene pailas de barro hirviendo, aguas termales y cataratas.' }
+  };
+
+  var VOLCANES = Object.keys(LUGARES).filter(function (k) { return LUGARES[k].t === 'volcán'; });
+  var PARQUES = Object.keys(LUGARES).filter(function (k) { return LUGARES[k].t === 'parque'; });
+
+  function proyeccion(d3) { return d3.geoMercator(); }
+
+  var MAPAS_PROVINCIAS = [
+    { id: 'provincias', nombre: 'Las 7 provincias', descripcion: 'Todo Costa Rica', cuenta: 7, objeto: 'provincias',
+      paises: function () { return true; }, proyeccion: proyeccion, extension: EXTENSION, umbralPunto: 0, radioPunto: 8, cajas: false }
+  ];
+
+  var MAPAS_CANTONES = [
+    { id: 'todos', nombre: 'Todos los cantones', descripcion: 'Los 84 de todo el país. En el Valle Central conviene acercar el mapa.',
+      cuenta: 84, objeto: 'cantones', paises: function () { return true; }, proyeccion: proyeccion, extension: EXTENSION,
+      umbralPunto: 12, radioPunto: 6, cajas: false, zoomMax: 40 }
+  ];
+  [1, 2, 3, 4, 5, 6, 7].forEach(function (pv) {
+    MAPAS_CANTONES.push({
+      id: 'prov-' + pv, nombre: NOMBRES_PROV[pv], descripcion: 'Los cantones de la provincia de ' + NOMBRES_PROV[pv],
+      pv: pv, cuenta: CANTONES_PROV[pv], objeto: 'cantones', paises: function (p) { return p.pv === pv; }, proyeccion: proyeccion,
+      extension: EXTENSION, umbralPunto: 14, radioPunto: 8, cajas: false, zoomMax: 30
+    });
+  });
+
+  var MAPAS_VOLCANES = [
+    { id: 'todos', nombre: 'Volcanes de Costa Rica', descripcion: 'Los más conocidos del país', ids: VOLCANES }
+  ];
+  var MAPAS_PARQUES = [
+    { id: 'todos', nombre: 'Parques nacionales', descripcion: 'Los más conocidos del país', ids: PARQUES }
+  ];
+
+  // ---------- Datos ----------
+  var colecciones = null, nombres = {}, carga = null, provinciasGeo = null, vecinosGeo = null;
+  function cargar() {
+    if (!carga) {
+      carga = fetch('data/costarica.json?v=19').then(function (r) {
+        if (!r.ok) throw new Error('costarica');
+        return r.json();
+      }).then(function (topo) {
+        var tj = raiz.topojson, d3 = raiz.d3;
+        var vec = tj.feature(topo, topo.objects.vecinos).features;
+        var cant = tj.feature(topo, topo.objects.cantones).features;
+        var prov = tj.feature(topo, topo.objects.provincias).features;
+        vec.concat(cant, prov).forEach(function (f) { nombres[f.id] = f.properties.n; });
+        colecciones = {
+          cantones: { type: 'FeatureCollection', features: vec.concat(cant) },
+          provincias: { type: 'FeatureCollection', features: vec.concat(prov) }
+        };
+        provinciasGeo = { type: 'FeatureCollection', features: prov };
+        vecinosGeo = { type: 'FeatureCollection', features: vec };
+        // cada provincia se ve con un margen alrededor (sin la isla del Coco, que queda muy lejos)
+        MAPAS_CANTONES.forEach(function (m) {
+          if (!m.pv) return;
+          var x0 = 180, y0 = 90, x1 = -180, y1 = -90;
+          cant.filter(function (f) { return f.properties.pv === m.pv; }).forEach(function (f) {
+            var pols = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+            pols.forEach(function (pol) {
+              var b = d3.geoBounds({ type: 'Polygon', coordinates: pol });
+              if (b[0][0] < -86.2) return; // isla del Coco
+              x0 = Math.min(x0, b[0][0]); y0 = Math.min(y0, b[0][1]); x1 = Math.max(x1, b[1][0]); y1 = Math.max(y1, b[1][1]);
+            });
+          });
+          var mx = (x1 - x0) * 0.08, my = (y1 - y0) * 0.08;
+          m.extension = [[x0 - mx, y0 - my], [x1 + mx, y1 + my]];
+        });
+      });
+      carga.catch(function () { carga = null; });
+    }
+    return carga;
+  }
+
+  function escenaZonas(cfg) {
+    var m = raiz.MundoGeometria.construirMapa(raiz.d3, colecciones[cfg.objeto], cfg, []);
+    m.zoomMax = cfg.zoomMax;
+    return m;
+  }
+
+  // Volcanes y parques: el país de fondo con sus provincias, y un punto por lugar
+  function escenaPuntos(cfg) {
+    var d3 = raiz.d3;
+    var W = 1200, margen = 20;
+    var area = { type: 'MultiPoint', coordinates: EXTENSION };
+    var prueba = d3.geoMercator().fitWidth(1000, area);
+    var b = d3.geoPath(prueba).bounds(area);
+    var H = Math.round(W * (b[1][1] - b[0][1]) / (b[1][0] - b[0][0]));
+    var proy = d3.geoMercator().fitExtent([[margen, margen], [W - margen, H - margen]], area);
+    var ruta = d3.geoPath(proy);
+    var puntos = [], etiquetas = [];
+    cfg.ids.forEach(function (id) {
+      var p = proy(LUGARES[id].ll);
+      puntos.push({ id: id, x: p[0], y: p[1] });
+      etiquetas.push({ id: id, x: p[0], y: p[1] - 15, texto: LUGARES[id].n });
+    });
+    return {
+      W: W, H: H, jugables: cfg.ids.slice(), radioPunto: 8, zoomMax: 12,
+      zonas: [{ paths: [], cajas: [], puntos: puntos, etiquetas: etiquetas }],
+      decoracion: function (capa, crear) {
+        crear('path', { d: ruta(vecinosGeo), 'class': 'tierra-relieve vecino-cr' }, capa);
+        crear('path', { d: ruta(provinciasGeo), 'class': 'tierra-relieve' }, capa);
+        provinciasGeo.features.forEach(function (f) {
+          crear('path', { d: ruta(f), 'class': 'fronteras-relieve' }, capa);
+        });
+      }
+    };
+  }
+
+  raiz.MundoCostaRica = {
+    NOTAS: NOTAS, LUGARES: LUGARES, nombres: nombres,
+    MAPAS_PROVINCIAS: MAPAS_PROVINCIAS, MAPAS_CANTONES: MAPAS_CANTONES,
+    MAPAS_VOLCANES: MAPAS_VOLCANES, MAPAS_PARQUES: MAPAS_PARQUES,
+    cargar: cargar, escenaZonas: escenaZonas, escenaPuntos: escenaPuntos,
+    CREDITO: 'Límites: distritos de Costa Rica de datos abiertos (daticos-geotec), vía CR_distritos_geojson'
+  };
+})(window);
