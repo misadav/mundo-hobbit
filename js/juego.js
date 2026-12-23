@@ -250,6 +250,7 @@
     },
     'capitales-elegir': {
       titulo: 'Capitales: elige la capital', respuesta: 'botones', etiqueta: 'Elige la capital de:', unidad: 'capitales',
+      opcionesArriba: true, // los botones van arriba del mapa, justo debajo del título, para que se vean
       pregunta: function (id) { return nombreDe(id); },
       // mientras eliges se ve el dato del país; al acertar, el de su capital
       dato: notaPais, respuestaTexto: capitalDe,
@@ -662,6 +663,7 @@
     $('busque').textContent = juegoActual.etiqueta;
     $('opciones').classList.toggle('oculto', juegoActual.respuesta !== 'botones' || !!juegoActual.rejilla);
     $('opciones').innerHTML = '';
+    colocarOpciones();
     $('rejilla').innerHTML = '';
     $('rejilla').classList.toggle('oculto', !juegoActual.rejilla);
     $('contenedor-mapa').classList.toggle('oculto', !!juegoActual.rejilla);
@@ -689,6 +691,14 @@
         console.error(e);
       });
     }, 30);
+  }
+
+  // Los botones de respuesta van debajo del título (opcionesArriba) o debajo del mapa
+  function colocarOpciones() {
+    var op = $('opciones'), arriba = !!juegoActual.opcionesArriba;
+    op.classList.toggle('arriba', arriba);
+    if (arriba) $('aviso').insertAdjacentElement('afterend', op);
+    else $('contenedor-mapa').insertAdjacentElement('afterend', op);
   }
 
   function nuevaPartida() {

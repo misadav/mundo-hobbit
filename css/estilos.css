@@ -181,6 +181,9 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 @keyframes brillo { 0% { background: #fff; } 100% { background: #bfe3c9; } }
 .opcion:disabled:not(.correcta):not(.incorrecta):not(.revelada) { opacity: .6; }
 
+/* botones arriba del mapa, debajo del título (Capitales: elige la capital) */
+.opciones.arriba { border-top: 0; border-bottom: 3px solid #e3d7b5; box-shadow: 0 3px 8px rgba(0,0,0,.08); position: relative; z-index: 2; }
+
 /* mostrar el país correcto después de 3 intentos */
 .mostrar.pais { animation: parpadeo .55s ease-in-out infinite alternate; }
 .mostrar.punto { animation: parpadeo .55s ease-in-out infinite alternate; }
