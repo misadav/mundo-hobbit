@@ -11,16 +11,16 @@
     CAN: 'Su hoja de arce roja se estrenó en 1965.',
     MEX: 'Tiene un águila sobre un nopal comiéndose una serpiente, como en la leyenda de la fundación de Tenochtitlan.',
     GTM: 'Tiene un quetzal, el ave nacional, que también le da nombre a su moneda.',
-    BLZ: 'Es la única bandera de un país donde aparecen personas: dos leñadores junto a un árbol de caoba.',
+    BLZ: 'Es la única bandera de un país donde se ven personas en grande: dos leñadores junto a un árbol de caoba.',
     HND: 'Sus cinco estrellas son los cinco países de Centroamérica que estuvieron unidos.',
-    NIC: 'El arcoíris de su escudo tiene morado, y por eso es una de las dos banderas del mundo con ese color; la otra es la de Dominica.',
+    NIC: 'El arcoíris de su escudo tiene morado, un color rarísimo en las banderas de los países.',
     PAN: 'Sus cuadros azul y rojo representan los dos partidos políticos que había cuando nació el país.',
     CUB: 'Su estrella se llama la Estrella Solitaria.',
     DOM: 'Es la única bandera con una Biblia en el escudo.',
     HTI: 'En los Juegos Olímpicos de 1936 descubrieron que era igual a la de Liechtenstein, que después le agregó una corona a la suya.',
     JAM: 'Es la única bandera de un país que no tiene ni rojo, ni blanco, ni azul.',
     BRB: 'Tiene el tridente de Neptuno roto, que significa que el país rompió con su pasado de colonia.',
-    DMA: 'Tiene un loro sisserou, que solo vive en esa isla, y es una de las dos banderas del mundo con color morado.',
+    DMA: 'Tiene un loro sisserou, que solo vive en esa isla, y su morado es un color rarísimo en las banderas.',
     BRA: 'Tiene el cielo de Río de Janeiro la mañana del 15 de noviembre de 1889, con 27 estrellas, y el lema «Orden y progreso».',
     ARG: 'El sol del centro se llama Sol de Mayo.',
     URY: 'Tiene el Sol de Mayo, igual que la de Argentina.',
@@ -93,7 +93,7 @@
     return salida;
   }
 
-  function imagen(id) { return 'banderas/' + id.toLowerCase() + '.svg?v=25'; }
+  function imagen(id) { return 'banderas/' + id.toLowerCase() + '.svg?v=26'; }
 
   raiz.MundoBanderas = { NOTAS: NOTAS, grupos: grupos, imagen: imagen, POR_GRUPO: POR_GRUPO,
     CREDITO: 'Banderas: colección country-flags, basada en Wikimedia Commons (dominio público)' };

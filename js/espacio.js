@@ -43,7 +43,7 @@
     venus: 'Es el planeta más caliente, aunque Mercurio está más cerca del Sol: sus nubes atrapan el calor.',
     tierra: 'Es nuestro hogar y el único planeta donde sabemos que hay vida. Casi tres cuartas partes son agua.',
     marte: 'Le dicen el planeta rojo por el óxido de hierro de su suelo. Ahí está el volcán más alto del sistema solar.',
-    jupiter: 'Es el planeta más grande. Su Gran Mancha Roja es una tormenta más grande que la Tierra.',
+    jupiter: 'Es el planeta más grande. Su Gran Mancha Roja es una tormenta más ancha que la Tierra, aunque se va encogiendo.',
     saturno: 'Sus anillos son de hielo y roca. Es tan ligero que flotaría en el agua si hubiera una bañera gigante.',
     urano: 'Gira acostado, como una pelota que rueda. Su color azul verdoso viene del gas metano.',
     neptuno: 'Es el planeta más lejano del Sol y tiene los vientos más fuertes del sistema solar.',
@@ -160,7 +160,7 @@
     sirio: 'Es la estrella más brillante del cielo nocturno. Su luz tarda 8,6 años en llegar a la Tierra.',
     canopo: 'Es la segunda estrella más brillante del cielo nocturno.',
     arturo: 'Es una estrella naranja y la más brillante del norte del cielo.',
-    vega: 'Hace unos 14.000 años era la estrella polar, y lo volverá a ser dentro de unos 12.000 años.',
+    vega: 'Hace unos 14 000 años era la estrella polar, y lo volverá a ser dentro de unos 12 000 años.',
     capella: 'Parece una sola estrella, pero en realidad son cuatro.',
     rigel: 'Es el pie azul de Orión, una estrella muchísimo más brillante que el Sol.',
     betelgeuse: 'Es una supergigante roja, el hombro de Orión. Algún día explotará como supernova.',
@@ -168,11 +168,11 @@
     aldebaran: 'Es el ojo rojo de Tauro, el toro.',
     antares: 'Su nombre quiere decir rival de Marte, por su color rojo.',
     espiga: 'Es la estrella más brillante de Virgo, y es de color azul.',
-    polar: 'Siempre marca el norte, por eso la usaban los navegantes para orientarse.',
+    polar: 'Marca casi exactamente el norte, y por eso la usaban los navegantes para orientarse.',
     altair: 'Gira tan rápido que está achatada, como una pelota aplastada.',
     deneb: 'Está tan lejos que su luz tarda más de mil años en llegar a la Tierra.',
     regulo: 'Es el corazón de Leo, el león.',
-    'alfa-centauri': 'Es el sistema de estrellas más cercano al Sol: su luz tarda 4,4 años en llegar.',
+    'alfa-centauri': 'Es el sistema de estrellas más cercano al Sol: su luz tarda un poco más de 4 años en llegar.',
     polux: 'Es el gemelo más brillante de Géminis, al lado de Cástor.',
     fomalhaut: 'La llaman la estrella solitaria del otoño, porque brilla sola en su parte del cielo.'
   };
@@ -301,12 +301,12 @@
     cangrejo: 'Es lo que quedó de una estrella que explotó. En el año 1054 se vio brillar incluso de día.',
     remolino: 'Es una galaxia en espiral que está chocando con otra más pequeña, la que se ve en una punta.',
     sombrero: 'Se llama así porque su borde de polvo oscuro parece el ala de un sombrero.',
-    'ojo-gato': 'Es el gas que soltó una estrella parecida al Sol al final de su vida.',
+    'ojo-gato': 'Es el gas que una estrella fue soltando, capa tras capa, al final de su vida.',
     anillo: 'Es un anillo de gas, y en el centro queda una enana blanca, lo que sobró de su estrella.',
     pleyades: 'Las llaman las Siete Hermanas. Son estrellas jóvenes y se ven a simple vista en Tauro.',
-    'via-lactea': 'Es nuestra galaxia, con más de 100.000 millones de estrellas. El Sol es una de ellas.',
-    'agujero-negro': 'Es la primera foto de un agujero negro, publicada en 2019. Pesa como 6.000 millones de soles.',
-    quinteto: 'Son cinco galaxias juntas, y cuatro de ellas están chocando entre sí.',
+    'via-lactea': 'Es nuestra galaxia, con más de 100 000 millones de estrellas. El Sol es una de ellas.',
+    'agujero-negro': 'Es la primera foto de un agujero negro, publicada en 2019. Pesa como 6500 millones de soles.',
+    quinteto: 'Parecen cinco galaxias juntas, pero solo cuatro chocan entre sí: la quinta está muchísimo más cerca de nosotros.',
     caballo: 'Es una nube de polvo oscuro con forma de cabeza de caballo, en la constelación de Orión.'
   };
   Object.keys(NOTAS_GALAXIAS).forEach(function (k) { NOTAS[k] = NOTAS_GALAXIAS[k]; });

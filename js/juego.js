@@ -30,7 +30,7 @@
 
   function cargarDatos() {
     if (!cargaDatos) {
-      cargaDatos = fetch('data/mundo.json?v=25')
+      cargaDatos = fetch('data/mundo.json?v=26')
         .then(function (r) { if (!r.ok) throw new Error('No se pudo cargar el mapa'); return r.json(); })
         .then(function (topo) {
           topoMundo = topo;
@@ -156,25 +156,25 @@
     pacifico: 'es el océano más grande y más profundo del mundo',
     atlantico: 'es el segundo océano más grande; Colón lo cruzó en 1492',
     indico: 'es el océano más cálido del mundo',
-    artico: 'es el océano más pequeño y pasa gran parte del año cubierto de hielo',
+    artico: 'es el océano más pequeño, y siempre tiene una parte cubierta de hielo',
     antartico: 'también se llama océano Austral y rodea toda la Antártida',
     mediterraneo: 'debe su nombre a que está «en medio de las tierras»',
     caribe: 'debe su nombre a los caribes, un pueblo indígena de la región',
     rojo: 'es uno de los mares más salados del mundo',
     negro: 'casi no tiene oxígeno en lo profundo, y por eso allí se conservan barcos de hace miles de años',
     baltico: 'tiene agua poco salada porque le llegan muchísimos ríos',
-    caspio: 'en realidad es el lago más grande del mundo',
+    caspio: 'no se conecta con ningún océano: muchos lo consideran el lago más grande del mundo',
     amarillo: 'debe su nombre al color de la arena que le traen los ríos',
     bering: 'separa Asia de América; en la era del hielo aquí había un puente de tierra entre los dos',
     coral: 'tiene la Gran Barrera de Coral, el arrecife más grande del mundo',
-    mexico: 'es el golfo más grande del mundo',
+    mexico: 'guarda bajo su fondo parte del cráter del asteroide que acabó con los dinosaurios',
     persico: 'tiene bajo sus aguas y sus orillas una de las mayores reservas de petróleo del mundo',
     california: 'es tan rico en vida marina que Jacques Cousteau lo llamó «el acuario del mundo»',
     guinea: 'es donde se cruzan la línea del ecuador y el meridiano de Greenwich',
     vizcaya: 'es famoso por sus olas grandes y sus tormentas',
     bengala: 'es la bahía más grande del mundo',
     hudson: 'lleva el nombre del explorador Henry Hudson y pasa gran parte del año congelada',
-    plata: 'es el estuario más ancho del mundo; allí desembocan los ríos Paraná y Uruguay',
+    plata: 'llega a medir unos 220 kilómetros de ancho; muchos lo consideran el río más ancho del mundo',
     norte: 'cubre una tierra hundida donde hace miles de años vivía gente; los barcos de pesca todavía sacan huesos de mamut',
     arabigo: 'es el mar de los monzones: sus vientos cambian de rumbo cada medio año, y los antiguos marineros los usaban para ir y volver',
     'china-meridional': 'tiene el Hoyo del Dragón, un pozo submarino de 300 metros, uno de los más profundos del mundo',

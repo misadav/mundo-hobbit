@@ -55,7 +55,7 @@
     sahara: { n: 'Sahara', a: 'el',
       nota: 'Es el desierto cálido más grande del mundo: casi tan grande como todo Estados Unidos.' },
     gobi: { n: 'desierto de Gobi', a: 'el', e: 'Gobi',
-      nota: 'Está en China y Mongolia. Es un desierto frío, y ahí se encontraron los primeros huevos de dinosaurio.' },
+      nota: 'Está en China y Mongolia. Es un desierto frío, y ahí se hallaron en 1923 los primeros huevos que se reconocieron como de dinosaurio.' },
     kalahari: { n: 'desierto de Kalahari', a: 'el', e: 'Kalahari',
       nota: 'Está en el sur de África, sobre todo en Botsuana. Ahí viven leones, jirafas y suricatos.' },
     namib: { n: 'desierto de Namib', a: 'el', e: 'Namib',
@@ -73,7 +73,7 @@
     sirio: { n: 'desierto de Siria', a: 'el', e: 'Desierto de Siria',
       nota: 'Ocupa partes de Siria, Jordania, Irak y Arabia Saudita.' },
     karakum: { n: 'desierto de Karakum', a: 'el', e: 'Karakum',
-      nota: 'Está en Turkmenistán. Ahí está la Puerta del Infierno, un cráter de gas que lleva décadas en llamas.' },
+      nota: 'Está en Turkmenistán. Ahí está la Puerta del Infierno, un cráter de gas que arde desde hace décadas, aunque hoy sus llamas ya son pequeñas.' },
     taklamakan: { n: 'desierto de Taklamakán', a: 'el', e: 'Taklamakán',
       nota: 'Está en el oeste de China. Por sus orillas pasaba la antigua Ruta de la Seda.' },
     sonora: { n: 'desierto de Sonora', a: 'el', e: 'Sonora',
@@ -89,7 +89,7 @@
     aconcagua: { n: 'Aconcagua', a: 'el', ll: [-70.011, -32.653],
       nota: 'Mide 6961 metros: es la montaña más alta de América y de todo el hemisferio sur. Está en Argentina.' },
     denali: { n: 'Denali', a: 'el', ll: [-151.007, 63.069],
-      nota: 'Mide 6190 metros y es la más alta de América del Norte. Está en Alaska, y también se le llama monte McKinley.' },
+      nota: 'Mide 6190 metros y es la más alta de América del Norte. Está en Alaska. En 2025 el gobierno de Estados Unidos volvió a llamarlo monte McKinley.' },
     kilimanjaro: { n: 'Kilimanjaro', a: 'el', ll: [37.356, -3.067],
       nota: 'Mide 5895 metros y es la más alta de África. Está en Tanzania y, aunque está cerca del ecuador, tiene nieve en la cima.' },
     elbrus: { n: 'Elbrus', a: 'el', ll: [42.439, 43.355],
@@ -97,7 +97,7 @@
     'mont-blanc': { n: 'Mont Blanc', a: 'el', ll: [6.865, 45.833],
       nota: 'Mide unos 4800 metros y es la más alta de los Alpes. Su nombre quiere decir "monte blanco" en francés.' },
     kosciuszko: { n: 'monte Kosciuszko', a: 'el', ll: [148.263, -36.456], e: 'Kosciuszko',
-      nota: 'Mide 2228 metros y es la montaña más alta de Australia.' },
+      nota: 'Mide 2228 metros y es la montaña más alta de la Australia continental.' },
     chimborazo: { n: 'Chimborazo', a: 'el', ll: [-78.817, -1.469],
       nota: 'Está en Ecuador. Como la Tierra es más ancha en el ecuador, su cima es el punto más lejos del centro de la Tierra, más que el Everest.' },
     huascaran: { n: 'Huascarán', a: 'el', ll: [-77.604, -9.122],
@@ -105,17 +105,17 @@
     orizaba: { n: 'Pico de Orizaba', a: 'el', ll: [-97.268, 19.030],
       nota: 'Mide 5636 metros y es la montaña más alta de México. También es un volcán dormido.' },
     'mauna-kea': { n: 'Mauna Kea', a: 'el', ll: [-155.468, 19.821],
-      nota: 'Está en Hawái. Si se mide desde el fondo del mar, pasa de 10 000 metros: más que el Everest.' },
+      nota: 'Está en Hawái. Si se mide desde el fondo del mar, llega a unos 10 000 metros: más que el Everest.' },
 
     // ---------- Volcanes famosos ----------
     fuji: { n: 'monte Fuji', a: 'el', ll: [138.727, 35.361], e: 'Fuji',
-      nota: 'Es la montaña más alta de Japón y un volcán dormido. Su última erupción fue en 1707.' },
+      nota: 'Es la montaña más alta de Japón y un volcán activo, pero tranquilo: su última erupción fue en 1707.' },
     vesubio: { n: 'Vesubio', a: 'el', ll: [14.426, 40.821],
       nota: 'Está junto a Nápoles, en Italia. En el año 79 hizo erupción y sepultó la ciudad de Pompeya.' },
     etna: { n: 'Etna', a: 'el', ll: [14.995, 37.751],
-      nota: 'Está en la isla de Sicilia, en Italia. Es el volcán activo más alto de Europa y hace erupción muy seguido.' },
+      nota: 'Está en la isla de Sicilia, en Italia. Es uno de los volcanes más activos del mundo: hizo erupción otra vez en 2026.' },
     kilauea: { n: 'Kilauea', a: 'el', ll: [-155.287, 19.421],
-      nota: 'Está en Hawái y es uno de los volcanes más activos del mundo. Su lava corre como ríos de fuego.' },
+      nota: 'Está en Hawái y es uno de los volcanes más activos del mundo. En 2025 lanzó chorros de lava de más de 400 metros de alto.' },
     krakatoa: { n: 'Krakatoa', a: 'el', ll: [105.423, -6.102],
       nota: 'Está en Indonesia. Su gran erupción de 1883 se escuchó a casi 5000 kilómetros de distancia.' },
     popocatepetl: { n: 'Popocatépetl', a: 'el', ll: [-98.622, 19.023],
@@ -205,7 +205,7 @@
   function cargar() {
     if (!carga) {
       carga = Promise.all([
-        fetch('data/mundo.json?v=25').then(function (r) { if (!r.ok) throw new Error('mundo'); return r.json(); }),
+        fetch('data/mundo.json?v=26').then(function (r) { if (!r.ok) throw new Error('mundo'); return r.json(); }),
         fetch('data/relieve.json?v=18').then(function (r) { if (!r.ok) throw new Error('relieve'); return r.json(); })
       ]).then(function (res) {
         var topo = res[0];
