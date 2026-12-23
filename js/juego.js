@@ -252,9 +252,12 @@
       titulo: 'Capitales: elige la capital', respuesta: 'botones', etiqueta: 'Elige la capital de:', unidad: 'capitales',
       opcionesArriba: true, // los botones van arriba del mapa, justo debajo del título, para que se vean
       pregunta: function (id) { return nombreDe(id); },
-      // mientras eliges se ve el dato del país; al acertar, el de su capital
-      dato: notaPais, respuestaTexto: capitalDe,
-      datoAcierto: function (id) { return notaCapital(id) || notaPais(id); },
+      // el dato de la capital sale desde que se pregunta (sin decir su nombre); si no hay, el del país
+      dato: function (id) {
+        var c = notaCapital(id);
+        return c && sinAcentos(c).indexOf(sinAcentos(capitalDe(id))) === -1 ? c : notaPais(id);
+      },
+      respuestaTexto: capitalDe,
       acierto: function (id) {
         return '¡Muy bien! ' + negrita(capitalDe(id)) + ' es la capital de ' + negrita(nombreDe(id)) + conNota(id) + '.';
       },
