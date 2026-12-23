@@ -356,6 +356,7 @@
     },
     'galaxias': {
       titulo: 'Galaxias y nebulosas', respuesta: 'botones', etiqueta: 'Mira la foto:', unidad: 'fotos',
+      opcionesArriba: true,
       mapas: ESP.MAPAS_GALAXIAS, escena: ESP.escenaGalaxias, esperaAcierto: 4200, esperaRevelar: 5500, clase: 'modo-espacio',
       repasoEnLista: true,
       opciones: ESP.opcionesGalaxia, textoOpcion: function (id) { return ESP.ASTROS[id].n; }, alPreguntar: ESP.mostrarGalaxia,
