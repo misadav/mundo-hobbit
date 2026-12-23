@@ -174,7 +174,16 @@
     vizcaya: 'es famoso por sus olas grandes y sus tormentas',
     bengala: 'es la bahía más grande del mundo',
     hudson: 'lleva el nombre del explorador Henry Hudson y pasa gran parte del año congelada',
-    plata: 'es el estuario más ancho del mundo; allí desembocan los ríos Paraná y Uruguay'
+    plata: 'es el estuario más ancho del mundo; allí desembocan los ríos Paraná y Uruguay',
+    norte: 'cubre una tierra hundida donde hace miles de años vivía gente; los barcos de pesca todavía sacan huesos de mamut',
+    arabigo: 'es el mar de los monzones: sus vientos cambian de rumbo cada medio año, y los antiguos marineros los usaban para ir y volver',
+    'china-meridional': 'tiene el Hoyo del Dragón, un pozo submarino de 300 metros, uno de los más profundos del mundo',
+    'china-oriental': 'tiene medusas gigantes, que llegan a medir 2 metros y a pesar 200 kilos',
+    japon: 'casi no tiene mareas, y en primavera miles de calamares luciérnaga iluminan de azul una de sus bahías',
+    ojotsk: 'es el mar más cercano al ecuador que se cubre de hielo cada invierno',
+    tasmania: 'es el que sus vecinos llaman en broma «la Zanja», aunque mide unos 2000 kilómetros de ancho',
+    alaska: 'tuvo la ola más alta que se ha registrado: en 1958 arrasó árboles hasta 524 metros de altura',
+    aden: 'se ensancha cerca de un centímetro y medio cada año, porque dos placas de la Tierra se están separando'
   };
   var DATOS = window.MundoDatos || { PAISES: {}, CAPITALES: {} };
   function notaPais(id) { return DATOS.PAISES[id] ? texto(DATOS.PAISES[id]) : ''; }
