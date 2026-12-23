@@ -215,6 +215,10 @@
   };
 
   var CAPITALES = {
+    // las tres que faltaban (Yamena, Conakri, Gitega)
+    TCD: 'Antes se llamaba Fort-Lamy. Está donde se juntan los ríos Chari y Logone, y al otro lado del río ya es Camerún.',
+    GIN: 'Su parte antigua está en una isla, unida a tierra firme por una calzada.',
+    BDI: 'Es la capital política desde 2019, y antes fue la sede de los reyes del país hasta 1966.',
     // América del Norte y Central
     USA: 'Lleva el nombre del primer presidente del país.',
     CAN: 'En invierno, su canal congelado se vuelve una pista de patinaje de casi 8 kilómetros.',
