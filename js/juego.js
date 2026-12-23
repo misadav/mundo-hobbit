@@ -189,8 +189,6 @@
   function notaPais(id) { return DATOS.PAISES[id] ? texto(DATOS.PAISES[id]) : ''; }
   function notaCapital(id) { return DATOS.CAPITALES[id] ? texto(DATOS.CAPITALES[id]) : ''; }
   function notaBandera(id) { return BAN.NOTAS[id] ? texto(BAN.NOTAS[id]) : ''; }
-  // en Banderas, el dato del país no puede describir la bandera
-  function datoPaisSinBandera(id) { return BAN.ANTES[id] ? texto(BAN.ANTES[id]) : notaPais(id); }
   function notaCR(id) { return CR.NOTAS[id] ? texto(CR.NOTAS[id]) : CR.LUGARES[id] && CR.LUGARES[id].nota ? texto(CR.LUGARES[id].nota) : ''; }
   function conArticulo(id) { return articulos[id] ? articulos[id] + ' ' : ''; }
   function mayuscula(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
@@ -293,13 +291,8 @@
       },
       descripcionMapa: function (cfg) { return cfg.id === 'mundo' ? 'Todos los países, en grupos de unas 30 banderas' : cfg.descripcion; },
       pregunta: function (id) { return nombreDe(id); },
-      // desde el inicio sale el dato del país (sin decir cómo es su bandera);
-      // al responder se agrega el dato de la bandera, si lo tiene
-      dato: datoPaisSinBandera, respuestaTexto: nombreDe,
-      datoAcierto: function (id) {
-        var p = datoPregunta(id), b = notaBandera(id);
-        return b ? (p ? p + ' <strong>Su bandera:</strong> ' : '') + b : p;
-      },
+      // el dato de la bandera sale desde el inicio; da pistas, y está bien así (pedido de Misa)
+      dato: notaBandera,
       acierto: function (id) { return '¡Muy bien! Esa es la bandera de ' + negrita(nombreDe(id)) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Esa es la bandera de ' + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
