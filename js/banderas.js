@@ -95,6 +95,12 @@
 
   function imagen(id) { return 'banderas/' + id.toLowerCase() + '.svg?v=26'; }
 
-  raiz.MundoBanderas = { NOTAS: NOTAS, grupos: grupos, imagen: imagen, POR_GRUPO: POR_GRUPO,
+  // dato del país para mostrar antes de responder, cuando el normal habla de su bandera
+  var ANTES = {
+    NPL: 'Tiene el monte Everest, la montaña más alta del mundo.',
+    KHM: 'Tiene Angkor Wat, el templo más grande del mundo.'
+  };
+
+  raiz.MundoBanderas = { NOTAS: NOTAS, ANTES: ANTES, grupos: grupos, imagen: imagen, POR_GRUPO: POR_GRUPO,
     CREDITO: 'Banderas: colección country-flags, basada en Wikimedia Commons (dominio público)' };
 })(window);

@@ -36,7 +36,7 @@
     // América del Sur
     COL: 'Compite con Perú por ser el país con más especies de aves del mundo: tiene unas 1900.',
     VEN: 'Tiene el Salto Ángel, la caída de agua sin interrupciones más alta del mundo: casi un kilómetro.',
-    ECU: 'Se llama así por la línea del ecuador, que lo cruza, y le pertenecen las islas Galápagos.',
+    ECU: 'Lo cruza la línea imaginaria que parte la Tierra en dos mitades, y le pertenecen las islas Galápagos.',
     PER: 'Tiene Machu Picchu, la ciudad de los incas en las montañas.',
     BOL: 'Tiene el salar de Uyuni, el desierto de sal más grande del mundo.',
     CHL: 'Mide más de 4000 kilómetros de norte a sur, pero en promedio solo unos 180 de ancho.',

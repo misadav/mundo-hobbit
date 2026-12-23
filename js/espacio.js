@@ -142,12 +142,12 @@
   CONSTELACIONES.concat(ESTRELLAS).forEach(function (c) { porAstro[c.id] = c; });
 
   var NOTAS_CIELO = {
-    Ori: 'Las tres estrellas en fila del centro forman el Cinturón de Orión, muy fácil de ver.',
+    Ori: 'Las tres estrellas en fila del centro forman su cinturón, muy fácil de ver.',
     UMa: 'Siete de sus estrellas forman el Carro. Las dos del borde apuntan a la Estrella Polar.',
     UMi: 'La Estrella Polar está en la punta de su cola.',
     Cas: 'Se reconoce por su forma de W, o de M según cómo la mires.',
     Cru: 'Es la constelación más pequeña y aparece en las banderas de Australia, Nueva Zelanda, Brasil, Samoa y Papúa Nueva Guinea.',
-    Sco: 'Antares, la estrella roja, es el corazón del escorpión.',
+    Sco: 'Antares, la estrella roja, es su corazón.',
     Leo: 'Su cabeza parece un signo de interrogación al revés, y Régulo es su corazón.',
     Gem: 'Sus dos estrellas más brillantes, Cástor y Pólux, son las cabezas de los gemelos.',
     Tau: 'Aldebarán es el ojo del toro, y en su lomo están las Pléyades.',
@@ -268,7 +268,7 @@
     { id: 'andromeda', n: 'Galaxia de Andrómeda', a: 'la', ruta: '9/98/Andromeda_Galaxy_%28with_h-alpha%29.jpg', w: 1920,
       credito: 'Adam Evans (CC BY 2.0)' },
     { id: 'orion', n: 'Nebulosa de Orión', a: 'la', ruta: 'f/f3/Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg', w: 1920,
-      credito: 'NASA, ESA, M. Robberto y el equipo Hubble Orion Treasury (dominio público)' },
+      credito: 'NASA, ESA, M. Robberto y el equipo del telescopio Hubble (dominio público)' },
     { id: 'pilares', n: 'Pilares de la Creación', a: 'los', pl: true, ruta: 'f/f1/Pillars_of_Creation_%28NIRCam_Image%29.jpg', w: 1280,
       credito: 'NASA, ESA, CSA, STScI, telescopio James Webb (dominio público)' },
     { id: 'cangrejo', n: 'Nebulosa del Cangrejo', a: 'la', ruta: '0/00/Crab_Nebula.jpg', w: 1920,
@@ -296,18 +296,18 @@
 
   var NOTAS_GALAXIAS = {
     andromeda: 'Es la galaxia grande más cercana a la nuestra. Su luz viaja 2,5 millones de años para llegar hasta ti.',
-    orion: 'Es una guardería de estrellas: ahí están naciendo miles. Se ve en la espada de Orión.',
-    pilares: 'Son columnas de gas y polvo donde nacen estrellas. Esta foto la tomó el telescopio James Webb.',
+    orion: 'Es una guardería de estrellas: ahí están naciendo miles. Está a unos 1300 años luz y en noches oscuras se ve a simple vista.',
+    pilares: 'Están dentro de la nebulosa del Águila, a unos 6500 años luz. El Hubble los hizo famosos en 1995, y esta foto la tomó el James Webb en 2022.',
     cangrejo: 'Es lo que quedó de una estrella que explotó. En el año 1054 se vio brillar incluso de día.',
     remolino: 'Es una galaxia en espiral que está chocando con otra más pequeña, la que se ve en una punta.',
-    sombrero: 'Se llama así porque su borde de polvo oscuro parece el ala de un sombrero.',
+    sombrero: 'Está a unos 31 millones de años luz, y en su centro hay un agujero negro que pesa como mil millones de soles.',
     'ojo-gato': 'Es el gas que una estrella fue soltando, capa tras capa, al final de su vida.',
-    anillo: 'Es un anillo de gas, y en el centro queda una enana blanca, lo que sobró de su estrella.',
+    anillo: 'Está en la constelación de la Lira y la descubrió Charles Messier en 1779. En el centro queda una enana blanca, lo que sobró de su estrella.',
     pleyades: 'Las llaman las Siete Hermanas. Son estrellas jóvenes y se ven a simple vista en Tauro.',
-    'via-lactea': 'Es nuestra galaxia, con más de 100 000 millones de estrellas. El Sol es una de ellas.',
-    'agujero-negro': 'Es la primera foto de un agujero negro, publicada en 2019. Pesa como 6500 millones de soles.',
-    quinteto: 'Parecen cinco galaxias juntas, pero solo cuatro chocan entre sí: la quinta está muchísimo más cerca de nosotros.',
-    caballo: 'Es una nube de polvo oscuro con forma de cabeza de caballo, en la constelación de Orión.'
+    'via-lactea': 'Tiene más de 100 000 millones de estrellas, y la luz tarda unos 100 000 años en cruzarla de lado a lado.',
+    'agujero-negro': 'Es la primera foto de su tipo, publicada en 2019. Pesa como 6500 millones de soles y está a 55 millones de años luz.',
+    quinteto: 'Cuatro de estas galaxias están chocando entre sí, a unos 290 millones de años luz. La otra está muchísimo más cerca de nosotros.',
+    caballo: 'Es una nube de polvo oscuro, a unos 1375 años luz. La descubrió Williamina Fleming en 1888, en una foto del cielo.'
   };
   Object.keys(NOTAS_GALAXIAS).forEach(function (k) { NOTAS[k] = NOTAS_GALAXIAS[k]; });
 

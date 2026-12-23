@@ -157,23 +157,23 @@
     atlantico: 'es el segundo océano más grande; Colón lo cruzó en 1492',
     indico: 'es el océano más cálido del mundo',
     artico: 'es el océano más pequeño, y siempre tiene una parte cubierta de hielo',
-    antartico: 'también se llama océano Austral y rodea toda la Antártida',
+    antartico: 'también se llama océano Austral, y rodea el continente más frío del mundo',
     mediterraneo: 'debe su nombre a que está «en medio de las tierras»',
-    caribe: 'debe su nombre a los caribes, un pueblo indígena de la región',
+    caribe: 'debe su nombre a un pueblo indígena de la región',
     rojo: 'es uno de los mares más salados del mundo',
     negro: 'casi no tiene oxígeno en lo profundo, y por eso allí se conservan barcos de hace miles de años',
     baltico: 'tiene agua poco salada porque le llegan muchísimos ríos',
     caspio: 'no se conecta con ningún océano: muchos lo consideran el lago más grande del mundo',
     amarillo: 'debe su nombre al color de la arena que le traen los ríos',
     bering: 'separa Asia de América; en la era del hielo aquí había un puente de tierra entre los dos',
-    coral: 'tiene la Gran Barrera de Coral, el arrecife más grande del mundo',
+    coral: 'tiene el arrecife más grande del mundo, en la costa de Australia',
     mexico: 'guarda bajo su fondo parte del cráter del asteroide que acabó con los dinosaurios',
     persico: 'tiene bajo sus aguas y sus orillas una de las mayores reservas de petróleo del mundo',
     california: 'es tan rico en vida marina que Jacques Cousteau lo llamó «el acuario del mundo»',
     guinea: 'es donde se cruzan la línea del ecuador y el meridiano de Greenwich',
     vizcaya: 'es famoso por sus olas grandes y sus tormentas',
     bengala: 'es la bahía más grande del mundo',
-    hudson: 'lleva el nombre del explorador Henry Hudson y pasa gran parte del año congelada',
+    hudson: 'lleva el nombre de un explorador inglés y pasa gran parte del año congelada',
     plata: 'llega a medir unos 220 kilómetros de ancho; muchos lo consideran el río más ancho del mundo',
     norte: 'cubre una tierra hundida donde hace miles de años vivía gente; los barcos de pesca todavía sacan huesos de mamut',
     arabigo: 'es el mar de los monzones: sus vientos cambian de rumbo cada medio año, y los antiguos marineros los usaban para ir y volver',
@@ -189,10 +189,13 @@
   function notaPais(id) { return DATOS.PAISES[id] ? texto(DATOS.PAISES[id]) : ''; }
   function notaCapital(id) { return DATOS.CAPITALES[id] ? texto(DATOS.CAPITALES[id]) : ''; }
   function notaBandera(id) { return BAN.NOTAS[id] ? texto(BAN.NOTAS[id]) : ''; }
+  // en Banderas, el dato del país no puede describir la bandera
+  function datoPaisSinBandera(id) { return BAN.ANTES[id] ? texto(BAN.ANTES[id]) : notaPais(id); }
   function notaCR(id) { return CR.NOTAS[id] ? texto(CR.NOTAS[id]) : CR.LUGARES[id] && CR.LUGARES[id].nota ? texto(CR.LUGARES[id].nota) : ''; }
   function conArticulo(id) { return articulos[id] ? articulos[id] + ' ' : ''; }
   function mayuscula(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
-  function notaAgua(id) { return NOTAS_AGUA[id] ? mayuscula(conArticulo(id)) + texto(nombreDe(id)) + ' ' + texto(NOTAS_AGUA[id]) + '.' : ''; }
+  // sin el nombre del lugar, porque el dato sale mientras se busca
+  function notaAgua(id) { return NOTAS_AGUA[id] ? mayuscula(texto(NOTAS_AGUA[id])) + '.' : ''; }
 
   function conNota(id) {
     var n = CAP.NOTAS[id];
@@ -290,8 +293,13 @@
       },
       descripcionMapa: function (cfg) { return cfg.id === 'mundo' ? 'Todos los países, en grupos de unas 30 banderas' : cfg.descripcion; },
       pregunta: function (id) { return nombreDe(id); },
-      // el dato diría cómo es la bandera, así que solo sale al responder
-      datoAcierto: notaBandera,
+      // desde el inicio sale el dato del país (sin decir cómo es su bandera);
+      // al responder se agrega el dato de la bandera, si lo tiene
+      dato: datoPaisSinBandera, respuestaTexto: nombreDe,
+      datoAcierto: function (id) {
+        var p = datoPregunta(id), b = notaBandera(id);
+        return b ? (p ? p + ' <strong>Su bandera:</strong> ' : '') + b : p;
+      },
       acierto: function (id) { return '¡Muy bien! Esa es la bandera de ' + negrita(nombreDe(id)) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Esa es la bandera de ' + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
@@ -313,7 +321,7 @@
       titulo: 'Mares y océanos', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'mares y océanos',
       datos: 'agua', mapas: MAPAS_AGUA,
       pregunta: function (id) { return mayuscula(nombreDe(id)); },
-      dato: notaAgua,
+      dato: notaAgua, respuestaTexto: nombreDe,
       acierto: function (id) { return '¡Muy bien! Eso es ' + conArticulo(id) + negrita(nombreDe(id)) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Eso es ' + conArticulo(id) + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
@@ -373,8 +381,8 @@
       repasoEnLista: true,
       opciones: ESP.opcionesGalaxia, textoOpcion: function (id) { return ESP.ASTROS[id].n; }, alPreguntar: ESP.mostrarGalaxia,
       pregunta: function () { return '¿Qué es?'; },
-      // el dato diría qué es la foto, así que solo sale al responder
-      datoAcierto: notaEspacio,
+      // el dato de cada foto está escrito para no decir qué es, así que sale desde el inicio
+      dato: notaEspacio, respuestaTexto: function (id) { return ESP.ASTROS[id].n; },
       acierto: function (id) { return '¡Muy bien! ' + mayuscula(esSon(id)) + ' ' + astroNegrita(id) + '.'; },
       fallo: function (id, buscado, quedan) { return 'No, no ' + esSon(id) + ' ' + texto(astroCon(id)) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
@@ -844,7 +852,7 @@
       if (!b.classList.contains('hallada')) b.disabled = false;
     });
     if (estado.grupos.length > 1) {
-      avisar('Grupo ' + (g + 1) + ' de ' + estado.grupos.length + ': ' + estado.grupos[g].length + ' banderas.', '');
+      avisar('Grupo ' + (g + 1) + ' de ' + estado.grupos.length + ': ' + estado.grupos[g].length + ' banderas.', '', datoPregunta(idActual()));
     }
   }
 
