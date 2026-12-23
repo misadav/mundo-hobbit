@@ -12,7 +12,7 @@ const out = process.argv[3];
 const CONT = { 'Africa': 'af', 'Asia': 'as', 'Europe': 'eu', 'North America': 'na', 'South America': 'sa', 'Oceania': 'oc' };
 const contOverride = { SYC: 'af', MUS: 'af', MDV: 'as', CYP: 'eu', CYN: 'eu', IOA: 'as' };
 const nameFix = {
-  SWZ: 'Esuatini', TWN: 'Taiwán', MMR: 'Myanmar (Birmania)', FSM: 'Micronesia', VAT: 'Vaticano',
+  SWZ: 'Esuatini', NRU: 'Naoero (Nauru)', TWN: 'Taiwán', MMR: 'Myanmar (Birmania)', FSM: 'Micronesia', VAT: 'Vaticano',
   PSX: 'Palestina', CZE: 'República Checa', COG: 'República del Congo', SDS: 'Sudán del Sur',
   GNB: 'Guinea-Bisáu', TLS: 'Timor Oriental', BHS: 'Bahamas', NLD: 'Países Bajos',
 };

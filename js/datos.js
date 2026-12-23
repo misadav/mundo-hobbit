@@ -2,8 +2,8 @@
 //   PAISES: id del país (ISO 3) -> frase completa
 //   CAPITALES: id del país (ISO 3) -> frase completa sobre su capital. Sale mientras se pregunta,
 //   así que no nombra la capital ni el país.
-// Cada dato está comprobado en una fuente. Sin dato de capital: Guinea Ecuatorial (cambió de capital en 2026)
-// y Chad, Guinea y Burundi (no se halló nada interesante).
+// Cada dato está comprobado en una fuente. Sin dato de capital: Chad, Guinea y Burundi
+// (no se halló nada interesante).
 (function (raiz) {
   'use strict';
 
@@ -208,7 +208,7 @@
     TON: 'En 2022, uno de sus volcanes submarinos explotó tan fuerte que se oyó hasta en Alaska.',
     TUV: 'Gana millones de dólares al año gracias a las páginas de internet que terminan en «.tv».',
     KIR: 'Es el primer país del mundo en recibir el Año Nuevo.',
-    NRU: 'Es el país isla más pequeño del mundo.',
+    NRU: 'Es el país isla más pequeño del mundo, y en 2026 recuperó el nombre que usa su propia gente.',
     MHL: 'El bikini se llama así por uno de sus atolones.',
     FSM: 'En una de sus islas usaban como dinero discos de piedra tan pesados que cambiaban de dueño sin moverlos.',
     PLW: 'Tiene un lago donde puedes nadar entre medusas que casi no pican.'
@@ -373,6 +373,7 @@
     CPV: 'A unos 10 kilómetros está la primera ciudad que los europeos fundaron en los trópicos.',
     CMR: 'La llaman «la ciudad de las siete colinas», como a Roma.',
     CAF: 'En 1977, un dictador se coronó emperador aquí, en una ceremonia copiada de la de Napoleón.',
+    GNQ: 'La construyeron desde cero en medio de la selva tropical.',
     GAB: 'Su primer alcalde había sido esclavo, y lo eligieron los propios vecinos.',
     COG: 'En la Segunda Guerra Mundial fue la capital de la Francia Libre.',
     COD: 'Es la ciudad más grande del mundo donde el francés es idioma oficial, más grande que París.',

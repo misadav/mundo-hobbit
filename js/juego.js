@@ -30,7 +30,7 @@
 
   function cargarDatos() {
     if (!cargaDatos) {
-      cargaDatos = fetch('data/mundo.json')
+      cargaDatos = fetch('data/mundo.json?v=25')
         .then(function (r) { if (!r.ok) throw new Error('No se pudo cargar el mapa'); return r.json(); })
         .then(function (topo) {
           topoMundo = topo;

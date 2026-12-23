@@ -93,7 +93,7 @@
     return salida;
   }
 
-  function imagen(id) { return 'banderas/' + id.toLowerCase() + '.svg'; }
+  function imagen(id) { return 'banderas/' + id.toLowerCase() + '.svg?v=25'; }
 
   raiz.MundoBanderas = { NOTAS: NOTAS, grupos: grupos, imagen: imagen, POR_GRUPO: POR_GRUPO,
     CREDITO: 'Banderas: colección country-flags, basada en Wikimedia Commons (dominio público)' };
