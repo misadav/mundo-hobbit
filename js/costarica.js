@@ -101,7 +101,7 @@
   var MAPAS_CANTONES = [
     { id: 'todos', nombre: 'Todos los cantones', descripcion: 'Los 84 de todo el país. En el Valle Central conviene acercar el mapa.',
       cuenta: 84, objeto: 'cantones', paises: function () { return true; }, proyeccion: proyeccion, extension: EXTENSION,
-      umbralPunto: 12, radioPunto: 6, cajas: false, zoomMax: 40 }
+      umbralPunto: 0, radioPunto: 6, cajas: false, zoomMax: 40 }
   ];
   [1, 2, 3, 4, 5, 6, 7].forEach(function (pv) {
     MAPAS_CANTONES.push({
@@ -122,7 +122,7 @@
   var colecciones = null, nombres = {}, carga = null, provinciasGeo = null, vecinosGeo = null;
   function cargar() {
     if (!carga) {
-      carga = fetch('data/costarica.json?v=19').then(function (r) {
+      carga = fetch('data/costarica.json?v=20').then(function (r) {
         if (!r.ok) throw new Error('costarica');
         return r.json();
       }).then(function (topo) {
