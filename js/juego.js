@@ -511,6 +511,7 @@
 
   function mostrarPantalla(id) {
     ['inicio', 'juego'].forEach(function (p) { $(p).classList.toggle('oculto', p !== id); });
+    window.scrollTo(0, 0); // cada pantalla abre desde arriba, aunque el menú estuviera bajado
   }
 
   // ---------- Dibujo del mapa ----------

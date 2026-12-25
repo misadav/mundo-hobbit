@@ -77,7 +77,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .como-se-juega li { margin: 8px 0; line-height: 1.45; }
 
 /* ---------- Juego ---------- */
-#juego { display: flex; flex-direction: column; height: 100vh; }
+#juego { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .barra {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   background: var(--verde); color: #fff; padding: 10px 18px; min-height: 76px;
