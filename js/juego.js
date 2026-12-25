@@ -136,7 +136,7 @@
   function juegoRelieve(titulo, unidad, mapas, todos) {
     return {
       titulo: titulo, respuesta: 'mapa', etiqueta: 'Busca:', unidad: unidad,
-      mapas: mapas, escena: REL.escena, cargar: REL.cargar, esperaAcierto: 4200, credito: REL.CREDITO, clase: 'modo-relieve',
+      mapas: mapas, escena: REL.escena, cargar: REL.cargar, credito: REL.CREDITO, clase: 'modo-relieve',
       pregunta: function (id) { return mayuscula(lugarCon(id)); },
       dato: notaRelieve,
       acierto: function (id) { return '¡Muy bien! ' + esoEs(id) + lugarNegrita(id) + '.'; },
@@ -208,7 +208,6 @@
     return {
       titulo: titulo, respuesta: 'mapa', etiqueta: etiqueta, unidad: unidad, mapas: mapas,
       cargar: CR.cargar, escena: escena, clase: escena === CR.escenaPuntos ? 'modo-relieve' : '',
-      esperaAcierto: 900,
       pregunta: nombreCR,
       dato: notaCR,
       acierto: function (id) { return '¡Muy bien! ' + esEse(id) + '.'; },
@@ -284,7 +283,7 @@
     },
     'banderas': {
       titulo: 'Banderas', respuesta: 'botones', rejilla: true, etiqueta: 'Busca la bandera de:', unidad: 'banderas',
-      cargar: cargarDatos, esperaAcierto: 900, esperaRevelar: 3600, credito: BAN.CREDITO,
+      cargar: cargarDatos, esperaRevelar: 3600, credito: BAN.CREDITO,
       escena: function (cfg) {
         var ids = coleccion.features.filter(function (f) { return f.properties.p && cfg.paises(f.properties); }).map(function (f) { return f.id; });
         return { W: 100, H: 100, zonas: [], jugables: ids, radioPunto: 6 };
@@ -327,7 +326,7 @@
     },
     'sistema-solar': {
       titulo: 'Sistema solar', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'astros',
-      mapas: ESP.MAPAS_SOLAR, escena: ESP.escenaSolar, esperaAcierto: 4200, credito: ESP.CREDITO_SOLAR, clase: 'modo-espacio',
+      mapas: ESP.MAPAS_SOLAR, escena: ESP.escenaSolar, credito: ESP.CREDITO_SOLAR, clase: 'modo-espacio',
       pregunta: function (id) { return mayuscula(astroCon(id)); },
       dato: notaEspacio,
       acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.'; },
@@ -341,7 +340,7 @@
     },
     'constelaciones': {
       titulo: 'Constelaciones', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'constelaciones',
-      mapas: ESP.MAPAS_CONST, escena: ESP.escenaConstelaciones, cargar: ESP.cargarCielo, esperaAcierto: 4200, credito: ESP.CREDITO_CIELO, clase: 'modo-espacio',
+      mapas: ESP.MAPAS_CONST, escena: ESP.escenaConstelaciones, cargar: ESP.cargarCielo, credito: ESP.CREDITO_CIELO, clase: 'modo-espacio',
       pregunta: function (id) { return mayuscula(astroCon(id)); },
       dato: notaEspacio,
       acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.'; },
@@ -355,7 +354,7 @@
     },
     'estrellas': {
       titulo: 'Estrellas brillantes', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'estrellas',
-      mapas: ESP.MAPAS_ESTRELLAS, escena: ESP.escenaEstrellas, cargar: ESP.cargarCielo, esperaAcierto: 4200, credito: ESP.CREDITO_CIELO, clase: 'modo-espacio',
+      mapas: ESP.MAPAS_ESTRELLAS, escena: ESP.escenaEstrellas, cargar: ESP.cargarCielo, credito: ESP.CREDITO_CIELO, clase: 'modo-espacio',
       pregunta: function (id) { return mayuscula(astroCon(id)); },
       dato: notaEspacio,
       acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.'; },
@@ -370,7 +369,7 @@
     'galaxias': {
       titulo: 'Galaxias y nebulosas', respuesta: 'botones', etiqueta: 'Mira la foto:', unidad: 'fotos',
       opcionesArriba: true,
-      mapas: ESP.MAPAS_GALAXIAS, escena: ESP.escenaGalaxias, esperaAcierto: 4200, esperaRevelar: 5500, clase: 'modo-espacio',
+      mapas: ESP.MAPAS_GALAXIAS, escena: ESP.escenaGalaxias, esperaRevelar: 5500, clase: 'modo-espacio',
       repasoEnLista: true,
       opciones: ESP.opcionesGalaxia, textoOpcion: function (id) { return ESP.ASTROS[id].n; }, alPreguntar: ESP.mostrarGalaxia,
       pregunta: function () { return '¿Qué es?'; },
@@ -950,6 +949,8 @@
     (porId[id] || []).forEach(function (el) { el.classList.add(clase); });
   }
 
+  var ESPERA_ACIERTO = 2000; // ms entre acertar y la siguiente pregunta, igual en todos los modos
+
   function responder(id) {
     var buscado = idActual();
     estado.clics++;
@@ -964,12 +965,8 @@
       $('pais-buscado').classList.add('bien');
       if (boton && juegoActual.rejilla) { boton.classList.add('hallada', 'r' + estado.intentos); boton.disabled = true; }
       else if (boton) { boton.classList.add('correcta'); bloquearOpciones(); }
-      var antes = datoPregunta(buscado), despues = datoRespuesta(buscado);
-      avisar(juegoActual.acierto(buscado), 'bien', despues);
-      var espera = boton ? (juegoActual.esperaAcierto || 1600) : juegoActual.esperaAcierto || 650;
-      // si el dato apareció recién ahora, hay que darle tiempo para leerlo
-      if (despues && despues !== antes) espera = Math.max(espera, 4000);
-      siguiente(espera);
+      avisar(juegoActual.acierto(buscado), 'bien', datoRespuesta(buscado));
+      siguiente(ESPERA_ACIERTO);
       return;
     }
     if (boton) { boton.classList.add('incorrecta'); boton.disabled = true; }
