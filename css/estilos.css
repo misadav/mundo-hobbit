@@ -385,7 +385,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .luna-cargando { fill: #1b1c22; pointer-events: none; }
 .foto-luna { opacity: 0; transition: opacity .4s ease; pointer-events: none; }
 .foto-luna.lista { opacity: 1; }
-.zona-luna { fill: transparent; stroke: rgba(255,236,170,.6); stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; cursor: pointer; }
+.zona-luna { fill: transparent; stroke: rgba(255,236,170,.85); stroke-width: 1.8; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; cursor: pointer; }
 .zona-luna.encima { fill: rgba(255,183,3,.22); stroke: var(--resaltado); stroke-width: 2.5; stroke-dasharray: none; }
 .zona-luna.e1 { fill: rgba(79,157,105,.38); stroke: #7ed39b; stroke-dasharray: none; }
 .zona-luna.e2 { fill: rgba(168,197,69,.34); stroke: #cbe670; stroke-dasharray: none; }
@@ -399,3 +399,5 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 #mapa.modo-espacio .punto.crater-luna.e2 { fill: rgba(168,197,69,.42); stroke: #cbe670; }
 #mapa.modo-espacio .punto.crater-luna.e3 { fill: rgba(240,160,75,.45); stroke: #ffc083; }
 #mapa.modo-espacio .punto.crater-luna.ex { fill: rgba(209,73,91,.5); stroke: #ff8a99; }
+/* el crédito se lee aunque la foto quede debajo al acercar */
+.contenedor-mapa:has(#mapa.modo-espacio) .credito { text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 5px #000; }
