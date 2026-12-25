@@ -76,10 +76,23 @@
     return 'M' + (x - rx) + ',' + y + 'a' + rx + ',' + ry + ' 0 1,0 ' + (2 * rx) + ',0a' + rx + ',' + ry + ' 0 1,0 ' + (-2 * rx) + ',0Z';
   }
 
-  function escenaSolar(cfg) {
-    var W = 1600, H = 800;
-    var lista = cfg.ids.map(function (id) { return porAstro[id]; });
-    var sol = porAstro.sol;
+  // Con el celular de pie: el Sol en la esquina y los planetas bajando, cada uno más lejos que el anterior
+  var SOLAR_VERTICAL = {
+    sol: { x: -100, y: -100, r: 330 }, mercurio: { x: 100, y: 246, r: 34 }, venus: { x: 333, y: 150, r: 48 },
+    tierra: { x: 200, y: 465, r: 54 }, luna: { x: 292, y: 420, r: 22 }, marte: { x: 558, y: 139, r: 42 },
+    jupiter: { x: 565, y: 420, r: 122 }, io: { x: 455, y: 590, r: 24 }, europa: { x: 560, y: 625, r: 23 }, ganimedes: { x: 668, y: 600, r: 30 },
+    saturno: { x: 270, y: 800, r: 92 }, titan: { x: 440, y: 885, r: 28 },
+    urano: { x: 812, y: 575, r: 68 }, neptuno: { x: 800, y: 770, r: 66 }, pluton: { x: 690, y: 960, r: 24 }
+  };
+
+  function escenaSolar(cfg, razon) {
+    var alto = razon >= 0.75;
+    var W = alto ? 900 : 1600, H = alto ? 1040 : 800;
+    var ASTRO = {};
+    ASTROS.forEach(function (a) { ASTRO[a.id] = alto ? Object.assign({}, a, SOLAR_VERTICAL[a.id]) : a; });
+    var lista = cfg.ids.map(function (id) { return ASTRO[id]; });
+    var sol = ASTRO.sol;
+    var LUNAS = ['luna', 'io', 'europa', 'ganimedes', 'titan'];
     var formas = [], etiquetas = [];
     lista.forEach(function (a) {
       var rx = a.anillo ? a.r / a.f * a.anillo : a.r + 6;
@@ -87,7 +100,7 @@
       if (a.id === 'sol') { rx = a.r; ry = a.r; }
       formas.push({ id: a.id, d: circulo(a.x, a.y, Math.max(rx, 18), Math.max(ry, 18)), clase: 'astro' });
       var ey = a.id === 'sol' ? a.y + 8 : a.y + Math.max(ry, 18) + 24;
-      etiquetas.push({ id: a.id, x: a.id === 'sol' ? 70 : a.x, y: ey, texto: a.n });
+      etiquetas.push({ id: a.id, x: a.id === 'sol' ? 70 : a.x, y: a.id === 'sol' && alto ? 90 : ey, texto: a.n });
     });
     return {
       W: W, H: H, jugables: cfg.ids.slice(), radioPunto: 6, zoomMax: 6,
@@ -96,8 +109,8 @@
         estrellasDeFondo(capa, crear, W, H, 420, 7);
         // órbitas de los planetas alrededor del Sol
         lista.forEach(function (a) {
-          if (a.y !== sol.y || a.id === 'sol') return;
-          crear('circle', { cx: sol.x, cy: sol.y, r: a.x - sol.x, 'class': 'orbita' }, capa);
+          if (a.id === 'sol' || LUNAS.indexOf(a.id) !== -1) return;
+          crear('circle', { cx: sol.x, cy: sol.y, r: Math.hypot(a.x - sol.x, a.y - sol.y).toFixed(1), 'class': 'orbita' }, capa);
         });
         // cada foto se recorta en su disco, para que no se vea el cuadro de la foto
         var defs = crear('defs', {}, capa);
@@ -233,7 +246,7 @@
       jugables.forEach(function (id) {
         var p = proy(cielo.brillantes[id]);
         puntos.push({ id: id, x: p[0], y: p[1] });
-        etiquetas.push({ id: id, x: p[0], y: p[1] + 30, texto: porAstro[id].n });
+        etiquetas.push({ id: id, x: p[0], y: p[1] + 30, py: p[1], texto: porAstro[id].n });
       });
     }
 
@@ -318,8 +331,8 @@
   ];
 
   var fotoGalaxia = null;
-  function escenaGalaxias(cfg) {
-    var W = 1600, H = 800;
+  function escenaGalaxias(cfg, razon) {
+    var W = 1600, H = Math.round(W * Math.max(0.5, Math.min(1.6, razon || 0.5))); // con el celular de pie, la foto usa todo el alto
     return {
       W: W, H: H, jugables: cfg.ids.slice(), radioPunto: 6, zoomMax: 5,
       zonas: [{ paths: [], cajas: [], puntos: [], formas: [], etiquetas: [] }],

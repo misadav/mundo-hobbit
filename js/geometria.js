@@ -88,12 +88,14 @@
       });
       var tam = Math.max(x1 - x0, y1 - y0);
       var mayor = partes.reduce(function (m, p) { return p.area > m.area ? p : m; }, partes[0]);
+      // un grupo de islas puede ocupar mucho mar y aun así ser diminuto: cuenta su isla más grande
+      var tamMayor = Math.max(mayor.b[1][0] - mayor.b[0][0], mayor.b[1][1] - mayor.b[0][1]);
       var centro = (mayor.area > 0.5 && isFinite(mayor.c[0])) ? mayor.c
         : [(mayor.b[0][0] + mayor.b[1][0]) / 2, (mayor.b[0][1] + mayor.b[1][1]) / 2];
 
       var p = f.properties;
       var lleva_caja = !o.sinPunto.has(f.id) && o.conCajas && (p.s === 'car' || p.s === 'pac') && area < o.umbralCaja;
-      var lleva_punto = !o.sinPunto.has(f.id) && (lleva_caja || tam < o.umbralPunto || o.siempre.has(f.id));
+      var lleva_punto = !o.sinPunto.has(f.id) && (lleva_caja || tam < o.umbralPunto || tamMayor < o.umbralPunto * 0.65 || o.siempre.has(f.id));
 
       if (lleva_caja) {
         // agrupar las islas cercanas del mismo país; cada grupo lleva su punto y su cuadro

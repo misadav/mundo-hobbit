@@ -227,15 +227,19 @@
     return { type: 'MultiPoint', coordinates: pts };
   }
 
-  function escena(cfg) {
+  // razon: alto / ancho del espacio para el mapa (mayor que 1 con el celular de pie)
+  function escena(cfg, razon) {
     var d3 = raiz.d3;
     var W = 1600, margen = 18;
     var area = borde(cfg.extension);
-    var prueba = d3.geoNaturalEarth1().rotate([-cfg.centro, 0]).fitWidth(1000, area);
+    // con el celular de pie se usa Mercator, que es más alto y deja ver más grandes las zonas apretadas
+    var alto = razon >= 0.8;
+    var base = function () { return (alto ? d3.geoMercator() : d3.geoNaturalEarth1()).rotate([-cfg.centro, 0]); };
+    var prueba = base().fitWidth(1000, area);
     var b = d3.geoPath(prueba).bounds(area);
-    var H = Math.round(Math.min(1000, Math.max(560, W * (b[1][1] - b[0][1]) / (b[1][0] - b[0][0]))));
-    var proy = d3.geoNaturalEarth1().rotate([-cfg.centro, 0]).fitExtent([[margen, margen], [W - margen, H - margen]], area);
-    proy.clipExtent([[0, 0], [W, H]]);
+    var H = Math.round(Math.min(alto ? 2000 : 1000, Math.max(560, W * (b[1][1] - b[0][1]) / (b[1][0] - b[0][0]))));
+    var proy = base().fitExtent([[margen, margen], [W - margen, H - margen]], area);
+    proy.clipExtent([[-W, -H], [2 * W, 2 * H]]); // se dibuja también lo de alrededor, para que no se vea un corte recto
     var ruta = d3.geoPath(proy);
 
     var formas = [], toques = [], puntos = [], etiquetas = [];
@@ -244,7 +248,7 @@
       if (l.ll) {
         var p = proy(l.ll);
         puntos.push({ id: id, x: p[0], y: p[1] });
-        etiquetas.push({ id: id, x: p[0], y: p[1] - 15, texto: l.e });
+        etiquetas.push({ id: id, x: p[0], y: p[1] - 15, py: p[1], texto: l.e });
         return;
       }
       var f = zonas[id];
@@ -259,7 +263,7 @@
       // las zonas muy chicas llevan además un punto, para poder tocarlas
       if ((bb[1][0] - bb[0][0]) * (bb[1][1] - bb[0][1]) < 600) {
         puntos.push({ id: id, x: c[0], y: c[1] });
-        etiquetas.push({ id: id, x: c[0], y: c[1] - 15, texto: l.e });
+        etiquetas.push({ id: id, x: c[0], y: c[1] - 15, py: c[1], texto: l.e });
       } else {
         etiquetas.push({ id: id, x: c[0], y: c[1] + 7, texto: l.e });
       }

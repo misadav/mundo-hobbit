@@ -245,7 +245,7 @@
     cfg.ids.forEach(function (id) {
       var p = proy(LUGARES[id].ll);
       puntos.push({ id: id, x: p[0], y: p[1] });
-      etiquetas.push({ id: id, x: p[0], y: p[1] - 15, texto: LUGARES[id].n });
+      etiquetas.push({ id: id, x: p[0], y: p[1] - 15, py: p[1], texto: LUGARES[id].n });
     });
     return {
       W: W, H: H, jugables: cfg.ids.slice(), radioPunto: 8, zoomMax: 12,

@@ -2,6 +2,9 @@
 // Cada mapa dice qué países se preguntan, qué proyección usa y qué zona del mundo muestra.
 //   extension: [[lon oeste, lat sur], [lon este, lat norte]]
 //   paises(p): recibe las propiedades de un país y dice si entra en este mapa
+//   vertical: cambios para cuando hay más alto que ancho (el celular de pie). El mundo usa ahí la proyección
+//             de Mercator, que es más alta: Europa y otras zonas apretadas se ven casi el doble de grandes.
+//             desde: a partir de qué alto/ancho del espacio se usa
 //   cajas: dibuja cuadros punteados alrededor de las islas pequeñas del Caribe y el Pacífico
 (function (raiz) {
   'use strict';
@@ -44,7 +47,33 @@
           cajas: true,
           umbralCaja: 1000
         }
-      ]
+      ],
+      vertical: {
+        desde: 0.95,
+        proyeccion: function (d3) { return d3.geoMercator().rotate([-11, 0]); },
+        extension: [[-168.99, -56], [190.99, 80]],
+        bandaInferior: 0.37,
+        recuadros: [
+          {
+            id: 'caribe',
+            titulo: 'El Caribe',
+            proyeccion: function (d3) { return d3.geoMercator(); },
+            extension: [[-86, 9.5], [-58.5, 27.5]],
+            lugar: [0.005, 0.49],
+            cajas: true,
+            umbralCaja: 560
+          },
+          {
+            id: 'pacifico',
+            titulo: 'Islas del Pacífico',
+            proyeccion: function (d3) { return d3.geoMercator().rotate([-165, 0]); },
+            extension: [[130, -23.5], [193, 14.5]],
+            lugar: [0.505, 0.49],
+            cajas: true,
+            umbralCaja: 1120
+          }
+        ]
+      }
     },
     {
       id: 'africa',
@@ -133,6 +162,11 @@
     return function (p) { return p.r.indexOf(id) !== -1; };
   }
   var MUNDO_AGUA = function (d3) { return d3.geoNaturalEarth1().rotate([-11, 0]); };
+  var MUNDO_AGUA_VERTICAL = {
+    desde: 0.75,
+    proyeccion: function (d3) { return d3.geoMercator().rotate([-11, 0]); },
+    extension: [[-168.99, -74], [190.99, 82]]
+  };
 
   var MAPAS_AGUA = [
     {
@@ -144,6 +178,7 @@
       proyeccion: MUNDO_AGUA,
       antartida: true,
       extension: [[-168.99, -80], [190.99, 84]],
+      vertical: MUNDO_AGUA_VERTICAL,
       umbralPunto: 0,
       radioPunto: 6
     },
@@ -155,6 +190,7 @@
       proyeccion: MUNDO_AGUA,
       antartida: true,
       extension: [[-168.99, -80], [190.99, 84]],
+      vertical: MUNDO_AGUA_VERTICAL,
       umbralPunto: 9,
       radioPunto: 6
     },

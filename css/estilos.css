@@ -20,7 +20,8 @@
   font-size: 18px;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.jugando, html.jugando body { overflow: hidden; overscroll-behavior: none; }
 body {
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   color: var(--texto);
@@ -87,6 +88,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
   border: 2px solid rgba(255,255,255,.35); border-radius: 12px; padding: 6px 14px; white-space: nowrap;
 }
 .marcador .separador { display: inline-block; width: 2px; height: 1em; background: rgba(255,255,255,.4); margin: 0 10px; vertical-align: middle; }
+.centro { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .pregunta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .busque { font-size: 1.3rem; }
 .pais-buscado {
@@ -116,6 +118,8 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 #mapa:active { cursor: grabbing; }
 .cargando { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: rgba(140,192,214,.85); }
 
+.pie-mapa { display: contents; } /* en el celular es una franja propia; en la compu, los botones van sobre el mapa */
+.zoom .palabra { display: none; }
 .zoom { position: absolute; right: 18px; bottom: 18px; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
 .zoom button {
   width: 58px; height: 58px; font-size: 2rem; font-weight: 700; line-height: 1;
@@ -206,15 +210,6 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .fin-detalle { font-size: 1.05rem; margin: 16px 0 6px; }
 .fin-record { font-size: 1.15rem; font-weight: 700; color: var(--cafe); min-height: 1.4em; }
 .botones { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
-
-@media (max-width: 760px) {
-  :root { font-size: 16px; }
-  .barra { flex-wrap: wrap; justify-content: center; }
-  .pais-buscado { font-size: 1.5rem; }
-  .opciones { grid-template-columns: 1fr 1fr; padding: 10px; gap: 8px; }
-  .opcion { font-size: 1.2rem; min-height: 64px; }
-  .portada h1 { font-size: 2.2rem; }
-}
 
 /* Agua del mundo: se tocan los mares; la tierra va encima y no se toca */
 #mapa.modo-agua .fondo-mar { fill: #7fb6cf; }
@@ -324,13 +319,14 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .btn-repasar:hover { filter: brightness(1.05); }
 .btn-resultado { background: var(--resaltado); color: var(--texto); border: 2px solid #d9a400; font-weight: 700; }
 .leyenda { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-left: 6px; font-size: 1rem; }
+.leyenda span { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .leyenda i { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,.25); margin-left: 8px; }
 .leyenda .m1 { background: var(--primer); } .leyenda .m2 { background: var(--segundo); }
 .leyenda .m3 { background: var(--tercero); } .leyenda .m0 { background: var(--fallado); }
 #mapa.en-repaso [data-id] { cursor: pointer; }
 .repaso-sel:not(text) { stroke: #1f4fa8 !important; stroke-width: 3px !important; vector-effect: non-scaling-stroke; }
 .anillo.anillo-repaso { stroke: #1f4fa8; }
-.opciones.repaso { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; max-height: 34vh; overflow-y: auto; }
+.opciones.repaso { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; grid-auto-rows: max-content; max-height: 34vh; overflow-y: auto; }
 .opciones.repaso .opcion { font-size: 1.1rem; min-height: 54px; justify-content: flex-start; text-align: left; }
 .opciones.repaso .opcion .tecla { color: #fff; }
 .opciones.repaso .rep-1 .tecla { background: var(--primer); }
@@ -338,7 +334,6 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .opciones.repaso .rep-3 .tecla { background: var(--tercero); }
 .opciones.repaso .rep-0 .tecla { background: var(--fallado); }
 .opciones.repaso .opcion.elegida { background: var(--verde-claro); border-color: #1f4fa8; }
-@media (max-width: 760px) { .opciones.repaso { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- Banderas: rejilla de banderas para tocar ---------- */
 .rejilla {
@@ -374,10 +369,6 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .rejilla.repaso .rep-1 { border-color: var(--primer); } .rejilla.repaso .rep-2 { border-color: var(--segundo); }
 .rejilla.repaso .rep-3 { border-color: var(--tercero); } .rejilla.repaso .rep-0 { border-color: var(--fallado); }
 .rejilla.repaso .bandera.elegida { outline: 4px solid var(--resaltado-oscuro); outline-offset: 2px; transform: scale(1.04); }
-@media (max-width: 760px) {
-  .rejilla, .rejilla.muchas { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; padding: 12px; }
-}
-
 /* Costa Rica: Nicaragua y Panamá de fondo en volcanes y parques */
 .vecino-cr { fill: var(--tierra-otra); }
 
@@ -401,3 +392,146 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 #mapa.modo-espacio .punto.crater-luna.ex { fill: rgba(209,73,91,.5); stroke: #ff8a99; }
 /* el crédito se lee aunque la foto quede debajo al acercar */
 .contenedor-mapa:has(#mapa.modo-espacio) .credito { text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 5px #000; }
+
+/* tableta: el título se achica un poco para no partirse en varias filas */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .barra { gap: 10px; }
+  .centro { flex-wrap: nowrap; }
+  .busque { font-size: 1.05rem; }
+  .pais-buscado { font-size: 1.5rem; line-height: 1.15; }
+  .marcador, .reloj { font-size: 1.05rem; padding: 6px 10px; }
+}
+
+/* ==========================================================================
+   Celular. Los papás de Misa juegan casi siempre aquí: letra grande, el título
+   y el dato siempre a la vista, y el mapa con todo el lugar que sobra.
+   ========================================================================== */
+@media (max-width: 760px), (max-height: 500px) {
+  :root { font-size: 16px; }
+
+  /* la página no se mueve ni se agranda por accidente mientras se juega */
+  html.jugando body { position: fixed; inset: 0; width: 100%; }
+  #juego { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  .barra, .aviso, .pie-mapa { touch-action: none; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+  /* menú */
+  #inicio { padding: 16px 14px 32px; }
+  .portada { gap: 12px; }
+  .portada .logo { width: 60px; height: 60px; flex: none; }
+  .portada h1 { font-size: 2rem; }
+  .lema { font-size: 1.05rem; line-height: 1.3; }
+  .elija { font-size: 1.35rem; margin: 22px 0 12px; }
+  .lista-modos, .lista-mapas { gap: 12px; }
+  .tarjeta-modo, .tarjeta-mapa { padding: 14px; }
+  #lista-modos { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+  #lista-modos .tarjeta-modo { min-height: 64px; justify-content: center; text-align: center; padding: 10px; }
+  #lista-modos .nombre { font-size: 1.25rem; }
+  #lista-modos .detalle { display: none; }
+  .tarjeta-modo .nombre { font-size: 1.35rem; }
+  .tarjeta-modo:hover, .tarjeta-mapa:hover, .bandera:hover:not(:disabled), .opcion:hover:not(:disabled) { transform: none; }
+  .como-se-juega { padding: 6px 16px 12px; }
+  .como-se-juega ul { padding-left: 20px; }
+
+  /* barra: una fila con los marcadores y otra con lo que se busca, bien grande */
+  .barra { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 8px; padding: 6px 10px 8px; min-height: 0; }
+  .centro { display: contents; }
+  .marcador { grid-column: 1; grid-row: 1; }
+  .intentos { grid-column: 2; grid-row: 1; justify-self: center; align-self: center; gap: 5px; }
+  .intentos i { width: 15px; height: 15px; }
+  .derecha { grid-column: 3; grid-row: 1; gap: 8px; }
+  .pregunta { grid-column: 1 / -1; grid-row: 2; gap: 2px 10px; }
+  .marcador { font-size: 1rem; padding: 0; border: 0; background: none; align-self: center; }
+  .marcador .separador { margin: 0 7px; }
+  .reloj { font-size: 1rem; padding: 0; border: 0; background: none; font-variant-numeric: tabular-nums; }
+  .derecha .btn { font-size: 1rem; padding: 0 16px; min-height: 44px; }
+  .confirmando .reloj, .confirmando .intentos, .repasando .reloj { display: none; }
+  .derecha .btn-resultado { padding: 4px 12px; line-height: 1.1; }
+  .busque { font-size: 1.1rem; }
+  .pais-buscado { font-size: 1.6rem; line-height: 1.15; padding: 4px 14px; text-align: center; }
+
+  /* espacio fijo para el dato, así el mapa no brinca entre una pregunta y otra */
+  .aviso { min-height: 82px; padding: 6px 12px; font-size: 1.1rem; line-height: 1.3; }
+  .aviso-dato { font-size: 1.05rem; }
+  .leyenda { justify-content: center; margin: 0; }
+
+  /* mapa arriba y los botones de zoom en su propia franja, para que no tapen ningún lugar */
+  .contenedor-mapa { display: flex; flex-direction: column; }
+  #mapa { flex: 1; min-height: 0; height: auto; }
+  .pie-mapa { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 6px 10px; background: var(--papel); border-top: 2px solid #e3d7b5; }
+  .zoom { position: static; flex-direction: row; gap: 8px; border-radius: 0; box-shadow: none; overflow: visible; flex: none; }
+  .zoom button { width: 56px; height: 46px; border: 0; border-radius: 12px; font-size: 1.8rem; }
+  .zoom #btn-centrar { width: auto; padding: 0 14px; font-size: 1.05rem; }
+  .zoom .icono { display: none; }
+  .zoom .palabra { display: inline; }
+  .credito, .contenedor-mapa:has(#mapa.modo-relieve) .credito, .contenedor-mapa:has(#mapa.modo-espacio) .credito { position: static; text-shadow: none; flex: 1; min-width: 0; font-size: .66rem; line-height: 1.25; color: #6b6150; }
+  .punto { stroke-width: 2; }
+  /* el parpadeo en pocos pasos: redibujar el mapa en cada cuadro pone lento a un celular viejo */
+  .mostrar.pais, .mostrar.punto, .objetivo.pais, .zona-relieve.mostrar, .astro.mostrar, .linea-jugable.mostrar, .zona-luna.mostrar { animation-timing-function: steps(4, jump-none); }
+
+  /* cuatro botones de respuesta */
+  .opciones { grid-template-columns: 1fr 1fr; padding: 8px 10px; gap: 8px; }
+  .opcion { font-size: 1.15rem; line-height: 1.15; min-height: 58px; padding: 6px 8px; border-radius: 14px; }
+  .opciones:not(.repaso) .tecla { display: none; } /* los números son para el teclado */
+  .opciones.repaso { grid-template-columns: 1fr 1fr; }
+  .opciones.repaso .opcion { font-size: 1rem; gap: 8px; }
+
+  /* banderas: cuatro por fila, para ver muchas sin tener que bajar */
+  .rejilla, .rejilla.muchas { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 7px; padding: 8px 8px 20px; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  .bandera { padding: 4px; border-radius: 9px; }
+
+  /* resultado final */
+  .fondo-modal { padding: 12px; }
+  .modal { padding: 20px 18px; max-height: 100%; overflow-y: auto; }
+  .botones { flex-direction: column; }
+  .botones .btn { width: 100%; min-height: 52px; font-size: 1.15rem; }
+}
+
+/* Celular acostado: la pregunta y el dato a la izquierda, y el mapa con todo el alto a la derecha */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  #juego { display: grid; grid-template-columns: minmax(212px, 32%) 1fr; grid-template-rows: 0 auto 1fr; }
+  #juego.con-opciones { grid-template-rows: 68px auto 1fr; }
+  #juego.con-opciones.repasando { grid-template-rows: 40% auto 1fr; }
+  .barra { grid-column: 1; grid-row: 1 / 3; align-content: start; }
+  .aviso { grid-column: 1; grid-row: 3; min-height: 0; overflow-y: auto; border-bottom: 0; border-right: 2px solid #eadfb8; touch-action: pan-y; justify-content: safe center; }
+  .contenedor-mapa, .rejilla { grid-column: 2; grid-row: 1 / 4; }
+  .con-opciones .contenedor-mapa { grid-row: 2 / 4; }
+  .opciones, .opciones.repaso { grid-column: 2; grid-row: 1; grid-template-columns: repeat(4, 1fr); padding: 5px 8px; gap: 6px; max-height: none; }
+  .opciones.repaso { grid-template-columns: repeat(3, 1fr); }
+  .opcion { min-height: 0; font-size: .95rem; line-height: 1.1; padding: 3px 6px; }
+  .opciones.repaso .opcion { min-height: 44px; }
+
+  .barra { grid-template-columns: 1fr auto; padding: 6px 10px; }
+  .marcador { grid-column: 1; grid-row: 1; }
+  .derecha { grid-column: 2; grid-row: 1; }
+  .reloj { display: none; }
+  .intentos { grid-column: 1 / -1; grid-row: 3; }
+  .pais-buscado { font-size: 1.25rem; padding: 3px 10px; }
+  .busque { font-size: 1rem; }
+  .derecha .btn { min-height: 40px; padding: 0 11px; }
+  .marcador { font-size: .95rem; }
+  .aviso, .aviso-dato { font-size: 1rem; }
+  .aviso { padding: 4px 8px; line-height: 1.25; }
+  .confirmando .marcador { display: none; }
+  .confirmando .derecha { grid-column: 1 / -1; justify-content: flex-end; }
+  .repasando .derecha { grid-column: 1 / -1; grid-row: 4; justify-content: center; }
+
+  .contenedor-mapa { flex-direction: row; }
+  .pie-mapa { flex-direction: column; justify-content: center; padding: 6px; border-top: 0; border-left: 2px solid #e3d7b5; }
+  .zoom { flex-direction: column; }
+  .zoom button { width: 52px; height: 50px; }
+  .zoom #btn-centrar { width: 52px; height: 58px; padding: 0; font-size: .95rem; line-height: 1.1; }
+  .credito { display: none; }
+  .contenedor-mapa:has(#mapa.modo-espacio) .credito { display: none; }
+  .con-credito-foto .contenedor-mapa:has(#mapa.modo-espacio) .credito { display: block; position: absolute; left: 8px; right: 80px; bottom: 4px; color: rgba(255,255,255,.75); }
+
+  #lista-modos { grid-template-columns: repeat(4, 1fr); }
+  .modal { padding: 14px 18px; max-width: 640px; }
+  .modal h2 { font-size: 1.6rem; }
+  .fin-mapa { margin-bottom: 6px; }
+  .numero { font-size: 1.9rem; }
+  .fin-detalle { margin: 6px 0 2px; }
+  .botones { flex-direction: row; flex-wrap: nowrap; margin-top: 8px; }
+  .botones .btn { padding: 4px 8px; font-size: 1.05rem; }
+  .festejo { gap: 18px; }
+}

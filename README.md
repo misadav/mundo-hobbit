@@ -22,6 +22,7 @@ Juego de geografía en español con varios modos de juego, todos sobre el mismo 
 - Los países muy pequeños (Luxemburgo, Andorra, Mónaco, San Marino, Vaticano, Liechtenstein, Malta, islas de África y Asia) tienen un **punto blanco** grande.
 - Las islas del Caribe y del Pacífico tienen además un **cuadro punteado**: se puede hacer clic en cualquier parte del cuadro.
 - Si un país tiene varios grupos de islas (Kiribati, Palaos, Micronesia…), lleva un solo punto y una sola figura punteada que los encierra a todos.
+- **En el celular:** el título y el dato quedan siempre a la vista, el mapa usa todo el alto y los botones de zoom van en su propia franja. De pie, el mundo se dibuja en Mercator (más alto) y los planetas bajan en órbitas; acostado, la pregunta va a la izquierda. Si se toca donde hay varios lugares muy juntos, el mapa se acerca y se toca otra vez, sin gastar un intento.
 - Al pasar el mouse, el país, su punto y su cuadro se pintan de amarillo, para saber cuál se va a marcar.
 - Zoom con los botones **+**, **−** y **⟲**, o con la rueda del mouse. El mapa se arrastra para moverlo.
 - Si se completa **Países → El mundo entero** sin que falte ningún país (aunque alguno sea al segundo o tercer intento), sale una pantalla de festejo con confeti y la frase de la familia antes del resultado. Para verla sin jugar: abrir la página con `#festejo` al final de la dirección.

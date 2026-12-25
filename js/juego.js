@@ -467,12 +467,20 @@
     return b;
   }
 
+  // En el celular el paso siguiente queda más abajo: al elegir, la página baja sola hasta él
+  function bajarA(id) {
+    if (!pantallaChica()) return;
+    var y = $(id).getBoundingClientRect().top + window.pageYOffset - 8;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  }
+
   function pintarModos() {
     var lista = $('lista-modos');
     lista.innerHTML = '';
     MODOS.forEach(function (m) {
       lista.appendChild(tarjetaOpcion(m.nombre, m.descripcion, eleccion.modo === m.id, function () {
         eleccion.modo = m.id; guardarEleccion(); pintarInicio();
+        bajarA(m.variantes ? 'bloque-variantes' : 'titulo-mapas');
       }));
     });
     var modo = buscarModo(eleccion.modo);
@@ -486,12 +494,14 @@
       modo.variantes.forEach(function (v) {
         listaV.appendChild(tarjetaOpcion(v.nombre, v.descripcion, actual === v.id, function () {
           eleccion.variantes[modo.id] = v.id; guardarEleccion(); pintarInicio();
+          bajarA('titulo-mapas');
         }));
       });
-      $('titulo-mapas').textContent = '3. ¿Qué mapa quieres jugar?';
+      var variante = modo.variantes.find(function (v) { return v.id === actual; });
+      $('titulo-mapas').textContent = '3. ' + variante.nombre + ': ¿qué mapa quieres jugar?';
     } else {
       bloque.classList.add('oculto');
-      $('titulo-mapas').textContent = '2. ¿Qué mapa quieres jugar?';
+      $('titulo-mapas').textContent = '2. ' + modo.nombre + ': ¿qué mapa quieres jugar?';
     }
   }
 
@@ -525,8 +535,13 @@
     });
   }
 
+  // Celular (de pie o acostado): el lado corto de la pantalla mide menos de 600 px
+  function pantallaChica() { return Math.min(window.innerWidth, window.innerHeight) < 600; }
+
   function mostrarPantalla(id) {
     ['inicio', 'juego'].forEach(function (p) { $(p).classList.toggle('oculto', p !== id); });
+    // mientras se juega, la página se queda quieta: solo se mueve el mapa (o la lista de banderas)
+    document.documentElement.classList.toggle('jugando', id === 'juego');
     window.scrollTo(0, 0); // cada pantalla abre desde arriba, aunque el menú estuviera bajado
   }
 
@@ -536,6 +551,7 @@
   var capaZoom = null;
   var porId = {};           // id -> elementos del país (tierra, punto, caja)
   var puntos = [];          // círculos que mantienen su tamaño al acercar
+  var etiquetas = [];       // nombres sobre el mapa, con un tamaño mínimo de letra en la pantalla
   var mapaActual = null;    // resultado de construirMapa
   var cfgActual = null;
   var transformacion = d3.zoomIdentity;
@@ -551,7 +567,7 @@
 
   function dibujarMapa(m) {
     svg.innerHTML = '';
-    porId = {}; puntos = [];
+    porId = {}; puntos = []; etiquetas = []; medidas = {};
     svg.setAttribute('viewBox', '0 0 ' + m.W + ' ' + m.H);
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     crear('rect', { x: -5000, y: -5000, width: 10000 + m.W, height: 10000 + m.H, 'class': 'fondo-mar' }, svg);
@@ -589,10 +605,12 @@
       if (z.tierra) crear('path', { d: z.tierra, 'class': 'tierra-fondo' }, g);
       if (z.recuadro) {
         var rr = z.recuadro.rect;
-        var tf = crear('rect', { x: rr[0] + 6, y: rr[1] + 6, height: 24, rx: 5, 'class': 'recuadro-titulo-fondo' }, g);
-        var t = crear('text', { x: rr[0] + 14, y: rr[1] + 23, 'class': 'recuadro-titulo' }, g);
+        var letra = Math.max(15, 11.5 / escalaPantalla()), prop = letra / 15; // que se lea también en el celular
+        var tf = crear('rect', { x: rr[0] + 6, y: rr[1] + 6, height: 24 * prop, rx: 5, 'class': 'recuadro-titulo-fondo' }, g);
+        var t = crear('text', { x: rr[0] + 6 + 8 * prop, y: rr[1] + 6 + 17 * prop, 'class': 'recuadro-titulo' }, g);
+        t.style.fontSize = letra.toFixed(1) + 'px';
         t.textContent = z.recuadro.titulo;
-        tf.setAttribute('width', t.textContent.length * 8.6 + 16);
+        tf.setAttribute('width', (t.textContent.length * 8.6 + 16) * prop);
       }
     });
 
@@ -603,7 +621,7 @@
         var c = crear('circle', { cx: p.x, cy: p.y, r: 6, 'class': 'punto' + (p.clase ? ' ' + p.clase : ''), 'data-id': p.id }, capaPuntos);
         c.radioMinimo = p.r || 0; // en unidades del mapa: el punto nunca se ve más pequeño que el lugar (cráteres de la Luna)
         registrar(p.id, c);
-        puntos.push({ visible: c, toque: toque });
+        puntos.push({ id: p.id, x: p.x, y: p.y, visible: c, toque: toque });
       });
     });
     // nombres que aparecen cuando ya se respondió
@@ -613,6 +631,7 @@
         var t = crear('text', { x: e.x, y: e.y, 'class': 'etiqueta-astro', 'text-anchor': 'middle' }, capaEtiquetas);
         t.textContent = e.texto;
         registrar(e.id, t);
+        etiquetas.push({ id: e.id, el: t, y: e.y, py: e.py, largo: e.texto.length });
       });
     });
   }
@@ -623,18 +642,52 @@
     var r = svg.getBoundingClientRect();
     return Math.min(r.width / mapaActual.W, r.height / mapaActual.H) || 1;
   }
-  function ajustarPuntos() {
+  function radioEnPantalla() {
     var k = transformacion.k;
-    var s = escalaPantalla() * k;
     var radio = mapaActual.radioPunto;
+    // en un mapa angosto (celular) empiezan más chicos, para que no tapen los países
+    var chico = Math.max(0.65, Math.min(1, Math.sqrt(escalaPantalla() * mapaActual.W / 800)));
     // crecen un poco al acercar, para que sean fáciles de ver
-    var px = Math.min(radio * (1 + 0.18 * Math.log2(k)), radio * 1.7);
+    return Math.min(radio * chico * (1 + (chico < 1 ? 0.28 : 0.18) * Math.log2(k)), radio * 1.7);
+  }
+  function ajustarPuntos() {
+    var s = escalaPantalla() * transformacion.k;
+    var px = radioEnPantalla();
+    var margen = pantallaChica() ? 2 : 7; // en el celular, tocar() ya busca lo que queda cerca del dedo
     puntos.forEach(function (p) {
       var encima = p.visible.classList.contains('encima');
       p.visible.setAttribute('r', Math.max((encima ? px * 1.3 : px) / s, p.visible.radioMinimo).toFixed(3));
-      p.toque.setAttribute('r', Math.max((px + 7) / s, p.visible.radioMinimo).toFixed(3));
+      p.toque.setAttribute('r', Math.max((px + margen) / s, p.visible.radioMinimo).toFixed(3));
     });
-    svg.querySelectorAll('.anillo').forEach(function (a) { a.setAttribute('r', Math.max(px * 2.6 / s, (a.radioMinimo || 0) * 1.4).toFixed(3)); });
+    svg.querySelectorAll('.anillo').forEach(function (a) { a.setAttribute('r', Math.max(Math.max(px * 2.6, 14) / s, (a.radioMinimo || 0) * 1.4).toFixed(3)); });
+    if (mapaActual.alAcercar) { despejarNombres(); return; } // la Luna acomoda sus propios nombres
+    // los nombres nunca se ven más chicos que 13 px
+    var natural = juegoActual && juegoActual.clase === 'modo-relieve' ? 19 : 22;
+    var letra = Math.max(natural, 13 / s);
+    etiquetas.forEach(function (e) {
+      e.el.style.fontSize = letra.toFixed(2) + 'px';
+      e.el.style.strokeWidth = (letra * 0.24).toFixed(2) + 'px';
+      var y = e.py === undefined ? e.y // py: altura del punto al que acompaña el nombre
+        : e.y < e.py ? Math.min(e.y, e.py - (px + 5) / s) : Math.max(e.y, e.py + (px + 3) / s + letra * 0.8);
+      e.el.setAttribute('y', y.toFixed(2));
+    });
+    despejarNombres();
+  }
+  // Si dos nombres quedan uno encima del otro, solo se ve uno (primero el del lugar de ahora); al acercar salen todos
+  function despejarNombres() {
+    var ahora = estado && !estado.terminado ? idActual() : null;
+    var puestos = [];
+    etiquetas.filter(function (e) { return /\b(e1|e2|e3|ex|mostrar)\b/.test(e.el.getAttribute('class')); })
+      .map(function (e) { return { e: e, primero: e.id === ahora || /mostrar|repaso-sel/.test(e.el.getAttribute('class')) }; })
+      .sort(function (a, b) { return b.primero - a.primero; })
+      .forEach(function (o) {
+        var e = o.e, letra = parseFloat(e.el.style.fontSize) || 22, w = e.largo * letra * 0.3;
+        var x = +e.el.getAttribute('x'), y = +e.el.getAttribute('y');
+        var c = [x - w, y - letra * 0.8, x + w, y + letra * 0.2];
+        var choca = puestos.some(function (p) { return c[0] < p[2] && p[0] < c[2] && c[1] < p[3] && p[1] < c[3]; });
+        e.el.style.visibility = choca ? 'hidden' : '';
+        if (!choca) puestos.push(c);
+      });
   }
 
   function prepararZoom(m) {
@@ -646,8 +699,8 @@
       .on('zoom', function (ev) {
         transformacion = ev.transform;
         capaZoom.setAttribute('transform', ev.transform.toString());
-        ajustarPuntos();
         if (m.alAcercar) m.alAcercar(m.W * escalaPantalla() * ev.transform.k); // fotos con más detalle al acercar
+        ajustarPuntos();
       });
     d3svg.call(zoom).on('dblclick.zoom', null);
     d3svg.call(zoom.transform, d3.zoomIdentity);
@@ -655,8 +708,101 @@
 
   $('btn-acercar').addEventListener('click', function () { d3svg.transition().duration(300).call(zoom.scaleBy, 1.7); });
   $('btn-alejar').addEventListener('click', function () { d3svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.7); });
-  $('btn-centrar').addEventListener('click', function () { d3svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity); });
-  window.addEventListener('resize', function () { if (mapaActual) ajustarPuntos(); });
+  $('btn-centrar').addEventListener('click', function () { vistaAntes = null; d3svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity); });
+
+  // ---------- Mapa según la forma de la pantalla ----------
+  // razon: alto / ancho del lugar que tiene el mapa. Con el celular de pie es mayor que 1, y varios mapas
+  // anchos (el mundo, el sistema solar) tienen un dibujo más alto que aprovecha mejor ese espacio.
+  function razonPantalla() {
+    var r = svg.getBoundingClientRect();
+    return r.width && r.height ? r.height / r.width : 0.5;
+  }
+  function calcularMapa() {
+    var razon = razonPantalla(), cfg = cfgActual;
+    if (juegoActual.escena) return juegoActual.escena(cfg, razon);
+    if (cfg.vertical && razon >= cfg.vertical.desde) cfg = Object.assign({}, cfg, cfg.vertical);
+    if (juegoActual.datos === 'agua') return construirMapa(d3, aguas, cfg, [], cfg.antartida ? fondoAgua.conAntartida : fondoAgua.sinAntartida);
+    return construirMapa(d3, coleccion, cfg, SIEMPRE_PUNTO);
+  }
+  var acostada = window.innerWidth > window.innerHeight;
+  var esperaGiro = null;
+  window.addEventListener('resize', function () {
+    if (mapaActual) ajustarPuntos();
+    clearTimeout(esperaGiro);
+    esperaGiro = setTimeout(function () {
+      var ahora = window.innerWidth > window.innerHeight;
+      if (ahora === acostada) return;
+      acostada = ahora;
+      redibujar();
+    }, 250);
+  });
+  // Al girar el celular se vuelve a dibujar el mapa para la nueva forma, sin perder la partida
+  function redibujar() {
+    if (!estado || !juegoActual || !mapaActual || juegoActual.rejilla) return;
+    mapaActual = calcularMapa();
+    vistaAntes = null;
+    dibujarMapa(mapaActual);
+    prepararZoom(mapaActual);
+    Object.keys(estado.resultado).forEach(function (id) {
+      var r = estado.resultado[id];
+      marcar(id, estado.mostrando === id ? 'mostrar' : r ? 'e' + r : 'ex');
+    });
+    if (estado.mostrando) ponerAnillo(estado.mostrando, '');
+    if (juegoActual.respuesta === 'botones' && !estado.terminado) {
+      if (!estado.bloqueado) { marcar(idActual(), 'objetivo'); ponerAnillo(idActual(), 'anillo-objetivo'); }
+      if (juegoActual.alPreguntar) juegoActual.alPreguntar(idActual(), estado.preguntas[estado.indice + 1]);
+      else enfocar(idActual());
+    }
+  }
+
+  // ---------- Acercarse solo a un lugar (en el celular) ----------
+  var vistaAntes = null;    // vista que había antes de que el juego acercara el mapa por su cuenta
+  var medidas = {};         // id -> medida(id), para no calcularla en cada toque
+  var quietoHasta = 0;      // mientras el mapa se acerca solo, los toques no cuentan (evita errores con un doble toque)
+  function irA(x, y, k) {
+    if (!vistaAntes) vistaAntes = transformacion;
+    quietoHasta = Date.now() + 700;
+    var t = d3.zoomIdentity.translate(mapaActual.W / 2, mapaActual.H / 2).scale(k).translate(-x, -y);
+    d3svg.transition().duration(600).call(zoom.transform, t);
+  }
+  function volverALaVista() {
+    if (!vistaAntes) return;
+    var v = vistaAntes;
+    vistaAntes = null;
+    quietoHasta = Date.now() + 450;
+    d3svg.transition().duration(400).call(zoom.transform, v);
+  }
+  // Centro y tamaño de un lugar en el mapa: su punto, si tiene, o su pedazo de tierra más grande
+  function medida(id) {
+    var punto = puntos.find(function (p) { return p.id === id; });
+    if (punto) return { x: punto.x, y: punto.y, t: 1, fino: 1 };
+    var mejor = null;
+    (porId[id] || []).forEach(function (el) {
+      if (el.tagName !== 'path') return;
+      el.getAttribute('d').split('M').forEach(function (trozo) {
+        var n = trozo.match(/-?\d+(\.\d+)?/g);
+        if (!n || n.length < 6 || /[ac]/i.test(trozo)) return;
+        var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (var i = 0; i + 1 < n.length; i += 2) {
+          x0 = Math.min(x0, +n[i]); x1 = Math.max(x1, +n[i]); y0 = Math.min(y0, +n[i + 1]); y1 = Math.max(y1, +n[i + 1]);
+        }
+        var area = (x1 - x0) * (y1 - y0);
+        if (!mejor || area > mejor.area) mejor = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, t: Math.max(x1 - x0, y1 - y0), fino: Math.min(x1 - x0, y1 - y0), area: area };
+      });
+    });
+    return mejor;
+  }
+  // En el celular, acerca el mapa a un lugar que se ve muy pequeño, dejando a la vista lo que lo rodea
+  function enfocar(id) {
+    if (!pantallaChica()) return false;
+    var m = medida(id);
+    if (!m) return false;
+    var tope = cfgActual.id === 'mundo' ? 4.5 : 2.5;
+    var k = Math.max(1, Math.min(tope, mapaActual.zoomMax || 30, 0.3 * mapaActual.W / Math.max(m.t, 1)));
+    if (k < 1.25) { if (transformacion.k > 1.01) llevarALaVista(id); return false; }
+    irA(m.x, m.y, k);
+    return true;
+  }
 
   // ---------- Resaltar al pasar el mouse ----------
   var idEncima = null;
@@ -706,6 +852,7 @@
     svg.classList.toggle('modo-relieve', juegoActual.clase === 'modo-relieve');
     $('credito').textContent = juegoActual.credito || '';
     $('credito').classList.toggle('oculto', (!juegoActual.credito && !juegoActual.alPreguntar) || !!juegoActual.rejilla);
+    $('juego').classList.toggle('con-credito-foto', !!juegoActual.alPreguntar);
     mostrarPantalla('juego');
     $('fin').classList.add('oculto');
     $('cargando').classList.remove('oculto');
@@ -713,7 +860,11 @@
     // dejar que la pantalla se dibuje antes de calcular el mapa
     setTimeout(function () {
       (juegoActual.cargar ? juegoActual.cargar() : juegoActual.escena ? Promise.resolve() : esAgua ? cargarAgua() : cargarDatos()).then(function () {
-        mapaActual = juegoActual.escena ? juegoActual.escena(cfg) : esAgua ? construirMapa(d3, aguas, cfg, [], cfg.antartida ? fondoAgua.conAntartida : fondoAgua.sinAntartida) : construirMapa(d3, coleccion, cfg, SIEMPRE_PUNTO);
+        acostada = window.innerWidth > window.innerHeight;
+        vistaAntes = null;
+        // cuatro botones vacíos mientras tanto, para medir el lugar que de verdad le queda al mapa
+        if (juegoActual.respuesta === 'botones' && !juegoActual.rejilla) $('opciones').innerHTML = '<span class="opcion"></span>'.repeat(4);
+        mapaActual = calcularMapa();
         dibujarMapa(mapaActual);
         prepararZoom(mapaActual);
         $('cargando').classList.add('oculto');
@@ -729,6 +880,7 @@
   function colocarOpciones() {
     var op = $('opciones'), arriba = !!juegoActual.opcionesArriba;
     op.classList.toggle('arriba', arriba);
+    $('juego').classList.toggle('con-opciones', juegoActual.respuesta === 'botones' && !juegoActual.rejilla);
     if (arriba) $('aviso').insertAdjacentElement('afterend', op);
     else $('contenedor-mapa').insertAdjacentElement('afterend', op);
   }
@@ -765,6 +917,7 @@
       estado.segundos++;
       $('reloj').textContent = formatoTiempo(estado.segundos);
     }, 1000);
+    vistaAntes = null;
     d3svg.call(zoom.transform, d3.zoomIdentity);
     mostrarPregunta();
   }
@@ -864,7 +1017,7 @@
       if (!b.classList.contains('hallada')) b.disabled = false;
     });
     if (estado.grupos.length > 1) {
-      avisar('Grupo ' + (g + 1) + ' de ' + estado.grupos.length + ': ' + estado.grupos[g].length + ' banderas.', '', datoPregunta(idActual()));
+      avisar('Grupo ' + (g + 1) + ' de ' + estado.grupos.length, '', datoPregunta(idActual()));
     }
   }
 
@@ -892,11 +1045,12 @@
       prepararRejilla();
       return;
     }
+    if (juegoActual.respuesta === 'mapa') volverALaVista(); // si el juego había acercado el mapa, lo deja como estaba
     if (juegoActual.respuesta === 'botones') {
       quitarAnillos();
       marcar(id, 'objetivo');
       ponerAnillo(id, 'anillo-objetivo');
-      llevarALaVista(id);
+      if (!enfocar(id)) { if (vistaAntes) volverALaVista(); else llevarALaVista(id); }
       pintarOpciones(id);
       if (juegoActual.alPreguntar) {
         var cred = juegoActual.alPreguntar(id, estado.preguntas[estado.indice + 1]);
@@ -948,25 +1102,133 @@
   function nombreSeguro(id) { return conArticulo(id) + negrita(nombreDe(id)); }
 
   svg.addEventListener('click', function (ev) {
-    if (estado && estado.repaso) {
-      var lugar = ev.target.closest ? ev.target.closest('[data-id]') : null;
-      if (lugar) repasarLugar(lugar.getAttribute('data-id'));
+    if (Date.now() - ultimoToque < 800) return; // ya se atendió como toque del dedo
+    var el = ev.target.closest ? ev.target.closest('[data-id]') : null;
+    if (el) elegirEnMapa(el.getAttribute('data-id'));
+  });
+
+  // ---------- Toque con el dedo ----------
+  // El dedo es mucho más ancho que un país pequeño. Por eso, al tocar:
+  //  - si cae en el agua pero hay un lugar al lado, cuenta como ese lugar;
+  //  - si debajo del dedo hay varios lugares juntos, el mapa se acerca y se toca otra vez, sin gastar un intento.
+  var dedos = {};           // dedos apoyados en el mapa
+  var varios = false;       // hubo más de un dedo en este gesto (pellizco)
+  var ultimoToque = 0;
+  svg.addEventListener('pointerdown', function (ev) {
+    if (ev.pointerType === 'mouse') return;
+    dedos[ev.pointerId] = { x: ev.clientX, y: ev.clientY, t: Date.now(), movido: false };
+    if (Object.keys(dedos).length > 1) varios = true;
+  });
+  svg.addEventListener('pointermove', function (ev) {
+    var d = dedos[ev.pointerId];
+    if (d && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 12) d.movido = true;
+  });
+  function soltar(ev) {
+    var d = dedos[ev.pointerId];
+    if (!d) return;
+    delete dedos[ev.pointerId];
+    ultimoToque = Date.now();
+    var esToque = ev.type === 'pointerup' && !varios && !d.movido && Date.now() - d.t < 1200;
+    if (!Object.keys(dedos).length) varios = false;
+    if (esToque) tocar(d.x, d.y);
+  }
+  // en window, por si el dedo se levanta fuera del mapa
+  window.addEventListener('pointerup', soltar);
+  window.addEventListener('pointercancel', soltar);
+
+  function lugarEn(x, y) {
+    var el = document.elementFromPoint(x, y);
+    el = el && svg.contains(el) ? el.closest('[data-id]') : null;
+    return el ? { id: el.getAttribute('data-id'), el: el } : null;
+  }
+  function lugaresAlrededor(x, y, radio, cuantos) {
+    var lista = [];
+    for (var i = 0; i < cuantos; i++) {
+      var ang = i * 2 * Math.PI / cuantos;
+      var l = lugarEn(x + radio * Math.cos(ang), y + radio * Math.sin(ang));
+      lista.push(l && porId[l.id] ? l.id : null);
+    }
+    return lista;
+  }
+  function distintos(lista) { return lista.filter(function (x, i) { return x && lista.indexOf(x) === i; }); }
+  // Se ve más chico que la yema del dedo
+  function esDiminuto(id) {
+    if (!(id in medidas)) medidas[id] = medida(id);
+    var m = medidas[id];
+    return !!m && Math.min(m.t, 2.2 * m.fino) * escalaPantalla() * transformacion.k < 26;
+  }
+  function puntoEnPantalla(p) {
+    var m = capaZoom.getScreenCTM();
+    return { x: p.x * m.a + m.e, y: p.y * m.d + m.f };
+  }
+
+  function tocar(x, y) {
+    if (Date.now() < quietoHasta) return;
+    if (!estado || !mapaActual || (!estado.repaso && (estado.bloqueado || estado.terminado || juegoActual.respuesta !== 'mapa'))) return;
+    var centro = lugarEn(x, y);
+    var cerca = [lugaresAlrededor(x, y, 7, 8), lugaresAlrededor(x, y, 14, 16)];
+    var id = null, dudoso = false;
+    if (centro && porId[centro.id]) {
+      id = centro.id;
+      var muestra = cerca[0].concat(cerca[1]);
+      var iguales = muestra.filter(function (z) { return z === id; }).length;
+      var juntos = distintos(muestra.concat(id));
+      var otroDiminuto = juntos.some(function (z) { return z !== id && esDiminuto(z); });
+      var esPunto = centro.el.tagName === 'circle';
+      if (esPunto) {
+        // tocó un punto blanco: hay duda si otro punto está casi encima, o si el dedo cayó afuera, sobre otro país
+        var radio = Math.max(radioEnPantalla(), (puntos.reduce(function (r, p) { return p.id === id ? p.visible.radioMinimo : r; }, 0)) * escalaPantalla() * transformacion.k);
+        var lejos = Infinity, otros = 0;
+        puntos.forEach(function (p) {
+          var q = puntoEnPantalla(p), dist = Math.hypot(q.x - x, q.y - y);
+          if (p.id === id) lejos = Math.min(lejos, dist);
+          else if (dist < 15) otros++;
+        });
+        var debajo = (document.elementsFromPoint(x, y) || []).some(function (el) {
+          var otro = el.getAttribute && el.getAttribute('data-id');
+          return otro && otro !== id && porId[otro] && svg.contains(el) && !el.classList.contains('caja');
+        });
+        dudoso = otros > 0 || otroDiminuto || (debajo && lejos > radio + 3);
+      } else {
+        // hay duda si hay tres o más, o si uno es tan pequeño que el dedo lo tapa
+        dudoso = otroDiminuto || (iguales < 13 && (juntos.length >= 3 || (juntos.length === 2 && esDiminuto(id))));
+      }
+    } else {
+      cerca.push(lugaresAlrededor(x, y, 21, 16));
+      for (var i = 0; i < cerca.length && !id; i++) {
+        var ids = distintos(cerca[i]);
+        if (ids.length) {
+          id = ids[0];
+          dudoso = ids.length > 1 || distintos(cerca[0].concat(cerca[1])).some(function (z) { return z !== id && esDiminuto(z); });
+        }
+      }
+      if (!id && centro) id = centro.id; // un lugar que no es de este mapa: solo se dice cuál es
+    }
+    if (!id) return;
+    if (dudoso && !estado.repaso && transformacion.k < Math.min((mapaActual.zoomMax || 60) * 0.6, 16)) {
+      var c = transformacion.invert(d3.pointer({ clientX: x, clientY: y }, svg));
+      irA(c[0], c[1], Math.min(transformacion.k * 3, mapaActual.zoomMax || 60));
+      avisar('Aquí hay varios lugares muy juntos. Te acerqué el mapa: toca otra vez.', '', datoPregunta(idActual()));
       return;
     }
-    if (!estado || estado.bloqueado || estado.terminado) return;
+    elegirEnMapa(id);
+  }
+
+  function elegirEnMapa(id) {
+    if (!estado) return;
+    if (estado.repaso) { repasarLugar(id); return; }
+    if (estado.bloqueado || estado.terminado) return;
     if (juegoActual.respuesta !== 'mapa') return;
-    var el = ev.target.closest ? ev.target.closest('[data-id]') : null;
-    if (!el) return;
-    var id = el.getAttribute('data-id');
     if (!porId[id]) {
       avisar('Eso es ' + nombreSeguro(id) + ', que no está en este mapa.', '', datoPregunta(idActual()));
       return;
     }
     responder(id);
-  });
+  }
 
   function marcar(id, clase) {
     (porId[id] || []).forEach(function (el) { el.classList.add(clase); });
+    if (etiquetas.length) ajustarPuntos();
   }
 
   var ESPERA_ACIERTO = 2000; // ms entre acertar y la siguiente pregunta, igual en todos los modos
@@ -1018,13 +1280,17 @@
     if (boton) { boton.classList.add('revelada'); if (!juegoActual.rejilla) bloquearOpciones(); }
     // un anillo alrededor del punto, si lo tiene
     ponerAnillo(buscado, '');
-    llevarALaVista(buscado);
+    estado.mostrando = buscado;
+    if (juegoActual.rejilla || !enfocar(buscado)) llevarALaVista(buscado);
     var esperaRevelar = boton ? (juegoActual.esperaRevelar || 3800) : 3200;
     if (dato && dato !== datoPregunta(buscado)) esperaRevelar = Math.max(esperaRevelar, 5000);
+    var partida = estado;
     setTimeout(function () {
+      if (estado !== partida) return;
       (porId[buscado] || []).forEach(function (el) { el.classList.remove('mostrar'); el.classList.add('ex'); });
       if (boton && juegoActual.rejilla) { boton.classList.remove('revelada'); boton.classList.add('hallada', 'r0'); boton.disabled = true; }
       quitarAnillos();
+      estado.mostrando = null;
       siguiente(0);
     }, esperaRevelar);
   }
@@ -1051,8 +1317,10 @@
   }
 
   function siguiente(espera) {
+    var partida = estado;
     estado.bloqueado = true;
     setTimeout(function () {
+      if (estado !== partida) return; // salió o empezó otra partida mientras tanto
       estado.indice++;
       estado.intentos = 0;
       estado.bloqueado = false;
@@ -1084,7 +1352,9 @@
       : 'Tu mejor resultado aquí: ' + r.antes.pct + '% en ' + formatoTiempo(r.antes.seg) + '.';
     // Países en el mundo entero sin que falte ninguno: primero el festejo, luego el resultado
     var festejar = juegoIdActual === 'paises' && cfgActual.id === 'mundo' && estado.fallados === 0;
+    var partida = estado;
     setTimeout(function () {
+      if (estado !== partida) return;
       if (festejar) mostrarFestejo();
       else { $('fin').classList.remove('oculto'); $('btn-otra-vez').focus(); }
     }, 700);
@@ -1108,8 +1378,8 @@
     $('btn-festejo').focus();
   }
   // ---------- Repaso del mapa al terminar ----------
-  var MUESTRAS = '<span class="leyenda"><i class="m1"></i>a la primera <i class="m2"></i>al segundo intento ' +
-    '<i class="m3"></i>al tercero <i class="m0"></i>con ayuda</span>';
+  var MUESTRAS = '<span class="leyenda"><span><i class="m1"></i>a la primera</span> <span><i class="m2"></i>al segundo intento</span> ' +
+    '<span><i class="m3"></i>al tercero</span> <span><i class="m0"></i>con ayuda</span></span>';
   var COMO_TE_FUE = ['Aquí necesitaste ayuda.', 'A la primera.', 'Al segundo intento.', 'Al tercer intento.'];
 
   function repasar() {
@@ -1120,6 +1390,8 @@
     $('busque').textContent = 'Repaso:';
     $('pais-buscado').textContent = cfgActual.nombre;
     svg.classList.add('en-repaso');
+    $('juego').classList.add('repasando');
+    if (!juegoActual.rejilla) { vistaAntes = null; d3svg.call(zoom.transform, d3.zoomIdentity); }
     svg.classList.remove('solo-ver');
     if (juegoActual.rejilla) {
       pintarRepasoRejilla();
@@ -1136,6 +1408,7 @@
   function salirDelRepaso() {
     $('btn-ver-resultado').classList.add('oculto');
     svg.classList.remove('en-repaso');
+    $('juego').classList.remove('repasando');
     svg.querySelectorAll('.repaso-sel').forEach(function (el) { el.classList.remove('repaso-sel'); });
     if (juegoActual) {
       $('busque').textContent = juegoActual.etiqueta;
@@ -1226,11 +1499,12 @@
   $('btn-salir').addEventListener('click', function () {
     var b = $('btn-salir');
     if (estado && !estado.terminado && estado.indice > 0 && !confirmarSalida) {
-      b.textContent = '¿Salir? Clic otra vez';
-      confirmarSalida = setTimeout(function () { b.textContent = 'Salir'; confirmarSalida = null; }, 3500);
+      b.textContent = '¿Salir? Toca otra vez';
+      $('juego').classList.add('confirmando');
+      confirmarSalida = setTimeout(function () { b.textContent = 'Salir'; $('juego').classList.remove('confirmando'); confirmarSalida = null; }, 3500);
       return;
     }
-    clearTimeout(confirmarSalida); confirmarSalida = null; b.textContent = 'Salir';
+    clearTimeout(confirmarSalida); confirmarSalida = null; b.textContent = 'Salir'; $('juego').classList.remove('confirmando');
     salirAlMenu();
   });
 
