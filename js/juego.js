@@ -8,6 +8,7 @@
   var construirMapa = window.MundoGeometria.construirMapa;
   var CAP = window.MundoCapitales;
   var ESP = window.MundoEspacio;
+  var LUNA = window.MundoLuna;
   var REL = window.MundoRelieve;
   var BAN = window.MundoBanderas;
   var CR = window.MundoCostaRica;
@@ -115,6 +116,7 @@
       pregunta: '¿Qué quieres buscar?',
       variantes: [
         { id: 'sistema-solar', nombre: 'Sistema solar', descripcion: 'Te digo un planeta o una luna y lo tocas en la foto.' },
+        { id: 'luna', nombre: 'La Luna', descripcion: 'Te digo un cráter o un mar de la Luna y lo tocas en la foto.' },
         { id: 'constelaciones', nombre: 'Constelaciones', descripcion: 'Te digo una constelación y la tocas en el cielo.' },
         { id: 'estrellas', nombre: 'Estrellas brillantes', descripcion: 'Te digo una estrella famosa y la tocas en el cielo.' },
         { id: 'galaxias', nombre: 'Galaxias y nebulosas', descripcion: 'Te muestro una foto real y eliges qué es entre cuatro botones.' }
@@ -327,6 +329,20 @@
     'sistema-solar': {
       titulo: 'Sistema solar', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'astros',
       mapas: ESP.MAPAS_SOLAR, escena: ESP.escenaSolar, credito: ESP.CREDITO_SOLAR, clase: 'modo-espacio',
+      pregunta: function (id) { return mayuscula(astroCon(id)); },
+      dato: notaEspacio,
+      acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.'; },
+      fallo: function (id, buscado, quedan) { return 'Eso es ' + astroNegrita(id) + '. ' + quedanTexto(quedan); },
+      revelar: function (buscado, ultimo) {
+        return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, donde parpadea en rojo.';
+      },
+      detalleFin: function (bien, total, ayuda) {
+        return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todos!');
+      }
+    },
+    'luna': {
+      titulo: 'La Luna', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'lugares',
+      mapas: LUNA.MAPAS, escena: LUNA.escena, credito: LUNA.CREDITO, clase: 'modo-espacio',
       pregunta: function (id) { return mayuscula(astroCon(id)); },
       dato: notaEspacio,
       acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.'; },
@@ -584,7 +600,8 @@
     m.zonas.forEach(function (z) {
       z.puntos.forEach(function (p) {
         var toque = crear('circle', { cx: p.x, cy: p.y, r: 10, 'class': 'punto-toque', 'data-id': p.id }, capaPuntos);
-        var c = crear('circle', { cx: p.x, cy: p.y, r: 6, 'class': 'punto', 'data-id': p.id }, capaPuntos);
+        var c = crear('circle', { cx: p.x, cy: p.y, r: 6, 'class': 'punto' + (p.clase ? ' ' + p.clase : ''), 'data-id': p.id }, capaPuntos);
+        c.radioMinimo = p.r || 0; // en unidades del mapa: el punto nunca se ve más pequeño que el lugar (cráteres de la Luna)
         registrar(p.id, c);
         puntos.push({ visible: c, toque: toque });
       });
@@ -614,10 +631,10 @@
     var px = Math.min(radio * (1 + 0.18 * Math.log2(k)), radio * 1.7);
     puntos.forEach(function (p) {
       var encima = p.visible.classList.contains('encima');
-      p.visible.setAttribute('r', ((encima ? px * 1.3 : px) / s).toFixed(3));
-      p.toque.setAttribute('r', ((px + 7) / s).toFixed(3));
+      p.visible.setAttribute('r', Math.max((encima ? px * 1.3 : px) / s, p.visible.radioMinimo).toFixed(3));
+      p.toque.setAttribute('r', Math.max((px + 7) / s, p.visible.radioMinimo).toFixed(3));
     });
-    svg.querySelectorAll('.anillo').forEach(function (a) { a.setAttribute('r', (px * 2.6 / s).toFixed(3)); });
+    svg.querySelectorAll('.anillo').forEach(function (a) { a.setAttribute('r', Math.max(px * 2.6 / s, (a.radioMinimo || 0) * 1.4).toFixed(3)); });
   }
 
   function prepararZoom(m) {
@@ -630,6 +647,7 @@
         transformacion = ev.transform;
         capaZoom.setAttribute('transform', ev.transform.toString());
         ajustarPuntos();
+        if (m.alAcercar) m.alAcercar(m.W * escalaPantalla() * ev.transform.k); // fotos con más detalle al acercar
       });
     d3svg.call(zoom).on('dblclick.zoom', null);
     d3svg.call(zoom.transform, d3.zoomIdentity);
@@ -757,7 +775,8 @@
   function ponerAnillo(id, clase) {
     var punto = (porId[id] || []).find(function (el) { return el.tagName === 'circle'; });
     if (!punto) return;
-    crear('circle', { cx: punto.getAttribute('cx'), cy: punto.getAttribute('cy'), r: 1, 'class': 'anillo' + (clase ? ' ' + clase : '') }, capaZoom);
+    var anillo = crear('circle', { cx: punto.getAttribute('cx'), cy: punto.getAttribute('cy'), r: 1, 'class': 'anillo' + (clase ? ' ' + clase : '') }, capaZoom);
+    anillo.radioMinimo = punto.radioMinimo;
     ajustarPuntos();
   }
 

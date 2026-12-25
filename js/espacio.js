@@ -352,7 +352,7 @@
     ASTROS: porAstro,
     NOTAS: NOTAS,
     MAPAS_SOLAR: MAPAS_SOLAR,
-    escenaSolar: escenaSolar,
+    escenaSolar: escenaSolar, estrellasDeFondo: estrellasDeFondo,
     MAPAS_CONST: MAPAS_CONST, MAPAS_ESTRELLAS: MAPAS_ESTRELLAS, cargarCielo: cargarCielo,
     escenaConstelaciones: escenaConstelaciones, escenaEstrellas: escenaEstrellas,
     MAPAS_GALAXIAS: MAPAS_GALAXIAS, escenaGalaxias: escenaGalaxias, mostrarGalaxia: mostrarGalaxia, opcionesGalaxia: opcionesGalaxia,

@@ -11,7 +11,7 @@ Juego de geografía en español con varios modos de juego, todos sobre el mismo 
 - **Relieve:** cordilleras (21) y desiertos (14) como zonas del mapa, y las montañas más altas (12) y volcanes famosos (17) como puntos. Cada acierto muestra un dato curioso.
 - **Repasar el mapa:** al terminar, el botón «Repasar el mapa» deja el mapa como quedó, con los colores de cada intento. Al tocar un lugar se ve qué es, cómo te fue y su dato curioso; «Ver mi resultado» vuelve a la ventana final. En Galaxias y nebulosas el repaso es una lista con cada foto.
 - **Datos curiosos:** los 197 países, las 197 capitales, los 84 cantones y los 31 mares y océanos tienen un dato (en `js/datos.js` y `NOTAS_AGUA` en `js/juego.js`). El dato sale debajo del título desde que se pregunta el lugar y cambia junto con el título, así siempre es del lugar que se busca. Los datos están escritos para no decir la respuesta; si un dato la nombrara, `respuestaTexto` lo esconde hasta responder. Cada juego lo define con `dato` (desde que se pregunta) y, si quiere sumar algo al responder, `datoAcierto`.
-- **Espacio:** sistema solar (planetas, lunas y Plutón con fotos reales), constelaciones y estrellas brillantes en un cielo de noche, y galaxias y nebulosas (foto real y cuatro botones). Cada acierto muestra un dato curioso.
+- **Espacio:** sistema solar (planetas, lunas y Plutón con fotos reales), la Luna (15 cráteres, 11 mares, los Apeninos y el sitio del Apolo 11 sobre una foto real, en `js/luna.js`), constelaciones y estrellas brillantes en un cielo de noche, y galaxias y nebulosas (foto real y cuatro botones). Cada acierto muestra un dato curioso.
 
 ## Cómo se juega
 
@@ -44,6 +44,7 @@ js/costarica.js       Costa Rica: mapas de provincias y cantones, volcanes, parq
 js/geometria.js       calcula el dibujo: países, puntos y cuadros sin que se encimen
 js/relieve.js         sección Relieve: cordilleras, desiertos, montañas, volcanes, mapas y datos curiosos
 js/espacio.js         sección Espacio: astros, constelaciones, estrellas, galaxias, fotos y datos curiosos
+js/luna.js            la Luna: foto, cráteres, mares, contornos, posiciones y datos curiosos
 js/juego.js           pantallas, modos de juego (MODOS y JUEGOS), zoom, preguntas, puntaje, tiempo y récords
 data/mundo.json       fronteras de los países (TopoJSON) con nombres en español
 data/agua.json        océanos, mares y golfos (TopoJSON) y la Antártida
@@ -121,6 +122,7 @@ Como es una página estática, se puede pasar tal cual a Vercel. Para guardar el
 - Cielo: datos de [d3-celestial](https://github.com/ofrohn/d3-celestial) de Olaf Frohn (licencia BSD de 3 cláusulas, Copyright (c) 2015, Olaf Frohn), basados en el catálogo Hipparcos.
 - Fotos del espacio: se cargan desde [Wikimedia Commons](https://commons.wikimedia.org/). La página muestra el crédito en la esquina de abajo.
   - Sistema solar, todas de dominio público (NASA, JPL, ESA, Hubble, SDO, Apolo 17, MESSENGER, New Horizons, Cassini, Voyager): The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA's_Solar_Dynamics_Observatory_-_20100819.jpg, Mercury_in_color_-_Prockter07-edit1.jpg, PIA23791-Venus-NewlyProcessedView-20200608.jpg, The_Earth_seen_from_Apollo_17.jpg, Mars_Valles_Marineris.jpeg, Jupiter_and_its_shrunken_Great_Red_Spot.jpg, Saturn_during_Equinox.jpg, Uranus2.jpg, Neptune_Full.jpg, Pluto_in_True_Color_-_High-Res.jpg, Full_Moon_(5836482263).jpg, Io_highest_resolution_true_color.jpg, Europa-moon-with-margins.jpg, Ganymede_g1_true-edit1.jpg, Titan_in_true_color.jpg.
+  - La Luna: mosaico de la cámara de gran angular de la sonda Lunar Reconnaissance Orbiter, diciembre de 2010, NASA/GSFC/Arizona State University, dominio público (Moon_nearside_LRO_5000.jpg, 5000 × 5000). Se carga a 1280 píxeles y, al acercar, a 1920 y 3840. Es una vista ortográfica centrada en latitud 0 y longitud 0, con el norte arriba, así que las posiciones salen de la latitud y longitud de la [nomenclatura de la IAU](https://planetarynames.wr.usgs.gov/). Los contornos de los mares son aproximados, trazados sobre la foto.
   - Galaxias y nebulosas de dominio público (NASA, ESA, CSA, STScI, Hubble y James Webb): Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg, Pillars_of_Creation_(NIRCam_Image).jpg, Crab_Nebula.jpg, Messier51_sRGB.jpg, M104_ngc4594_sombrero_galaxy_hi-res.jpg, NGC6543.jpg, M57_The_Ring_Nebula.JPG, Pleiades_large.jpg, Stephan's_Quintet_taken_by_James_Webb_Space_Telescope.jpg.
   - Galaxia de Andrómeda: Adam Evans, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) (Andromeda_Galaxy_(with_h-alpha).jpg).
   - Vía Láctea: ESO/S. Brunier, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (ESO_-_Milky_Way.jpg).
