@@ -1231,7 +1231,7 @@
     if (etiquetas.length) ajustarPuntos();
   }
 
-  var ESPERA_ACIERTO = 2000; // ms entre acertar y la siguiente pregunta, igual en todos los modos
+  var ESPERA_ACIERTO = 1000; // ms entre acertar y la siguiente pregunta, igual en todos los modos
 
   function responder(id) {
     var buscado = idActual();
