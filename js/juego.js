@@ -1596,13 +1596,11 @@
     $('juego').style.setProperty('--avance', '100%');
     $('progreso').textContent = total + ' / ' + total;
     $('porcentaje').textContent = pct + '%';
-    $('pais-buscado').textContent = '¡Listo!';
     $('intentos').innerHTML = '';
     $('opciones').innerHTML = '';
     quitarAnillos();
     var repasoTexto = juegoActual.rejilla ? 'Repasar banderas' : juegoActual.repasoEnLista ? 'Repasar fotos' : 'Repasar el mapa';
     $('btn-repasar').textContent = repasoTexto;
-    avisar('Terminaste la expedición. Con «' + repasoTexto + '» puedes ver cómo te fue en cada pregunta.', '');
     var r = guardarRecord(claveRecord(juegoIdActual, cfgActual.id), pct, estado.segundos);
     var cantidades = [0, 0, 0, 0];
     estado.preguntas.forEach(function (id) { cantidades[estado.resultado[id] || 0]++; });
@@ -1624,13 +1622,10 @@
     $('fin-record').textContent = r.mejor
       ? (r.antes ? '¡Nuevo récord en este mapa!' : 'Primer resultado guardado en este mapa.')
       : 'Tu mejor resultado aquí: ' + r.antes.pct + '% en ' + formatoTiempo(r.antes.seg) + '.';
+    // La última respuesta ya tuvo su pausa de feedback. Cerrar sin una pantalla intermedia.
     // Toda expedición perfecta, en cualquier modalidad: primero el festejo, luego el resultado.
-    var partida = estado;
-    setTimeout(function () {
-      if (estado !== partida) return;
-      if (perfecta) { SONIDO.reproducir('perfecta'); mostrarFestejo(); }
-      else { SONIDO.reproducir('fin'); mostrarResultado(); }
-    }, 700);
+    if (perfecta) { SONIDO.reproducir('perfecta'); mostrarFestejo(); }
+    else { SONIDO.reproducir('fin'); mostrarResultado(); }
   }
 
   // Abrir desde el encabezado para que las pantallas pequeñas no salten al pie.
