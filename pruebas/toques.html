@@ -37,9 +37,11 @@ $('run').onclick=async()=>{
       tarjeta('#lista-modos','Países').click();await sleep(80);tarjeta('#lista-mapas',mapa).click();
       await until(()=>st()&&!st().bloqueado&&d.getElementById('cargando').classList.contains('oculto'),mapa);
       // Se empieza por un país cualquiera; después salen, en orden, los del caso.
-      const q=st().preguntas,resto=q.filter(x=>!ids.includes(x));st().preguntas=[W.MundoHobbit.actual()].concat(ids,resto).filter((x,i,l)=>l.indexOf(x)===i);
-      if(!ids.includes(st().preguntas[0]))W.MundoHobbit.responder(st().preguntas[0]);
-      for(const id of ids){
+      // Si la primera ya es del caso, se prueba primero.
+      const primera=W.MundoHobbit.actual(),q=st().preguntas,orden=ids.includes(primera)?[primera].concat(ids.filter(x=>x!==primera)):ids;
+      st().preguntas=[...new Set([primera].concat(orden,q))];
+      if(!ids.includes(primera))W.MundoHobbit.responder(primera);
+      for(const id of orden){
         await until(()=>W.MundoHobbit.actual()===id&&!st().bloqueado,id);await sleep(520);
         const nombre=d.getElementById('pais-buscado').textContent,clics=st().clics;let toques=0;
         while(st().clics===clics&&toques<9){tiempos.push(tocar(W,d,centro(d,id)));toques++;await sleep(st().clics===clics?520:20)}
