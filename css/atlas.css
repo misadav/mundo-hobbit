@@ -432,3 +432,9 @@ html.jugando-espacio #fin {
 @keyframes atlas-entrada {from{opacity:.82}to{opacity:1}}
 @keyframes atlas-velo {from{opacity:.65}to{opacity:1}}
 @keyframes atlas-pregunta {from{opacity:.76}to{opacity:1}}
+
+/* Acostado sobra alto en el panel del dato: que el texto lo use antes de tener que deslizarse. */
+@media (max-height:500px) and (min-aspect-ratio:1/1) {
+  #aviso .dato-cuerpo {max-height:none;overflow:visible}
+  #juego #aviso .aviso-dato {flex:none}
+}

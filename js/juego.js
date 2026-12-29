@@ -643,7 +643,7 @@
     d3svg.interrupt();
     idEncima = null;
     svg.innerHTML = '';
-    porId = {}; puntos = []; etiquetas = [];
+    porId = {}; puntos = []; etiquetas = []; medidas = {};
     svg.setAttribute('viewBox', '0 0 ' + m.W + ' ' + m.H);
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     crear('rect', { x: -5000, y: -5000, width: 10000 + m.W, height: 10000 + m.H, 'class': 'fondo-mar' }, svg);
@@ -1417,19 +1417,47 @@
       return {id:p.id,distancia:Math.hypot(px-x,py-y),radio:+p.visible.getAttribute('r')*s,visible:dentroMapa(px,py)};
     }).filter(function(p){return (p.visible || p.distancia<=p.radio) && p.distancia<=Math.max(19,p.radio+6);});
   }
+  // Países con forma en un punto de la pantalla, también los que quedan debajo de un punto blanco.
+  function formasEn(x,y) {
+    if(!dentroMapa(x,y))return [];
+    return document.elementsFromPoint(x,y).filter(function(el){
+      return el.tagName==='path'&&svg.contains(el)&&porId[el.getAttribute('data-id')];
+    }).map(function(el){return el.getAttribute('data-id');});
+  }
+  var medidas = {}; // id -> medida sin zoom, o null si tiene punto; se vacía al dibujar otro mapa
+  function pequenosBajoElDedo(x,y,centro,cercanos) {
+    if(!TOQUES.ayudaPequenos({juego:juegoIdActual,repaso:estado.repaso,zoom:transformacion.k,zoomMaximo:zoom.scaleExtent()[1]}))return {};
+    var esPunto=centro.el.classList.contains('punto-toque'), radio=esPunto?4:6, anillo=[];
+    for(var i=0;i<8;i++)anillo=anillo.concat(formasEn(x+radio*Math.cos(i*Math.PI/4),y+radio*Math.sin(i*Math.PI/4)));
+    var escala=escalaPantalla()*transformacion.k;
+    return TOQUES.pequenosCerca({
+      esPunto:esPunto, dueno:centro.id,
+      desvio:cercanos.reduce(function(d,p){return p.id===centro.id?Math.min(d,p.distancia):d;},Infinity),
+      bajo:esPunto?formasEn(x,y):[], anillo:Array.from(new Set(anillo)),
+      medir:function(id){
+        if(!(id in medidas))medidas[id]=puntos.some(function(p){return p.id===id;})?null:medida(id);
+        var m=medidas[id];
+        return m&&{t:m.t*escala,fino:m.fino*escala};
+      }
+    });
+  }
   function tocar(x,y) {
     if(Date.now()<quietoHasta || !estado || !mapaActual || estado.cargandoFoto ||
         (!estado.repaso && (estado.bloqueado || estado.terminado || juegoActual.respuesta!=='mapa')))return;
     ocultarAyudaToque();
     var centro=lugarEn(x,y);
-    var decision=TOQUES.resolver({
+    var entrada={
       centro:centro&&porId[centro.id]?centro.id:null,
       esPunto:!!(centro&&centro.el.classList.contains('punto-toque')),
       fuera:!!(centro&&!porId[centro.id]),
       interior:lugaresAlrededor(x,y,6,8),
       exterior:lugaresAlrededor(x,y,13,12),
       puntos:puntosCerca(x,y)
-    });
+    };
+    var decision=TOQUES.resolver(entrada);
+    // Antes de dar por bueno un país, mirar si tapa a otro más pequeño. Los demás toques no pagan ese trabajo.
+    if(decision.tipo==='elegir' && centro && decision.id===centro.id)
+      decision=TOQUES.resolver(Object.assign(entrada,pequenosBajoElDedo(x,y,centro,entrada.puntos)));
     if(decision.tipo==='elegir'){elegirEnMapa(decision.id);return;}
     if(decision.tipo==='acercar'){
       var limite=zoom.scaleExtent()[1];

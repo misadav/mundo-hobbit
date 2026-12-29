@@ -2,6 +2,24 @@
 (function (raiz) {
   'use strict';
 
+  // Países pequeños que el jugador no ve porque los tapa un punto o el propio dedo.
+  // Solo se usa donde se toca un país para responder: ningún otro modo, ni el repaso, cambia.
+  // Con el zoom al máximo no se usa: ahí no queda más por acercar y todo lugar debe poder elegirse.
+  var JUEGOS_CON_AYUDA = ['paises', 'capitales-buscar'];
+  function ayudaPequenos(o) {
+    return JUEGOS_CON_AYUDA.indexOf(o.juego) !== -1 && !o.repaso && o.zoom < o.zoomMaximo * .995;
+  }
+  // bajo: países cuya forma está justo bajo el dedo, aunque un punto los tape. anillo: los que lo rodean.
+  // desvio: distancia del dedo al centro del punto. En pleno centro solo se duda por un país casi invisible.
+  // medir(id): largo (t) y ancho (fino) en pixeles, o null si el país tiene punto propio.
+  function pequenosCerca(o) {
+    function mide(id, lado, px) { var m = id !== o.dueno && o.medir(id); return !!m && m[lado] < px; }
+    if (!o.esPunto) return { tapado: null, diminutos: o.anillo.filter(function (id) { return mide(id, 't', 13); }) };
+    var tapado = o.bajo.indexOf(o.dueno) === -1 && o.bajo.find(function (id) { return mide(id, 't', 45); });
+    var angosto = o.desvio > 2.5 ? 16 : 7;
+    return { tapado: tapado || o.anillo.find(function (id) { return mide(id, 'fino', angosto); }) || null, diminutos: [] };
+  }
+
   function resolver(o) {
     var centro = o.centro || null;
     var interior = o.interior || [], exterior = o.exterior || [];
@@ -24,6 +42,7 @@
         (o.esPunto || cerca.distancia <= Math.min(5, cerca.radio))) {
       var rival = segundo && segundo.distancia <= segundo.radio + 5;
       if (rival && segundo.distancia - cerca.distancia < 7) return duda();
+      if (o.tapado && o.tapado !== cerca.id) return duda(); // Israel bajo el punto de Palestina
       return respuesta(cerca.id);
     }
 
@@ -33,6 +52,8 @@
     puntos.forEach(function (p) { if (p.distancia <= Math.max(12, p.radio + 3)) otros.add(p.id); });
     if (centro) {
       otros.delete(centro);
+      // Un país diminuto junto al dedo (Esuatini dentro de Sudáfrica): va antes que cualquier respuesta directa.
+      if (!o.esPunto && (o.diminutos || []).some(function (id) { return id !== centro; })) return duda();
       if (!otros.size) {
         // Un punto es una zona pequeña. No aceptar solamente su borde invisible.
         if (o.esPunto && (!cerca || cerca.id !== centro || cerca.distancia > cerca.radio + 4)) return {tipo:'nada'};
@@ -75,5 +96,5 @@
     function reiniciar() { dedos.clear(); multiple=false; }
     return {abajo:abajo,mover:mover,arriba:arriba,reiniciar:reiniciar,activo:function(){return dedos.size>0;}};
   }
-  raiz.MundoToques = { resolver:resolver, crearGestos:crearGestos };
+  raiz.MundoToques = { resolver:resolver, crearGestos:crearGestos, ayudaPequenos:ayudaPequenos, pequenosCerca:pequenosCerca };
 })(typeof module === 'object' && module.exports ? module.exports : window);
