@@ -1,0 +1,76 @@
+/* La luz del amanecer y el encuadre se mueven juntos. */
+.scenery {background-position: 45% center;transform-origin: 28% 44%}
+#dawn {position:absolute;inset:0;background:linear-gradient(180deg,#071e2b99,transparent 39%,transparent 72%,#08281c66);pointer-events:none}
+.intro-location {top:max(13%,80px);text-shadow:0 2px 12px #2d1e0b99,0 1px 3px #281e11}
+.eyebrow {font-size:clamp(10px,1vw,14px);letter-spacing:.18em}
+.intro-location h2 {letter-spacing:-.04em;margin:7px 0}
+.intro-location p {display:flex;align-items:center;gap:12px;font-family:Georgia,serif;font-style:italic;font-size:clamp(21px,2.2vw,30px)}
+.intro-location p:before,.intro-location p:after,.stop-counter:before,.stop-counter:after {content:"";height:1px;background:linear-gradient(90deg,transparent,#ffdf9b);width:38px}
+.intro-location p:after,.stop-counter:after {transform:rotate(180deg)}
+.space {background:radial-gradient(ellipse at 50% 38%,#396d69 0%,#113f45 41%,#082631 74%,#041621)}
+.stars i:nth-child(9n) {animation:glint 2.6s ease-in-out infinite alternate}
+.stars i:nth-child(7n) {animation:glint 1.8s -.6s ease-in-out infinite alternate}
+@keyframes glint {from{opacity:.16} to{opacity:.95;transform:scale(1.45)}}
+#dial {transform-origin:center;animation:spinDial 100s linear infinite}
+@keyframes spinDial {to{transform:rotate(360deg)}}
+#earth {filter:drop-shadow(0 0 12px #9fe5d132)}
+#landPath {stroke:#45634c;stroke-width:2}
+.pin {animation:beacon 1.25s ease-out infinite}
+@keyframes beacon {0%{box-shadow:0 0 0 0 #ffd68ea6}100%{box-shadow:0 0 0 16px #ffd68e00}}
+.stop-counter {display:flex;align-items:center;gap:12px}
+.flight-info h2 {letter-spacing:-.025em;text-wrap:balance}
+.flight-dots i {height:6px;width:6px}
+.flight-dots i.seen {background:#ffdc9d}
+.hero {filter:drop-shadow(0 12px 10px #011a2091)}
+.controls button {background:#06272cb8;border-color:#ffe0a547;min-height:44px}
+.controls {z-index:21}
+.final {top:49%}
+.title-ornament span:not(.compass) {background:linear-gradient(90deg,transparent,#efcb80);width:72px}
+.title-ornament span:last-child {transform:rotate(180deg)}
+.compass {font-size:26px;line-height:1;text-shadow:0 0 15px #ffc36388}
+.letter {fill:url(#foil)}
+#wordmark {filter:drop-shadow(0 2px 0 #734517) drop-shadow(0 5px 9px #031d22)}
+#tagline {text-wrap:balance;font-style:italic;color:#fff3d8}
+.primary {background:linear-gradient(#ffe2a5,#edb765);color:#1a3734;box-shadow:0 6px 24px #0003,0 0 0 3px #133434,0 0 0 4px #f4ca7866}
+.quiet {min-height:44px}
+@media (orientation:portrait) {
+  .scenery {background-position:14% center;transform-origin:62% 43%}
+  .intro-location {top:max(13%,calc(env(safe-area-inset-top) + 68px));left:3%;width:94%;max-width:none;text-align:center}
+  .intro-location h2 {font-size:min(15vw,8vh,78px)}
+  .intro-location p {justify-content:center;font-size:min(6vw,3.6vh,29px)}
+  .globe-shell {width:min(98vw,57dvh)}
+  .flight-info {top:72%;bottom:auto;left:3%;width:94%;text-align:center}
+  .flight-info h2 {font-size:min(8.4vw,5.1dvh,42px);margin:8px 0}
+  .flight-info p {font-size:clamp(14px,4vw,19px)}
+  .stop-counter,.flight-dots {justify-content:center}
+  .flight-dots {margin-top:14px}
+  .final {top:48%;transform:none;left:3%;right:3%}
+  .final #wordmark {width:100%;margin:3px auto}
+  #tagline {max-width:21em;margin:8px auto clamp(22px,4dvh,40px);font-size:clamp(18px,5.25vw,25px)}
+  .controls {top:max(12px,env(safe-area-inset-top));right:12px}
+}
+@media (orientation:portrait) and (max-height:665px) {
+  .flight-info {top:71%}
+  .flight-info h2 {margin:4px 0}
+  .flight-dots {margin-top:8px}
+  .final {top:46%}
+  #tagline {font-size:17px;line-height:1.2;margin:4px auto 18px}
+  .quiet {margin-top:6px}
+  .intro-location {top:max(12%,calc(env(safe-area-inset-top) + 62px))}
+}
+@media (max-width:355px) {
+  .controls {right:6px;gap:4px}
+  .controls button {font-size:12px;padding:6px 8px}
+}
+@media (orientation:landscape) and (max-height:510px) {
+  .final{top:45%}
+  .intro-location{top:19%}
+  .quiet{min-height:32px}
+  .controls button{min-height:38px}
+}
+.intro.paused * {animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.intro *{animation:none!important}}
+@media (orientation:portrait) {
+  #tagline {max-width:16em}
+  .landmark {width:40%}
+}

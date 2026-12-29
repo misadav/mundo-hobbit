@@ -205,15 +205,15 @@
   function cargar() {
     if (!carga) {
       carga = Promise.all([
-        fetch('data/mundo.json?v=26').then(function (r) { if (!r.ok) throw new Error('mundo'); return r.json(); }),
-        fetch('data/relieve.json?v=18').then(function (r) { if (!r.ok) throw new Error('relieve'); return r.json(); })
+        raiz.MundoCarga.json('data/mundo.json?v=26'),
+        raiz.MundoCarga.json('data/relieve.json?v=18')
       ]).then(function (res) {
         var topo = res[0];
         tierra = topojson.merge(topo, topo.objects.paises.geometries);
         fronteras = topojson.mesh(topo, topo.objects.paises, function (a, b) { return a !== b; });
         res[1].features.forEach(function (f) { zonas[f.id] = f; });
       });
-      carga.catch(function () { carga = null; });
+      carga = carga.catch(function (error) { carga = null; throw error; });
     }
     return carga;
   }

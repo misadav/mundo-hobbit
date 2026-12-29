@@ -189,10 +189,7 @@
   var colecciones = null, nombres = {}, carga = null, provinciasGeo = null, vecinosGeo = null;
   function cargar() {
     if (!carga) {
-      carga = fetch('data/costarica.json?v=20').then(function (r) {
-        if (!r.ok) throw new Error('costarica');
-        return r.json();
-      }).then(function (topo) {
+      carga = raiz.MundoCarga.json('data/costarica.json?v=20').then(function (topo) {
         var tj = raiz.topojson, d3 = raiz.d3;
         var vec = tj.feature(topo, topo.objects.vecinos).features;
         var cant = tj.feature(topo, topo.objects.cantones).features;
@@ -220,7 +217,7 @@
           m.extension = [[x0 - mx, y0 - my], [x1 + mx, y1 + my]];
         });
       });
-      carga.catch(function () { carga = null; });
+      carga = carga.catch(function (error) { carga = null; throw error; });
     }
     return carga;
   }

@@ -2,6 +2,9 @@
 (function () {
   'use strict';
 
+  var CARGA = window.MundoCarga;
+  var TOQUES = window.MundoToques;
+  var SONIDO = window.MundoSonido || { reproducir: function () {}, detener: function () {} };
   var MAPAS = window.MundoMapas.MAPAS;
   var MAPAS_AGUA = window.MundoMapas.MAPAS_AGUA;
   var SIEMPRE_PUNTO = window.MundoMapas.SIEMPRE_PUNTO;
@@ -31,24 +34,20 @@
 
   function cargarDatos() {
     if (!cargaDatos) {
-      cargaDatos = fetch('data/mundo.json?v=26')
-        .then(function (r) { if (!r.ok) throw new Error('No se pudo cargar el mapa'); return r.json(); })
+      cargaDatos = CARGA.json('data/mundo.json?v=26')
         .then(function (topo) {
           topoMundo = topo;
           coleccion = topojson.feature(topo, topo.objects.paises);
           coleccion.features.forEach(function (f) { nombres[f.id] = f.properties.n; continente[f.id] = f.properties.c; });
           return coleccion;
-        });
+        }).catch(function (error) { cargaDatos = null; throw error; });
     }
     return cargaDatos;
   }
 
   function cargarAgua() {
     if (!cargaAgua) {
-      cargaAgua = Promise.all([cargarDatos(), fetch('data/agua.json').then(function (r) {
-        if (!r.ok) throw new Error('No se pudo cargar el mapa del agua');
-        return r.json();
-      })]).then(function (res) {
+      cargaAgua = Promise.all([cargarDatos(), CARGA.json('data/agua.json')]).then(function (res) {
         var topo = res[1];
         aguas = topojson.feature(topo, topo.objects.aguas);
         aguas.features.forEach(function (f) { nombres[f.id] = f.properties.n; articulos[f.id] = f.properties.a; });
@@ -61,7 +60,7 @@
         };
         return aguas;
       });
-      cargaAgua.catch(function () { cargaAgua = null; });
+      cargaAgua = cargaAgua.catch(function (error) { cargaAgua = null; throw error; });
     }
     return cargaAgua;
   }
@@ -145,7 +144,7 @@
       fallo: function (id, buscado, quedan) { return esoEs(id) + lugarNegrita(id) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
         var esta = REL.LUGARES[buscado].pl ? ' están' : ' está';
-        return esoEs(ultimo) + lugarNegrita(ultimo) + '. ' + mayuscula(lugarNegrita(buscado)) + esta + ' aquí, donde parpadea en rojo.';
+        return esoEs(ultimo) + lugarNegrita(ultimo) + '. ' + mayuscula(lugarNegrita(buscado)) + esta + ' aquí, en rojo.';
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ' + todos);
@@ -215,7 +214,7 @@
       acierto: function (id) { return '¡Muy bien! ' + esEse(id) + '.'; },
       fallo: function (id, buscado, quedan) { return esEse(id) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
-        return esEse(ultimo) + '. ' + mayuscula(elLugar) + ' ' + negrita(nombreCR(buscado)) + ' está aquí, donde parpadea en rojo.';
+        return esEse(ultimo) + '. ' + mayuscula(elLugar) + ' ' + negrita(nombreCR(buscado)) + ' está aquí, en rojo.';
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + ' ' + unidad + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ' + todos);
@@ -235,7 +234,7 @@
       acierto: function (id) { return '¡Muy bien! Eso es ' + negrita(nombreDe(id)) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Eso es ' + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
-        return 'Eso es ' + negrita(nombreDe(ultimo)) + '. ' + negrita(nombreDe(buscado)) + ' está aquí, donde parpadea en rojo.';
+        return 'Eso es ' + negrita(nombreDe(ultimo)) + '. ' + negrita(nombreDe(buscado)) + ' está aquí, en rojo.';
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + ' países' + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todos!');
@@ -253,7 +252,7 @@
       },
       revelar: function (buscado, ultimo) {
         return 'Eso es ' + negrita(nombreDe(ultimo)) + '. ' + negrita(capitalDe(buscado)) + ' es la capital de ' +
-          negrita(nombreDe(buscado)) + ', que parpadea en rojo.';
+          negrita(nombreDe(buscado)) + ', marcado en rojo.';
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + ' países' + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todos!');
@@ -297,7 +296,7 @@
       acierto: function (id) { return '¡Muy bien! Esa es la bandera de ' + negrita(nombreDe(id)) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Esa es la bandera de ' + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
-        return 'Esa es la bandera de ' + negrita(nombreDe(ultimo)) + '. La de ' + negrita(nombreDe(buscado)) + ' es la que parpadea.';
+        return 'Esa es la bandera de ' + negrita(nombreDe(ultimo)) + '. La de ' + negrita(nombreDe(buscado)) + ' es la que está resaltada.';
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + ' banderas' + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todas!');
@@ -320,7 +319,7 @@
       fallo: function (id, buscado, quedan) { return 'Eso es ' + conArticulo(id) + negrita(nombreDe(id)) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
         return 'Eso es ' + conArticulo(ultimo) + negrita(nombreDe(ultimo)) + '. ' + mayuscula(conArticulo(buscado)) +
-          negrita(nombreDe(buscado)) + ' está aquí, donde parpadea en rojo.';
+          negrita(nombreDe(buscado)) + ' está aquí, en rojo.';
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todos!');
@@ -328,13 +327,13 @@
     },
     'sistema-solar': {
       titulo: 'Sistema solar', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'astros',
-      mapas: ESP.MAPAS_SOLAR, escena: ESP.escenaSolar, credito: ESP.CREDITO_SOLAR, clase: 'modo-espacio',
+      mapas: ESP.MAPAS_SOLAR, escena: ESP.escenaSolar, cargarFotos: ESP.cargarFotos, credito: ESP.CREDITO_SOLAR, clase: 'modo-espacio',
       pregunta: function (id) { return mayuscula(astroCon(id)); },
       dato: notaEspacio,
       acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Eso es ' + astroNegrita(id) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
-        return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, donde parpadea en rojo.';
+        return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, en rojo.';
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todos!');
@@ -342,13 +341,13 @@
     },
     'luna': {
       titulo: 'La Luna', respuesta: 'mapa', etiqueta: 'Busca:', unidad: 'lugares',
-      mapas: LUNA.MAPAS, escena: LUNA.escena, credito: LUNA.CREDITO, clase: 'modo-espacio',
+      mapas: LUNA.MAPAS, escena: LUNA.escena, cargarFotos: LUNA.cargarFoto, credito: LUNA.CREDITO, clase: 'modo-espacio',
       pregunta: function (id) { return mayuscula(astroCon(id)); },
       dato: notaEspacio,
       acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Eso es ' + astroNegrita(id) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
-        return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, donde parpadea en rojo.';
+        return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, en rojo.';
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todos!');
@@ -362,7 +361,7 @@
       acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Eso es ' + astroNegrita(id) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
-        return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, donde parpadea en rojo.';
+        return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, en rojo.';
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todas!');
@@ -376,7 +375,7 @@
       acierto: function (id) { return '¡Muy bien! Eso es ' + astroNegrita(id) + '.'; },
       fallo: function (id, buscado, quedan) { return 'Eso es ' + astroNegrita(id) + '. ' + quedanTexto(quedan); },
       revelar: function (buscado, ultimo) {
-        return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, donde parpadea en rojo.';
+        return 'Eso es ' + astroNegrita(ultimo) + '. ' + mayuscula(astroNegrita(buscado)) + ' está aquí, en rojo.';
       },
       detalleFin: function (bien, total, ayuda) {
         return 'Encontraste ' + bien + ' de ' + total + (ayuda ? ' (' + ayuda + ' con ayuda).' : '. ¡Todas!');
@@ -385,7 +384,7 @@
     'galaxias': {
       titulo: 'Galaxias y nebulosas', respuesta: 'botones', etiqueta: 'Mira la foto:', unidad: 'fotos',
       opcionesArriba: true,
-      mapas: ESP.MAPAS_GALAXIAS, escena: ESP.escenaGalaxias, esperaRevelar: 5500, clase: 'modo-espacio',
+      mapas: ESP.MAPAS_GALAXIAS, escena: ESP.escenaGalaxias, cargarFotos: ESP.cargarFotos, esperaRevelar: 5500, clase: 'modo-espacio',
       repasoEnLista: true,
       opciones: ESP.opcionesGalaxia, textoOpcion: function (id) { return ESP.ASTROS[id].n; }, alPreguntar: ESP.mostrarGalaxia,
       pregunta: function () { return '¿Qué es?'; },
@@ -455,12 +454,19 @@
     return col.features.filter(function (f) { return f.properties.p && cfg.paises(f.properties); }).length;
   }
 
-  function tarjetaOpcion(nombre, descripcion, elegida, alTocar) {
+  function tarjetaOpcion(nombre, descripcion, elegida, alTocar, icono) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'tarjeta-modo' + (elegida ? ' elegida' : '');
     b.setAttribute('aria-pressed', elegida ? 'true' : 'false');
     b.innerHTML = '<span class="nombre"></span><span class="detalle"></span><span class="marca">✓ Elegido</span>';
+    if (icono) {
+      var insignia = document.createElement('span');
+      insignia.className = 'modo-icono';
+      insignia.setAttribute('aria-hidden', 'true');
+      insignia.classList.add('arte-' + icono);
+      b.insertBefore(insignia, b.firstChild);
+    }
     b.querySelector('.nombre').textContent = nombre;
     b.querySelector('.detalle').textContent = descripcion;
     b.addEventListener('click', alTocar);
@@ -479,9 +485,9 @@
     lista.innerHTML = '';
     MODOS.forEach(function (m) {
       lista.appendChild(tarjetaOpcion(m.nombre, m.descripcion, eleccion.modo === m.id, function () {
-        eleccion.modo = m.id; guardarEleccion(); pintarInicio();
+        eleccion.modo = m.id; guardarEleccion(); pintarInicio(); precargarSeleccion();
         bajarA(m.variantes ? 'bloque-variantes' : 'titulo-mapas');
-      }));
+      }, m.id));
     });
     var modo = buscarModo(eleccion.modo);
     var bloque = $('bloque-variantes');
@@ -493,7 +499,7 @@
       var actual = juegoElegido();
       modo.variantes.forEach(function (v) {
         listaV.appendChild(tarjetaOpcion(v.nombre, v.descripcion, actual === v.id, function () {
-          eleccion.variantes[modo.id] = v.id; guardarEleccion(); pintarInicio();
+          eleccion.variantes[modo.id] = v.id; guardarEleccion(); pintarInicio(); precargarSeleccion();
           bajarA('titulo-mapas');
         }));
       });
@@ -507,13 +513,16 @@
 
   function pintarInicio() {
     pintarModos();
+    pintarMapas();
+  }
+
+  function pintarMapas() {
     var juegoId = juegoElegido();
     var juego = JUEGOS[juegoId];
     var lista = $('lista-mapas');
     var records = leerRecords();
     lista.innerHTML = '';
     var esAgua = juego.datos === 'agua';
-    if (esAgua && !aguas) cargarAgua().then(pintarInicio).catch(function () { /* se avisa al empezar */ });
     (juego.mapas || MAPAS).forEach(function (cfg) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -535,13 +544,77 @@
     });
   }
 
+  // La cinemática obtiene primero sus propios recursos. Al iniciar la animación,
+  // se precarga el resto del juego en segundo plano, sin impedir entrar de inmediato.
+  var esperaPrecarga;
+  function cargarParaJuego(juego, cfg) {
+    var datos = juego.cargar ? juego.cargar() : juego.escena ? Promise.resolve() :
+      juego.datos === 'agua' ? cargarAgua() : cargarDatos();
+    return Promise.resolve(datos).then(function () {
+      return cfg && juego.cargarFotos ? juego.cargarFotos(cfg) : undefined;
+    });
+  }
+  function precargarSeleccion(retardo) {
+    clearTimeout(esperaPrecarga);
+    var id = juegoElegido(), juego = JUEGOS[id];
+    var faltanContadores = juego.datos === 'agua' ? !aguas : !juego.escena && !coleccion;
+    esperaPrecarga = setTimeout(function () {
+      if ($('inicio').classList.contains('oculto') || juegoElegido() !== id) return;
+      // Prepara el primer mapa de fotos al seleccionar la variante, incluso si
+      // el usuario todavía no ha elegido el mapa. Su carga ya estaba en cola.
+      var primero = juego.cargarFotos && juego.mapas && juego.mapas[0];
+      cargarParaJuego(juego, primero || null).then(function () {
+        if (!$('inicio').classList.contains('oculto') && juegoElegido() === id) {
+          if (faltanContadores) pintarMapas();
+        }
+      }).catch(function () { /* al comenzar se reintenta y se informa al usuario */ });
+    }, retardo == null ? 250 : retardo);
+  }
+
+  var precargaIniciada = false;
+  function precargarTodo() {
+    if (precargaIniciada) return;
+    precargaIniciada = true;
+    // Decoración en segundo plano, sin bloquear el inicio de una partida.
+    ['papel'].concat(MODOS.map(function (m) { return m.id; })).forEach(function (id) {
+      var imagen = new Image();
+      imagen.fetchPriority = 'low';
+      imagen.src = 'assets/pergamino/' + id + '.webp';
+    });
+    // Compartir estos mismos URL con las cargas normales evita duplicar descargas.
+    var jsons = ['data/mundo.json?v=26', 'data/costarica.json?v=20', 'data/agua.json',
+      'data/relieve.json?v=18', 'data/cielo.json?v=18'];
+    CARGA.precargar(jsons, true);
+    function fotosDe(cfg) { return cfg.ids.map(function (id) { return ESP.ASTROS[id].img; }); }
+    var solar = fotosDe(ESP.MAPAS_SOLAR[1]), galaxias = fotosDe(ESP.MAPAS_GALAXIAS[1]);
+    var luna = LUNA.fotos.slice();
+    // Primero las imágenes de uso inmediato, luego las dos resoluciones de zoom lunar.
+    var actual = juegoElegido();
+    var fotos = actual === 'galaxias' ? galaxias.concat(solar, luna) :
+      actual === 'luna' ? luna.slice(0,1).concat(solar, galaxias, luna.slice(1)) :
+      solar.concat(luna.slice(0,1), galaxias, luna.slice(1));
+    CARGA.precargar(fotos);
+    // Las banderas también se descargan, sin ocupar la plaza reservada para acciones del jugador.
+    CARGA.json(jsons[0], true).then(function (topo) {
+      var banderas = topo.objects.paises.geometries.filter(function (g) { return g.properties.p; })
+        .map(function (g) { return BAN.imagen(g.id); });
+      return CARGA.precargar(banderas);
+    }).catch(function () { /* los grupos necesarios se vuelven a pedir cuando se juega */ });
+    precargarSeleccion(0);
+  }
+  window.addEventListener('mundo-hobbit:precarga', precargarTodo);
+
   // Celular (de pie o acostado): el lado corto de la pantalla mide menos de 600 px
   function pantallaChica() { return Math.min(window.innerWidth, window.innerHeight) < 600; }
 
   function mostrarPantalla(id) {
     ['inicio', 'juego'].forEach(function (p) { $(p).classList.toggle('oculto', p !== id); });
     // mientras se juega, la página se queda quieta: solo se mueve el mapa (o la lista de banderas)
-    document.documentElement.classList.toggle('jugando', id === 'juego');
+    var jugando = id === 'juego';
+    var nocturno = jugando && $('juego').classList.contains('nocturno');
+    document.documentElement.classList.toggle('jugando', jugando);
+    document.documentElement.classList.toggle('jugando-espacio', nocturno);
+    document.querySelector('meta[name="theme-color"]').content = nocturno ? '#0c1934' : '#123e35';
     window.scrollTo(0, 0); // cada pantalla abre desde arriba, aunque el menú estuviera bajado
   }
 
@@ -566,14 +639,17 @@
   function registrar(id, el) { (porId[id] = porId[id] || []).push(el); }
 
   function dibujarMapa(m) {
+    reiniciarToques();
+    d3svg.interrupt();
+    idEncima = null;
     svg.innerHTML = '';
-    porId = {}; puntos = []; etiquetas = []; medidas = {};
+    porId = {}; puntos = []; etiquetas = [];
     svg.setAttribute('viewBox', '0 0 ' + m.W + ' ' + m.H);
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     crear('rect', { x: -5000, y: -5000, width: 10000 + m.W, height: 10000 + m.H, 'class': 'fondo-mar' }, svg);
     capaZoom = crear('g', { 'class': 'capa-zoom' }, svg);
     var capaPuntos = null;
-    if (m.decoracion) m.decoracion(crear('g', { 'class': 'decoracion' }, capaZoom), crear);
+    var imagenesListas = m.decoracion && m.decoracion(crear('g', { 'class': 'decoracion' }, capaZoom), crear);
 
     m.zonas.forEach(function (z) {
       var g = crear('g', {}, capaZoom);
@@ -634,6 +710,7 @@
         etiquetas.push({ id: e.id, el: t, y: e.y, py: e.py, largo: e.texto.length });
       });
     });
+    return imagenesListas;
   }
 
   // Tamaño de los puntos: se mantiene igual en la pantalla aunque se acerque el mapa
@@ -697,18 +774,34 @@
       .extent([[0, 0], [m.W, m.H]])
       .clickDistance(8)
       .on('zoom', function (ev) {
+        // Una vista que el jugador ajusta a mano ya no es un acercamiento automático.
+        if (ev.sourceEvent) { vistaAntes = null; ocultarAyudaToque(); }
+        var cambiaEscala = transformacion.k !== ev.transform.k;
         transformacion = ev.transform;
         capaZoom.setAttribute('transform', ev.transform.toString());
-        if (m.alAcercar) m.alAcercar(m.W * escalaPantalla() * ev.transform.k); // fotos con más detalle al acercar
-        ajustarPuntos();
+        // Trasladar no cambia radios, tamaños ni colisiones entre etiquetas.
+        if (cambiaEscala) {
+          if (m.alAcercar) m.alAcercar(m.W * escalaPantalla() * ev.transform.k);
+          ajustarPuntos();
+        }
       });
     d3svg.call(zoom).on('dblclick.zoom', null);
     d3svg.call(zoom.transform, d3.zoomIdentity);
+    if (m.alAcercar) m.alAcercar(m.W * escalaPantalla());
+    ajustarPuntos();
   }
 
-  $('btn-acercar').addEventListener('click', function () { d3svg.transition().duration(300).call(zoom.scaleBy, 1.7); });
-  $('btn-alejar').addEventListener('click', function () { d3svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.7); });
-  $('btn-centrar').addEventListener('click', function () { vistaAntes = null; d3svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity); });
+  function zoomManual(multiplicador) {
+    if (!estado || !mapaActual) return;
+    vistaAntes = null; ocultarAyudaToque();
+    d3svg.interrupt();
+    quietoHasta = Date.now() + 350;
+    if (multiplicador === null) d3svg.transition().duration(280).call(zoom.transform, d3.zoomIdentity);
+    else d3svg.transition().duration(280).call(zoom.scaleBy, multiplicador);
+  }
+  $('btn-acercar').addEventListener('click', function () { zoomManual(1.7); });
+  $('btn-alejar').addEventListener('click', function () { zoomManual(1 / 1.7); });
+  $('btn-centrar').addEventListener('click', function () { zoomManual(null); });
 
   // ---------- Mapa según la forma de la pantalla ----------
   // razon: alto / ancho del lugar que tiene el mapa. Con el celular de pie es mayor que 1, y varios mapas
@@ -725,9 +818,21 @@
     return construirMapa(d3, coleccion, cfg, SIEMPRE_PUNTO);
   }
   var acostada = window.innerWidth > window.innerHeight;
-  var esperaGiro = null;
+  var esperaGiro = null, cuadroAjuste = 0;
+  // Los cambios de tamaño de las barras de Safari/Chrome pueden emitir muchos eventos.
+  // Solo recalculamos una vez por cuadro, después del nuevo layout.
+  function solicitarAjuste() {
+    if (cuadroAjuste) return;
+    cuadroAjuste = requestAnimationFrame(function () {
+      cuadroAjuste = 0;
+      if (mapaActual && estado && !juegoActual.rejilla) {
+        if (mapaActual.alAcercar) mapaActual.alAcercar(mapaActual.W * escalaPantalla() * transformacion.k);
+        ajustarPuntos();
+      }
+    });
+  }
   window.addEventListener('resize', function () {
-    if (mapaActual) ajustarPuntos();
+    solicitarAjuste();
     clearTimeout(esperaGiro);
     esperaGiro = setTimeout(function () {
       var ahora = window.innerWidth > window.innerHeight;
@@ -736,13 +841,20 @@
       redibujar();
     }, 250);
   });
+  // También cambia el espacio del SVG al mostrar un dato largo o la barra de opciones.
+  // ResizeObserver no es imprescindible: resize y el zoom siguen funcionando sin él.
+  if (typeof ResizeObserver === 'function') {
+    var observarMapa = new ResizeObserver(solicitarAjuste);
+    observarMapa.observe(svg);
+  }
   // Al girar el celular se vuelve a dibujar el mapa para la nueva forma, sin perder la partida
   function redibujar() {
     if (!estado || !juegoActual || !mapaActual || juegoActual.rejilla) return;
     mapaActual = calcularMapa();
     vistaAntes = null;
-    dibujarMapa(mapaActual);
+    var lista = dibujarMapa(mapaActual);
     prepararZoom(mapaActual);
+    if (lista) esperarImagenes(lista, redibujar);
     Object.keys(estado.resultado).forEach(function (id) {
       var r = estado.resultado[id];
       marcar(id, estado.mostrando === id ? 'mostrar' : r ? 'e' + r : 'ex');
@@ -750,27 +862,29 @@
     if (estado.mostrando) ponerAnillo(estado.mostrando, '');
     if (juegoActual.respuesta === 'botones' && !estado.terminado) {
       if (!estado.bloqueado) { marcar(idActual(), 'objetivo'); ponerAnillo(idActual(), 'anillo-objetivo'); }
-      if (juegoActual.alPreguntar) juegoActual.alPreguntar(idActual(), estado.preguntas[estado.indice + 1]);
+      if (juegoActual.alPreguntar) mostrarFoto(idActual());
       else enfocar(idActual());
-    }
+    } else if (juegoActual.alPreguntar && estado.repaso && estado.fotoRepaso) mostrarFoto(estado.fotoRepaso);
   }
 
   // ---------- Acercarse solo a un lugar (en el celular) ----------
   var vistaAntes = null;    // vista que había antes de que el juego acercara el mapa por su cuenta
-  var medidas = {};         // id -> medida(id), para no calcularla en cada toque
   var quietoHasta = 0;      // mientras el mapa se acerca solo, los toques no cuentan (evita errores con un doble toque)
   function irA(x, y, k) {
     if (!vistaAntes) vistaAntes = transformacion;
-    quietoHasta = Date.now() + 700;
+    d3svg.interrupt();
+    quietoHasta = Date.now() + 440;
+    k = Math.max(1, Math.min(k, zoom.scaleExtent()[1]));
     var t = d3.zoomIdentity.translate(mapaActual.W / 2, mapaActual.H / 2).scale(k).translate(-x, -y);
-    d3svg.transition().duration(600).call(zoom.transform, t);
+    d3svg.transition().duration(350).call(zoom.transform, t);
   }
   function volverALaVista() {
     if (!vistaAntes) return;
     var v = vistaAntes;
     vistaAntes = null;
-    quietoHasta = Date.now() + 450;
-    d3svg.transition().duration(400).call(zoom.transform, v);
+    d3svg.interrupt();
+    quietoHasta = Date.now() + 400;
+    d3svg.transition().duration(300).call(zoom.transform, v);
   }
   // Centro y tamaño de un lugar en el mapa: su punto, si tiene, o su pedazo de tierra más grande
   function medida(id) {
@@ -807,6 +921,7 @@
   // ---------- Resaltar al pasar el mouse ----------
   var idEncima = null;
   function marcarEncima(id) {
+    if (!mapaActual) return;
     if (id === idEncima) return;
     if (idEncima && porId[idEncima]) porId[idEncima].forEach(function (el) { el.classList.remove('encima'); });
     idEncima = id && porId[id] ? id : null;
@@ -814,11 +929,12 @@
     ajustarPuntos();
   }
   svg.addEventListener('pointerover', function (ev) {
+    if (ev.pointerType !== 'mouse') return;
     if (svg.classList.contains('solo-ver')) { marcarEncima(null); return; } // en este modo el mapa solo se mira
     var el = ev.target.closest ? ev.target.closest('[data-id]') : null;
     marcarEncima(el ? el.getAttribute('data-id') : null);
   });
-  svg.addEventListener('pointerleave', function () { marcarEncima(null); });
+  svg.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') marcarEncima(null); });
 
   // ---------- El juego ----------
   var estado = null;
@@ -834,7 +950,53 @@
   var juegoActual = null;
   var juegoIdActual = null;
 
+  var sesionCarga = 0, tokenFoto = 0, accionReintentar = null, esperaPanel = null;
+
+  function panelCarga(mensaje, error, reintentar) {
+    $('mensaje-carga').textContent = mensaje;
+    $('indicador-carga').classList.toggle('oculto', !!error);
+    $('btn-reintentar').classList.toggle('oculto', !error);
+    accionReintentar = reintentar || null;
+    $('cargando').classList.remove('oculto');
+    Array.from($('juego').children).forEach(function (el) {
+      if (el.id !== 'cargando') el.inert = true;
+    });
+    if (error) $('btn-reintentar').focus({ preventScroll: true });
+  }
+  function ocultarCarga() {
+    clearTimeout(esperaPanel);
+    accionReintentar = null;
+    $('cargando').classList.add('oculto');
+    Array.from($('juego').children).forEach(function (el) { el.inert = false; });
+  }
+  $('btn-reintentar').addEventListener('click', function () {
+    var accion = accionReintentar;
+    accionReintentar = null;
+    if (accion) accion();
+  });
+  $('btn-carga-menu').addEventListener('click', salirAlMenu);
+
   function empezar(cfg, juegoId) {
+    var grabado = new URL('assets/pergamino/' + buscarModo(eleccion.modo).id + '.webp', document.baseURI);
+    $('juego').style.setProperty('--grabado', 'url("' + grabado.href + '")');
+    $('fin').style.setProperty('--grabado-fin', 'url("' + grabado.href + '")');
+    $("juego").style.setProperty('--avance', '0%');
+    // Los resultados de una descarga anterior jamás pueden iniciar o modificar otra partida.
+    var sesion = ++sesionCarga, juego = JUEGOS[juegoId];
+    ++tokenFoto;
+    ocultarCarga();
+    clearTimeout(esperaPrecarga);
+    clearInterval(reloj);
+    estado = null;
+    mapaActual = null;
+    d3svg.interrupt(); reiniciarToques();
+    svg.innerHTML = '';
+    $('progreso').textContent = '0 / 0';
+    $('porcentaje').textContent = '100%';
+    $('reloj').textContent = '00:00';
+    $('pais-buscado').textContent = '…';
+    $('pais-buscado').classList.remove('bien', 'mal');
+    $('intentos').innerHTML = '';
     cfgActual = cfg;
     juegoIdActual = juegoId;
     juegoActual = JUEGOS[juegoId];
@@ -848,32 +1010,77 @@
     svg.classList.toggle('solo-ver', juegoActual.respuesta !== 'mapa');
     var esAgua = juegoActual.datos === 'agua';
     svg.classList.toggle('modo-agua', esAgua);
+    $('juego').classList.toggle('nocturno', juegoActual.clase === 'modo-espacio');
     svg.classList.toggle('modo-espacio', juegoActual.clase === 'modo-espacio');
     svg.classList.toggle('modo-relieve', juegoActual.clase === 'modo-relieve');
+    // Evita depender de :has(), que no reconoce Safari anterior a 15.4.
+    $('contenedor-mapa').classList.toggle('modo-espacio', juegoActual.clase === 'modo-espacio');
+    $('contenedor-mapa').classList.toggle('modo-relieve', juegoActual.clase === 'modo-relieve');
     $('credito').textContent = juegoActual.credito || '';
     $('credito').classList.toggle('oculto', (!juegoActual.credito && !juegoActual.alPreguntar) || !!juegoActual.rejilla);
     $('juego').classList.toggle('con-credito-foto', !!juegoActual.alPreguntar);
     mostrarPantalla('juego');
-    $('fin').classList.add('oculto');
-    $('cargando').classList.remove('oculto');
+    ocultarResultado();
+    // No mostrar el panel si la partida queda lista casi de inmediato.
+    esperaPanel = setTimeout(function () {
+      if (sesion === sesionCarga) panelCarga('Preparando la partida…', false);
+    }, 200);
     avisar('', '');
-    // dejar que la pantalla se dibuje antes de calcular el mapa
+    // Deja que la interfaz móvil se dibuje antes del trabajo del mapa.
     setTimeout(function () {
-      (juegoActual.cargar ? juegoActual.cargar() : juegoActual.escena ? Promise.resolve() : esAgua ? cargarAgua() : cargarDatos()).then(function () {
+      if (sesion !== sesionCarga) return;
+      Promise.resolve().then(function () {
+        return cargarParaJuego(juego, cfg);
+      }).then(function () {
+        if (sesion !== sesionCarga) return;
         acostada = window.innerWidth > window.innerHeight;
         vistaAntes = null;
-        // cuatro botones vacíos mientras tanto, para medir el lugar que de verdad le queda al mapa
-        if (juegoActual.respuesta === 'botones' && !juegoActual.rejilla) $('opciones').innerHTML = '<span class="opcion"></span>'.repeat(4);
+        if (juego.respuesta === 'botones' && !juego.rejilla) $('opciones').innerHTML = '<span class="opcion"></span>'.repeat(4);
         mapaActual = calcularMapa();
-        dibujarMapa(mapaActual);
+        var lista = dibujarMapa(mapaActual);
         prepararZoom(mapaActual);
-        $('cargando').classList.add('oculto');
-        nuevaPartida();
-      }).catch(function (e) {
-        $('cargando').textContent = 'No se pudo cargar el mapa. Revisa la conexión a internet y vuelve a intentarlo.';
-        console.error(e);
+        return Promise.resolve(lista).then(function () {
+          if (sesion !== sesionCarga) return;
+          ocultarCarga();
+          nuevaPartida();
+        });
+      }).catch(function (error) {
+        if (sesion !== sesionCarga) return;
+        clearTimeout(esperaPanel);
+        panelCarga('No pudimos preparar la partida. Comprueba tu conexión a internet e inténtalo nuevamente.', true, function () { empezar(cfg, juegoId); });
+        console.warn('Mundo Hobbit: carga de partida', error);
       });
     }, 30);
+  }
+
+  // Tanto el reloj como las respuestas se detienen mientras la fotografía de la
+  // pregunta (o el mapa recién girado) todavía no está disponible.
+  function esperarImagenes(lista, reintentar) {
+    var partida = estado, token = ++tokenFoto;
+    if (!partida) return;
+    partida.cargandoFoto = true;
+    clearTimeout(esperaPanel);
+    esperaPanel = setTimeout(function () {
+      if (estado === partida && token === tokenFoto) panelCarga('Cargando las imágenes…', false);
+    }, 180);
+    Promise.resolve(lista).then(function () {
+      if (estado !== partida || token !== tokenFoto) return;
+      partida.cargandoFoto = false;
+      ocultarCarga();
+    }).catch(function () {
+      if (estado !== partida || token !== tokenFoto) return;
+      clearTimeout(esperaPanel);
+      panelCarga('No pudimos mostrar la imagen. Inténtalo nuevamente.', true, function () {
+        panelCarga('Cargando las imágenes…', false);
+        reintentar();
+      });
+    });
+  }
+
+  function mostrarFoto(id) {
+    var foto = juegoActual.alPreguntar(id);
+    if (foto.credito) $('credito').textContent = foto.credito;
+    esperarImagenes(foto.lista, function () { mostrarFoto(id); });
   }
 
   // Los botones de respuesta van debajo del título (opcionesArriba) o debajo del mapa
@@ -886,9 +1093,13 @@
   }
 
   function nuevaPartida() {
+    SONIDO.detener();
+    ++tokenFoto;
+    ocultarCarga();
+    d3svg.interrupt(); reiniciarToques();
     // limpiar colores de una partida anterior
     Object.keys(porId).forEach(function (id) {
-      porId[id].forEach(function (el) { el.classList.remove('e1', 'e2', 'e3', 'ex', 'mostrar', 'toque-mal', 'objetivo'); });
+      porId[id].forEach(function (el) { el.classList.remove('e1', 'e2', 'e3', 'ex', 'mostrar', 'toque-mal', 'destello-acierto', 'objetivo'); });
     });
     quitarAnillos();
     estado = {
@@ -900,6 +1111,7 @@
       fallados: 0,
       segundos: 0,
       bloqueado: false,
+      cargandoFoto: false,
       resultado: {},   // id -> intento en que acertó (1, 2 o 3), o 0 si se lo mostró el juego
       repaso: false
     };
@@ -913,7 +1125,7 @@
     clearInterval(reloj);
     $('reloj').textContent = '00:00';
     reloj = setInterval(function () {
-      if (!estado || estado.terminado) return;
+      if (!estado || estado.terminado || estado.cargandoFoto || document.hidden) return;
       estado.segundos++;
       $('reloj').textContent = formatoTiempo(estado.segundos);
     }, 1000);
@@ -963,7 +1175,7 @@
   }
 
   function elegirOpcion(b) {
-    if (!estado || estado.bloqueado || estado.terminado || b.disabled) return;
+    if (!estado || estado.bloqueado || estado.cargandoFoto || estado.terminado || b.disabled) return;
     responder(b.getAttribute('data-id'));
   }
 
@@ -979,7 +1191,12 @@
     b.className = 'bandera';
     b.setAttribute('data-id', id);
     var img = document.createElement('img');
-    img.src = BAN.imagen(id);
+    var url = BAN.imagen(id);
+    img.onerror = function () {
+      if (img.getAttribute('src') !== url) img.src = url;
+      else img.onerror = null;
+    };
+    img.src = CARGA.srcLista(url) || url;
     img.alt = 'Bandera'; // sin el nombre del país, para no dar la respuesta
     img.draggable = false;
     b.appendChild(img);
@@ -998,6 +1215,18 @@
     var cont = $('rejilla');
     var g = grupoDe(estado.indice);
     if (g !== estado.grupo) {
+      var partida = estado, urls = partida.grupos[g].map(BAN.imagen);
+      if (urls.some(function (url) { return !CARGA.srcLista(url); })) {
+        cont.innerHTML = '';
+        function cargarGrupo() {
+          var lista = CARGA.grupo(urls).then(function () {
+            if (estado === partida && grupoDe(estado.indice) === g) prepararRejilla();
+          });
+          esperarImagenes(lista, cargarGrupo);
+        }
+        cargarGrupo();
+        return;
+      }
       estado.grupo = g;
       cont.innerHTML = '';
       cont.classList.remove('repaso');
@@ -1005,7 +1234,7 @@
       mezclar(estado.grupos[g].slice()).forEach(function (id) {
         cont.appendChild(botonBandera(id, function (ev) {
           var b = ev.currentTarget;
-          if (!estado || estado.bloqueado || estado.terminado || estado.repaso || b.disabled) return;
+          if (!estado || estado.bloqueado || estado.cargandoFoto || estado.terminado || estado.repaso || b.disabled) return;
           responder(id);
         }));
       });
@@ -1031,13 +1260,16 @@
   });
 
   function mostrarPregunta() {
+    ocultarAyudaToque();
     var total = estado.preguntas.length;
+    $('juego').style.setProperty('--avance', (100 * estado.indice / total) + '%');
     $('progreso').textContent = estado.indice + ' / ' + total;
     $('porcentaje').textContent = (estado.clics ? Math.round(estado.correctos / estado.clics * 100) : 100) + '%';
     var etiqueta = $('pais-buscado');
     etiqueta.classList.remove('bien', 'mal');
     var id = idActual();
     etiqueta.textContent = juegoActual.pregunta(id);
+    efectoBreve([etiqueta.parentElement], 'pregunta-entra', 180);
     pintarIntentos();
     // el dato curioso es siempre del lugar que se está buscando, y cambia junto con el título
     avisar('', '', datoPregunta(id));
@@ -1053,30 +1285,34 @@
       if (!enfocar(id)) { if (vistaAntes) volverALaVista(); else llevarALaVista(id); }
       pintarOpciones(id);
       if (juegoActual.alPreguntar) {
-        var cred = juegoActual.alPreguntar(id, estado.preguntas[estado.indice + 1]);
-        if (cred) $('credito').textContent = cred;
+        mostrarFoto(id);
       }
     }
   }
 
-  function pintarIntentos() {
+  function pintarIntentos(perdido) {
     var cont = $('intentos');
+    cont.setAttribute('aria-label', 'Intentos disponibles: ' + (INTENTOS - estado.intentos) + ' de ' + INTENTOS);
     cont.innerHTML = '';
     for (var i = 0; i < INTENTOS; i++) {
       var punto = document.createElement('i');
       if (i < estado.intentos) punto.className = 'gastado';
+      if (perdido && i === estado.intentos - 1) punto.classList.add('intento-perdido');
       cont.appendChild(punto);
     }
   }
 
   var temporizadorAviso = null;
   // html: mensaje principal; dato (opcional): dato curioso del lugar que se busca, en su propia línea
-  function avisar(html, tipo, dato) {
+  function avisar(html, tipo, dato, realce) {
     var a = $('aviso');
     // cada línea es un solo bloque, para que flex no se coma los espacios
-    a.innerHTML = (html ? '<span class="aviso-texto">' + html + '</span>' : '') +
-      (dato ? '<span class="aviso-dato"><strong>Dato curioso:</strong> ' + dato + '</span>' : '');
-    a.className = 'aviso' + (tipo ? ' ' + tipo : '') + (dato && !html ? ' solo-dato' : '');
+    a.innerHTML = (html ? '<span class="aviso-texto">' +
+      (realce ? '<span class="sello-respuesta" aria-hidden="true"></span>' : '') + html + '</span>' : '') +
+      (dato ? '<span class="aviso-dato">' +
+        '<strong>Dato curioso</strong><span class="dato-cuerpo">' + dato + '</span></span>' : '');
+    a.className = 'aviso' + (tipo ? ' ' + tipo : '') + (dato ? (html ? ' con-dato' : ' con-dato solo-dato') : '') + (realce ? ' respuesta-' + realce : '');
+    a.scrollTop = 0;
     clearTimeout(temporizadorAviso);
   }
   // Dato que se ve mientras se busca un lugar. Si el dato dijera la respuesta, no se muestra todavía.
@@ -1101,123 +1337,118 @@
   function negrita(t) { return '<strong>' + texto(t) + '</strong>'; }
   function nombreSeguro(id) { return conArticulo(id) + negrita(nombreDe(id)); }
 
+  // El clic del mouse sigue siendo preciso. En pantallas táctiles se procesa
+  // únicamente al levantar el dedo, sin repetir el clic de compatibilidad.
+  var gestos = TOQUES.crearGestos();
+  var ultimoToque = null, temporizadorAyuda = null;
+  function ocultarAyudaToque() {
+    clearTimeout(temporizadorAyuda);
+    $('ayuda-toque').classList.add('oculto');
+    $('ayuda-toque').textContent = '';
+  }
+  function ayudaToque(texto) {
+    clearTimeout(temporizadorAyuda);
+    var el = $('ayuda-toque');
+    el.textContent = texto;
+    el.classList.remove('oculto');
+    temporizadorAyuda = setTimeout(ocultarAyudaToque, 4200);
+  }
+  function reiniciarToques() {
+    gestos.reiniciar();
+    ultimoToque = null;
+    quietoHasta = 0;
+    ocultarAyudaToque();
+  }
+  function dentroMapa(x,y) {
+    var r=svg.getBoundingClientRect();
+    return x>=r.left && x<r.right && y>=r.top && y<r.bottom;
+  }
+  function puntoEvento(ev) { return {id:ev.pointerId,x:ev.clientX,y:ev.clientY,t:Date.now()}; }
   svg.addEventListener('click', function (ev) {
-    if (Date.now() - ultimoToque < 800) return; // ya se atendió como toque del dedo
-    var el = ev.target.closest ? ev.target.closest('[data-id]') : null;
+    if (ev.pointerType === 'touch' || ev.pointerType === 'pen' || ev.sourceCapabilities && ev.sourceCapabilities.firesTouchEvents) return;
+    if (ultimoToque && Date.now()-ultimoToque.t < 650 && Math.hypot(ev.clientX-ultimoToque.x,ev.clientY-ultimoToque.y)<24) return;
+    if (Date.now()<quietoHasta) return;
+    var el=ev.target.closest ? ev.target.closest('[data-id]') : null;
     if (el) elegirEnMapa(el.getAttribute('data-id'));
   });
-
-  // ---------- Toque con el dedo ----------
-  // El dedo es mucho más ancho que un país pequeño. Por eso, al tocar:
-  //  - si cae en el agua pero hay un lugar al lado, cuenta como ese lugar;
-  //  - si debajo del dedo hay varios lugares juntos, el mapa se acerca y se toca otra vez, sin gastar un intento.
-  var dedos = {};           // dedos apoyados en el mapa
-  var varios = false;       // hubo más de un dedo en este gesto (pellizco)
-  var ultimoToque = 0;
   svg.addEventListener('pointerdown', function (ev) {
     if (ev.pointerType === 'mouse') return;
-    dedos[ev.pointerId] = { x: ev.clientX, y: ev.clientY, t: Date.now(), movido: false };
-    if (Object.keys(dedos).length > 1) varios = true;
+    if (idEncima) marcarEncima(null);
+    gestos.abajo(puntoEvento(ev), Date.now()<quietoHasta || !estado || estado.cargandoFoto || (!estado.repaso && estado.bloqueado));
   });
-  svg.addEventListener('pointermove', function (ev) {
-    var d = dedos[ev.pointerId];
-    if (d && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 12) d.movido = true;
+  window.addEventListener('pointerdown',function(ev){
+    if(ev.pointerType!=='mouse' && gestos.activo() && !svg.contains(ev.target))gestos.abajo(puntoEvento(ev),true);
   });
+  window.addEventListener('pointermove', function (ev) { if(ev.pointerType!=='mouse')gestos.mover(puntoEvento(ev)); });
   function soltar(ev) {
-    var d = dedos[ev.pointerId];
-    if (!d) return;
-    delete dedos[ev.pointerId];
-    ultimoToque = Date.now();
-    var esToque = ev.type === 'pointerup' && !varios && !d.movido && Date.now() - d.t < 1200;
-    if (!Object.keys(dedos).length) varios = false;
-    if (esToque) tocar(d.x, d.y);
+    if (ev.pointerType === 'mouse') return;
+    if (!gestos.activo()) return;
+    var p=puntoEvento(ev);
+    ultimoToque=p;
+    var toque=gestos.arriba(p,ev.type==='pointercancel',dentroMapa(p.x,p.y));
+    if (toque) tocar(toque.x,toque.y);
   }
-  // en window, por si el dedo se levanta fuera del mapa
-  window.addEventListener('pointerup', soltar);
-  window.addEventListener('pointercancel', soltar);
+  window.addEventListener('pointerup',soltar);
+  window.addEventListener('pointercancel',soltar);
+  window.addEventListener('blur',function(){gestos.reiniciar();});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)gestos.reiniciar();});
 
-  function lugarEn(x, y) {
-    var el = document.elementFromPoint(x, y);
-    el = el && svg.contains(el) ? el.closest('[data-id]') : null;
-    return el ? { id: el.getAttribute('data-id'), el: el } : null;
+  function lugarEn(x,y) {
+    if (!dentroMapa(x,y)) return null;
+    var el=document.elementFromPoint(x,y);
+    el=el&&svg.contains(el)?el.closest('[data-id]'):null;
+    return el?{id:el.getAttribute('data-id'),el:el}:null;
   }
-  function lugaresAlrededor(x, y, radio, cuantos) {
-    var lista = [];
-    for (var i = 0; i < cuantos; i++) {
-      var ang = i * 2 * Math.PI / cuantos;
-      var l = lugarEn(x + radio * Math.cos(ang), y + radio * Math.sin(ang));
-      lista.push(l && porId[l.id] ? l.id : null);
+  function lugaresAlrededor(x,y,radio,cuantos) {
+    var lista=[];
+    for(var i=0;i<cuantos;i++){
+      var a=i*2*Math.PI/cuantos;
+      var l=lugarEn(x+radio*Math.cos(a),y+radio*Math.sin(a));
+      lista.push(l&&porId[l.id]?l.id:null);
     }
     return lista;
   }
-  function distintos(lista) { return lista.filter(function (x, i) { return x && lista.indexOf(x) === i; }); }
-  // Se ve más chico que la yema del dedo
-  function esDiminuto(id) {
-    if (!(id in medidas)) medidas[id] = medida(id);
-    var m = medidas[id];
-    return !!m && Math.min(m.t, 2.2 * m.fino) * escalaPantalla() * transformacion.k < 26;
+  function puntosCerca(x,y) {
+    var m=capaZoom.getScreenCTM();
+    if(!m)return [];
+    var s=Math.hypot(m.a,m.b);
+    return puntos.map(function(p){
+      var px=p.x*m.a+p.y*m.c+m.e,py=p.x*m.b+p.y*m.d+m.f;
+      return {id:p.id,distancia:Math.hypot(px-x,py-y),radio:+p.visible.getAttribute('r')*s,visible:dentroMapa(px,py)};
+    }).filter(function(p){return (p.visible || p.distancia<=p.radio) && p.distancia<=Math.max(19,p.radio+6);});
   }
-  function puntoEnPantalla(p) {
-    var m = capaZoom.getScreenCTM();
-    return { x: p.x * m.a + m.e, y: p.y * m.d + m.f };
-  }
-
-  function tocar(x, y) {
-    if (Date.now() < quietoHasta) return;
-    if (!estado || !mapaActual || (!estado.repaso && (estado.bloqueado || estado.terminado || juegoActual.respuesta !== 'mapa'))) return;
-    var centro = lugarEn(x, y);
-    var cerca = [lugaresAlrededor(x, y, 7, 8), lugaresAlrededor(x, y, 14, 16)];
-    var id = null, dudoso = false;
-    if (centro && porId[centro.id]) {
-      id = centro.id;
-      var muestra = cerca[0].concat(cerca[1]);
-      var iguales = muestra.filter(function (z) { return z === id; }).length;
-      var juntos = distintos(muestra.concat(id));
-      var otroDiminuto = juntos.some(function (z) { return z !== id && esDiminuto(z); });
-      var esPunto = centro.el.tagName === 'circle';
-      if (esPunto) {
-        // tocó un punto blanco: hay duda si otro punto está casi encima, o si el dedo cayó afuera, sobre otro país
-        var radio = Math.max(radioEnPantalla(), (puntos.reduce(function (r, p) { return p.id === id ? p.visible.radioMinimo : r; }, 0)) * escalaPantalla() * transformacion.k);
-        var lejos = Infinity, otros = 0;
-        puntos.forEach(function (p) {
-          var q = puntoEnPantalla(p), dist = Math.hypot(q.x - x, q.y - y);
-          if (p.id === id) lejos = Math.min(lejos, dist);
-          else if (dist < 15) otros++;
-        });
-        var debajo = (document.elementsFromPoint(x, y) || []).some(function (el) {
-          var otro = el.getAttribute && el.getAttribute('data-id');
-          return otro && otro !== id && porId[otro] && svg.contains(el) && !el.classList.contains('caja');
-        });
-        dudoso = otros > 0 || otroDiminuto || (debajo && lejos > radio + 3);
-      } else {
-        // hay duda si hay tres o más, o si uno es tan pequeño que el dedo lo tapa
-        dudoso = otroDiminuto || (iguales < 13 && (juntos.length >= 3 || (juntos.length === 2 && esDiminuto(id))));
+  function tocar(x,y) {
+    if(Date.now()<quietoHasta || !estado || !mapaActual || estado.cargandoFoto ||
+        (!estado.repaso && (estado.bloqueado || estado.terminado || juegoActual.respuesta!=='mapa')))return;
+    ocultarAyudaToque();
+    var centro=lugarEn(x,y);
+    var decision=TOQUES.resolver({
+      centro:centro&&porId[centro.id]?centro.id:null,
+      esPunto:!!(centro&&centro.el.classList.contains('punto-toque')),
+      fuera:!!(centro&&!porId[centro.id]),
+      interior:lugaresAlrededor(x,y,6,8),
+      exterior:lugaresAlrededor(x,y,13,12),
+      puntos:puntosCerca(x,y)
+    });
+    if(decision.tipo==='elegir'){elegirEnMapa(decision.id);return;}
+    if(decision.tipo==='acercar'){
+      var limite=zoom.scaleExtent()[1];
+      if(transformacion.k<limite*.995){
+        var c=transformacion.invert(d3.pointer({clientX:x,clientY:y},svg));
+        irA(c[0],c[1],Math.min(limite,transformacion.k*2.5));
+        ayudaToque('Mapa ampliado. Toca de nuevo.');
+      }else{
+        ayudaToque('Lugares muy juntos. Toca el centro del lugar.');
       }
-    } else {
-      cerca.push(lugaresAlrededor(x, y, 21, 16));
-      for (var i = 0; i < cerca.length && !id; i++) {
-        var ids = distintos(cerca[i]);
-        if (ids.length) {
-          id = ids[0];
-          dudoso = ids.length > 1 || distintos(cerca[0].concat(cerca[1])).some(function (z) { return z !== id && esDiminuto(z); });
-        }
-      }
-      if (!id && centro) id = centro.id; // un lugar que no es de este mapa: solo se dice cuál es
+      return; // Nunca cuenta como incorrecto un toque ambiguo.
     }
-    if (!id) return;
-    if (dudoso && !estado.repaso && transformacion.k < Math.min((mapaActual.zoomMax || 60) * 0.6, 16)) {
-      var c = transformacion.invert(d3.pointer({ clientX: x, clientY: y }, svg));
-      irA(c[0], c[1], Math.min(transformacion.k * 3, mapaActual.zoomMax || 60));
-      avisar('Aquí hay varios lugares muy juntos. Te acerqué el mapa: toca otra vez.', '', datoPregunta(idActual()));
-      return;
-    }
-    elegirEnMapa(id);
+    if(centro&&!porId[centro.id])elegirEnMapa(centro.id);
   }
 
   function elegirEnMapa(id) {
     if (!estado) return;
     if (estado.repaso) { repasarLugar(id); return; }
-    if (estado.bloqueado || estado.terminado) return;
+    if (estado.bloqueado || estado.cargandoFoto || estado.terminado) return;
     if (juegoActual.respuesta !== 'mapa') return;
     if (!porId[id]) {
       avisar('Eso es ' + nombreSeguro(id) + ', que no está en este mapa.', '', datoPregunta(idActual()));
@@ -1231,39 +1462,67 @@
     if (etiquetas.length) ajustarPuntos();
   }
 
+  // Los destellos duran menos que la espera de respuesta. Cada temporizador
+  // pertenece al nodo concreto, incluso si se gira la pantalla o cambia de partida.
+  var efectosRespuesta = new WeakMap();
+  function efectoBreve(nodos, clase, duracion) {
+    nodos.forEach(function (el) {
+      var timers = efectosRespuesta.get(el);
+      if (!timers) { timers = {}; efectosRespuesta.set(el, timers); }
+      clearTimeout(timers[clase]);
+      if (el.classList.contains(clase)) {
+        el.classList.remove(clase);
+        // Reiniciar solo si se volvió a pulsar ese mismo lugar.
+        el.getBoundingClientRect();
+      }
+      el.classList.add(clase);
+      timers[clase] = setTimeout(function () {
+        el.classList.remove(clase);
+        delete timers[clase];
+      }, duracion);
+    });
+  }
+
   var ESPERA_ACIERTO = 1000; // ms entre acertar y la siguiente pregunta, igual en todos los modos
 
   function responder(id) {
+    if (!estado || estado.cargandoFoto) return;
     var buscado = idActual();
     estado.clics++;
     estado.intentos++;
     var boton = juegoActual.respuesta === 'botones' ? botonDe(id) : null;
     if (id === buscado) {
+      SONIDO.reproducir('acierto');
       estado.correctos++;
       estado.resultado[buscado] = estado.intentos;
       quitarAnillos();
       (porId[buscado] || []).forEach(function (el) { el.classList.remove('objetivo'); });
       marcar(buscado, 'e' + estado.intentos);
+      $('pais-buscado').classList.remove('mal');
       $('pais-buscado').classList.add('bien');
       if (boton && juegoActual.rejilla) { boton.classList.add('hallada', 'r' + estado.intentos); boton.disabled = true; }
       else if (boton) { boton.classList.add('correcta'); bloquearOpciones(); }
-      avisar(juegoActual.acierto(buscado), 'bien', datoRespuesta(buscado));
+      efectoBreve((porId[buscado] || []).concat(boton ? [boton] : []), 'destello-acierto', 780);
+      avisar(juegoActual.acierto(buscado), 'bien', datoRespuesta(buscado), 'acierto');
       siguiente(ESPERA_ACIERTO);
       return;
     }
-    if (boton) { boton.classList.add('incorrecta'); boton.disabled = true; }
-    // equivocado
-    marcar(id, 'toque-mal');
-    setTimeout(function () { (porId[id] || []).forEach(function (el) { el.classList.remove('toque-mal'); }); }, 700);
+    SONIDO.reproducir('error');
+    if (boton) {
+      boton.classList.add('incorrecta'); boton.disabled = true;
+      efectoBreve([boton], 'fallo-amable', 430);
+    }
+    // Señalar suavemente el lugar tocado sin alterar sus hitboxes.
+    efectoBreve(porId[id] || [], 'toque-mal', 700);
     var etiqueta = $('pais-buscado');
     etiqueta.classList.remove('mal'); void etiqueta.offsetWidth; etiqueta.classList.add('mal');
-    pintarIntentos();
+    pintarIntentos(true);
     if (estado.intentos >= INTENTOS) {
       estado.fallados++;
       mostrarCorrecto(buscado, id);
     } else {
       var quedan = INTENTOS - estado.intentos;
-      avisar(juegoActual.fallo(id, buscado, quedan), 'error', datoPregunta(buscado));
+      avisar(juegoActual.fallo(id, buscado, quedan), 'error', datoPregunta(buscado), 'fallo');
       $('porcentaje').textContent = Math.round(estado.correctos / estado.clics * 100) + '%';
     }
   }
@@ -1275,7 +1534,7 @@
     (porId[buscado] || []).forEach(function (el) { el.classList.remove('objetivo'); });
     marcar(buscado, 'mostrar');
     var dato = datoRespuesta(buscado);
-    avisar(juegoActual.revelar(buscado, ultimo), 'error', dato);
+    avisar(juegoActual.revelar(buscado, ultimo), 'error', dato, 'pista');
     var boton = juegoActual.respuesta === 'botones' ? botonDe(buscado) : null;
     if (boton) { boton.classList.add('revelada'); if (!juegoActual.rejilla) bloquearOpciones(); }
     // un anillo alrededor del punto, si lo tiene
@@ -1334,14 +1593,29 @@
     clearInterval(reloj);
     var total = estado.preguntas.length;
     var pct = estado.clics ? Math.round(estado.correctos / estado.clics * 100) : 0;
+    $('juego').style.setProperty('--avance', '100%');
     $('progreso').textContent = total + ' / ' + total;
     $('porcentaje').textContent = pct + '%';
     $('pais-buscado').textContent = '¡Listo!';
     $('intentos').innerHTML = '';
     $('opciones').innerHTML = '';
     quitarAnillos();
-    avisar('Terminaste el mapa. Con «Repasar el mapa» puedes ver cómo te fue en cada lugar.', '');
+    var repasoTexto = juegoActual.rejilla ? 'Repasar banderas' : juegoActual.repasoEnLista ? 'Repasar fotos' : 'Repasar el mapa';
+    $('btn-repasar').textContent = repasoTexto;
+    avisar('Terminaste la expedición. Con «' + repasoTexto + '» puedes ver cómo te fue en cada pregunta.', '');
     var r = guardarRecord(claveRecord(juegoIdActual, cfgActual.id), pct, estado.segundos);
+    var cantidades = [0, 0, 0, 0];
+    estado.preguntas.forEach(function (id) { cantidades[estado.resultado[id] || 0]++; });
+    // Una expedición perfecta es exacta, no depende del porcentaje redondeado ni de la modalidad.
+    var perfecta = total > 0 && cantidades[1] === total && estado.clics === total && estado.correctos === total && estado.fallados === 0;
+    $('fin-titulo').textContent = perfecta ? '¡Expedición perfecta!' : '¡Expedición completada!';
+    cantidades.forEach(function (cantidad, intento) {
+      $('fin-cantidad-' + intento).textContent = cantidad;
+      var tramo = $('fin-ruta-' + intento);
+      tramo.style.flexGrow = cantidad;
+      tramo.hidden = cantidad === 0;
+    });
+    $('fin-record').classList.toggle('nuevo-record', !!(r.mejor && r.antes));
     $('fin-mapa').textContent = juegoActual.titulo + ' · ' + cfgActual.nombre;
     $('fin-porcentaje').textContent = pct + '%';
     $('fin-tiempo').textContent = formatoTiempo(estado.segundos);
@@ -1350,32 +1624,47 @@
     $('fin-record').textContent = r.mejor
       ? (r.antes ? '¡Nuevo récord en este mapa!' : 'Primer resultado guardado en este mapa.')
       : 'Tu mejor resultado aquí: ' + r.antes.pct + '% en ' + formatoTiempo(r.antes.seg) + '.';
-    // Países en el mundo entero sin que falte ninguno: primero el festejo, luego el resultado
-    var festejar = juegoIdActual === 'paises' && cfgActual.id === 'mundo' && estado.fallados === 0;
+    // Toda expedición perfecta, en cualquier modalidad: primero el festejo, luego el resultado.
     var partida = estado;
     setTimeout(function () {
       if (estado !== partida) return;
-      if (festejar) mostrarFestejo();
-      else { $('fin').classList.remove('oculto'); $('btn-otra-vez').focus(); }
+      if (perfecta) { SONIDO.reproducir('perfecta'); mostrarFestejo(); }
+      else { SONIDO.reproducir('fin'); mostrarResultado(); }
     }, 700);
   }
 
-  var COLORES_CONFETI = ['#d1495b', '#ffb703', '#4f9d69', '#3d72d9', '#f0a04b', '#a8c545', '#9b5de5', '#ffffff'];
+  // Abrir desde el encabezado para que las pantallas pequeñas no salten al pie.
+  function mostrarResultado() {
+    $('juego').inert = true;
+    $('fin').classList.remove('oculto');
+    $('fin').querySelector('.modal').scrollTop = 0;
+    $('fin-titulo').focus({ preventScroll: true });
+  }
+  function ocultarResultado() {
+    $('fin').classList.add('oculto');
+    $('juego').inert = false;
+  }
+
+  var COLORES_CONFETI = ['#d5ad61', '#f9e3a6', '#b58b43', '#f1d492', '#fff4d5', '#7da38d'];
   function mostrarFestejo() {
     var c = $('confeti');
     c.innerHTML = '';
-    for (var i = 0; i < 140; i++) {
+    var pocoMovimiento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Una única lluvia de partículas livianas. La celebración permanece hasta pulsar el botón.
+    if (!pocoMovimiento) for (var i = 0; i < 44; i++) {
       var p = document.createElement('i');
       p.style.left = (Math.random() * 100).toFixed(1) + '%';
       p.style.background = COLORES_CONFETI[i % COLORES_CONFETI.length];
-      p.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
-      p.style.animationDuration = (3 + Math.random() * 3).toFixed(2) + 's';
-      p.style.width = (8 + Math.random() * 8).toFixed(0) + 'px';
-      p.style.height = (12 + Math.random() * 10).toFixed(0) + 'px';
+      p.style.animationDelay = (Math.random() * 2).toFixed(2) + 's';
+      p.style.animationDuration = (3.8 + Math.random() * 2).toFixed(2) + 's';
+      p.style.width = (5 + Math.random() * 6).toFixed(0) + 'px';
+      p.style.height = (7 + Math.random() * 8).toFixed(0) + 'px';
       c.appendChild(p);
     }
+    $('juego').inert = true;
+    $('inicio').inert = true;
     $('festejo').classList.remove('oculto');
-    $('btn-festejo').focus();
+    $('festejo-frase').focus({ preventScroll: true });
   }
   // ---------- Repaso del mapa al terminar ----------
   var MUESTRAS = '<span class="leyenda"><span><i class="m1"></i>a la primera</span> <span><i class="m2"></i>al segundo intento</span> ' +
@@ -1384,7 +1673,8 @@
 
   function repasar() {
     if (!estado || !estado.terminado) return;
-    $('fin').classList.add('oculto');
+    SONIDO.detener();
+    ocultarResultado();
     estado.repaso = true;
     $('btn-ver-resultado').classList.remove('oculto');
     $('busque').textContent = 'Repaso:';
@@ -1403,6 +1693,7 @@
       $('opciones').classList.add('oculto');
       avisar('Toca cualquier lugar para ver qué es y cómo te fue. ' + MUESTRAS, '');
     }
+    $('btn-ver-resultado').focus({ preventScroll: true });
   }
 
   function salirDelRepaso() {
@@ -1435,8 +1726,8 @@
     quitarAnillos();
     ponerAnillo(id, 'anillo-repaso');
     if (juegoActual.alPreguntar) {
-      var cred = juegoActual.alPreguntar(id);
-      if (cred) $('credito').textContent = cred;
+      estado.fotoRepaso = id;
+      mostrarFoto(id);
     }
     $('opciones').querySelectorAll('.opcion').forEach(function (b) {
       b.classList.toggle('elegida', b.getAttribute('data-id') === id);
@@ -1480,19 +1771,22 @@
   $('btn-repasar').addEventListener('click', repasar);
   $('btn-ver-resultado').addEventListener('click', function () {
     if (!estado) return;
-    $('fin').classList.remove('oculto');
-    $('btn-repasar').focus();
+    mostrarResultado();
   });
 
   function cerrarFestejo() {
     if ($('festejo').classList.contains('oculto')) return;
+    SONIDO.detener();
     $('festejo').classList.add('oculto');
     $('confeti').innerHTML = '';
-    if (estado) { $('fin').classList.remove('oculto'); $('btn-otra-vez').focus(); }
+    $('inicio').inert = false;
+    $('juego').inert = false;
+    if (estado) mostrarResultado();
+    else $('titulo-inicio').focus({ preventScroll: true });
   }
   $('btn-festejo').addEventListener('click', cerrarFestejo);
 
-  $('btn-otra-vez').addEventListener('click', function () { $('fin').classList.add('oculto'); avisar('', ''); nuevaPartida(); });
+  $('btn-otra-vez').addEventListener('click', function () { ocultarResultado(); avisar('', ''); nuevaPartida(); $('btn-salir').focus({ preventScroll: true }); });
   $('btn-menu').addEventListener('click', salirAlMenu);
   // Salir: si la partida va a la mitad, se pide un segundo clic para confirmar
   var confirmarSalida = null;
@@ -1509,11 +1803,16 @@
   });
 
   function salirAlMenu() {
+    SONIDO.detener();
+    ++sesionCarga; ++tokenFoto;
+    ocultarCarga();
     clearInterval(reloj);
+    d3svg.interrupt(); reiniciarToques();
     estado = null;
     salirDelRepaso();
     juegoActual = null;
-    $('fin').classList.add('oculto');
+    mapaActual = null;
+    ocultarResultado();
     pintarInicio();
     mostrarPantalla('inicio');
   }
@@ -1522,7 +1821,8 @@
   pintarInicio();
   // Para ver el festejo sin jugar todo el mapa: abrir la página con #festejo al final
   if (location.hash === '#festejo') mostrarFestejo();
-  cargarDatos().then(pintarInicio).catch(function () { /* se avisa al empezar */ });
+  // La bienvenida emite la señal de precarga cuando sus recursos están preparados.
+  // Si se omite, la misma señal se emite al entrar directamente al menú.
 
   // Para pruebas desde la consola del navegador
   window.MundoHobbit = {

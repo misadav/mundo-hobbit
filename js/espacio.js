@@ -1,15 +1,9 @@
 // Mundo Hobbit - sección Espacio: astros, fotos reales y datos curiosos.
-// Las fotos se cargan desde Wikimedia Commons (dominio público o licencia libre); los créditos están en el README.
+// Fotografías locales optimizadas; fuente, autor y licencia de cada una en assets/espacio/CREDITOS.md.
 (function () {
   'use strict';
 
-  var COMMONS = 'https://thumb.wikimedia.org/wikipedia/commons/';
-
-  // Foto de Commons: ruta (carpeta/archivo) y ancho de la miniatura. Ancho 0 = el archivo original (es pequeño).
-  function foto(ruta, ancho) {
-    var archivo = ruta.split('/').pop();
-    return ancho ? COMMONS + 'thumb/' + ruta + '/' + ancho + 'px-' + archivo : COMMONS.replace('thumb.', 'upload.') + ruta;
-  }
+  function foto(id) { return 'assets/espacio/' + id + '.webp'; }
 
   // ---------- Sistema solar ----------
   // x, y, r: lugar y radio del disco en la escena (no está a escala).
@@ -17,22 +11,22 @@
   // anillo: Saturno se toca en una elipse que incluye sus anillos.
   var ASTROS = [
     { id: 'sol', n: 'Sol', a: 'el', x: -330, y: 400, r: 470, f: 0.80, ar: 3860 / 4044,
-      img: foto('b/b4/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg', 1280) },
-    { id: 'mercurio', n: 'Mercurio', x: 232, y: 400, r: 20, f: 0.93, img: foto('d/d9/Mercury_in_color_-_Prockter07-edit1.jpg', 500) },
-    { id: 'venus', n: 'Venus', x: 306, y: 400, r: 31, f: 0.90, img: foto('a/a9/PIA23791-Venus-NewlyProcessedView-20200608.jpg', 500) },
-    { id: 'tierra', n: 'Tierra', a: 'la', x: 400, y: 400, r: 33, f: 0.94, img: foto('9/97/The_Earth_seen_from_Apollo_17.jpg', 500) },
-    { id: 'marte', n: 'Marte', x: 488, y: 400, r: 25, f: 0.92, img: foto('5/56/Mars_Valles_Marineris.jpeg', 500) },
-    { id: 'jupiter', n: 'Júpiter', x: 668, y: 400, r: 100, f: 0.88, img: foto('2/2b/Jupiter_and_its_shrunken_Great_Red_Spot.jpg', 0) },
+      img: foto('sol') },
+    { id: 'mercurio', n: 'Mercurio', x: 232, y: 400, r: 20, f: 0.93, img: foto('mercurio') },
+    { id: 'venus', n: 'Venus', x: 306, y: 400, r: 31, f: 0.90, img: foto('venus') },
+    { id: 'tierra', n: 'Tierra', a: 'la', x: 400, y: 400, r: 33, f: 0.94, img: foto('tierra') },
+    { id: 'marte', n: 'Marte', x: 488, y: 400, r: 25, f: 0.92, img: foto('marte') },
+    { id: 'jupiter', n: 'Júpiter', x: 668, y: 400, r: 100, f: 0.88, img: foto('jupiter') },
     { id: 'saturno', n: 'Saturno', x: 985, y: 400, r: 74, f: 0.40, ar: 2233 / 4613, anillo: 0.47,
-      img: foto('c/c7/Saturn_during_Equinox.jpg', 1280) },
-    { id: 'urano', n: 'Urano', x: 1262, y: 400, r: 50, f: 0.80, img: foto('3/3d/Uranus2.jpg', 500) },
-    { id: 'neptuno', n: 'Neptuno', x: 1392, y: 400, r: 47, f: 0.86, img: foto('5/56/Neptune_Full.jpg', 500) },
-    { id: 'pluton', n: 'Plutón', x: 1500, y: 400, r: 15, f: 0.92, img: foto('e/ef/Pluto_in_True_Color_-_High-Res.jpg', 500) },
-    { id: 'luna', n: 'Luna', a: 'la', x: 430, y: 520, r: 13, f: 0.86, img: foto('d/d2/Full_Moon_%285836482263%29.jpg', 500) },
-    { id: 'io', n: 'Ío', x: 590, y: 580, r: 15, f: 0.98, img: foto('7/7b/Io_highest_resolution_true_color.jpg', 500) },
-    { id: 'europa', n: 'Europa', x: 668, y: 600, r: 14, f: 0.80, img: foto('e/e4/Europa-moon-with-margins.jpg', 500) },
-    { id: 'ganimedes', n: 'Ganímedes', x: 752, y: 580, r: 19, f: 0.95, img: foto('f/f2/Ganymede_g1_true-edit1.jpg', 500) },
-    { id: 'titan', n: 'Titán', x: 985, y: 560, r: 18, f: 0.95, img: foto('4/45/Titan_in_true_color.jpg', 500) }
+      img: foto('saturno') },
+    { id: 'urano', n: 'Urano', x: 1262, y: 400, r: 50, f: 0.80, img: foto('urano') },
+    { id: 'neptuno', n: 'Neptuno', x: 1392, y: 400, r: 47, f: 0.86, img: foto('neptuno') },
+    { id: 'pluton', n: 'Plutón', x: 1500, y: 400, r: 15, f: 0.92, img: foto('pluton') },
+    { id: 'luna', n: 'Luna', a: 'la', x: 430, y: 520, r: 13, f: 0.86, img: foto('luna') },
+    { id: 'io', n: 'Ío', x: 590, y: 580, r: 15, f: 0.98, img: foto('io') },
+    { id: 'europa', n: 'Europa', x: 668, y: 600, r: 14, f: 0.80, img: foto('europa') },
+    { id: 'ganimedes', n: 'Ganímedes', x: 752, y: 580, r: 19, f: 0.95, img: foto('ganimedes') },
+    { id: 'titan', n: 'Titán', x: 985, y: 560, r: 18, f: 0.95, img: foto('titan') }
   ];
   var porAstro = {};
   ASTROS.forEach(function (a) { porAstro[a.id] = a; });
@@ -117,7 +111,7 @@
         var grad = crear('radialGradient', { id: 'grad-sol' }, defs);
         crear('stop', { offset: '0.85', 'stop-color': '#fff' }, grad);
         crear('stop', { offset: '1', 'stop-color': '#000' }, grad);
-        lista.forEach(function (a) {
+        var fotos = lista.map(function (a) {
           var ancho = a.r * 2 / a.f, alto = ancho * (a.ar || 1);
           var recorte;
           if (a.id === 'sol') {
@@ -128,9 +122,11 @@
             if (a.anillo) crear('ellipse', { cx: a.x, cy: a.y, rx: ancho * 0.495, ry: alto * 0.48 }, recorte);
             else crear('circle', { cx: a.x, cy: a.y, r: a.r * 1.03 }, recorte);
           }
-          var img = crear('image', { href: a.img, x: a.x - ancho / 2, y: a.y - alto / 2, width: ancho, height: alto, 'class': 'foto-astro' }, capa);
+          var img = crear('image', { x: a.x - ancho / 2, y: a.y - alto / 2, width: ancho, height: alto, 'class': 'foto-astro' }, capa);
           img.setAttribute(a.id === 'sol' ? 'mask' : 'clip-path', 'url(#recorte-' + a.id + ')');
+          return window.MundoCarga.svgImagen(img, a.img);
         });
+        return Promise.all(fotos);
       }
     };
   }
@@ -206,10 +202,7 @@
   var cielo = null;
   function cargarCielo() {
     if (cielo) return Promise.resolve(cielo);
-    return fetch('data/cielo.json?v=18').then(function (r) {
-      if (!r.ok) throw new Error('cielo.json ' + r.status);
-      return r.json();
-    }).then(function (d) { cielo = d; return d; });
+    return window.MundoCarga.json('data/cielo.json?v=18').then(function (d) { cielo = d; return d; });
   }
 
   // Todo el cielo en un óvalo, girado para que ninguna de las 15 constelaciones quede cortada en el borde
@@ -278,34 +271,34 @@
   // ---------- Galaxias y nebulosas: foto real y cuatro botones ----------
   // w: ancho de la miniatura de Commons (0 = el archivo original, que es pequeño)
   var GALAXIAS = [
-    { id: 'andromeda', n: 'Galaxia de Andrómeda', a: 'la', ruta: '9/98/Andromeda_Galaxy_%28with_h-alpha%29.jpg', w: 1920,
+    { id: 'andromeda', n: 'Galaxia de Andrómeda', a: 'la',
       credito: 'Adam Evans (CC BY 2.0)' },
-    { id: 'orion', n: 'Nebulosa de Orión', a: 'la', ruta: 'f/f3/Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg', w: 1920,
+    { id: 'orion', n: 'Nebulosa de Orión', a: 'la',
       credito: 'NASA, ESA, M. Robberto y el equipo del telescopio Hubble (dominio público)' },
-    { id: 'pilares', n: 'Pilares de la Creación', a: 'los', pl: true, ruta: 'f/f1/Pillars_of_Creation_%28NIRCam_Image%29.jpg', w: 1280,
+    { id: 'pilares', n: 'Pilares de la Creación', a: 'los', pl: true,
       credito: 'NASA, ESA, CSA, STScI, telescopio James Webb (dominio público)' },
-    { id: 'cangrejo', n: 'Nebulosa del Cangrejo', a: 'la', ruta: '0/00/Crab_Nebula.jpg', w: 1920,
+    { id: 'cangrejo', n: 'Nebulosa del Cangrejo', a: 'la',
       credito: 'NASA, ESA, J. Hester y A. Loll, telescopio Hubble (dominio público)' },
-    { id: 'remolino', n: 'Galaxia del Remolino', a: 'la', ruta: 'd/db/Messier51_sRGB.jpg', w: 1920,
+    { id: 'remolino', n: 'Galaxia del Remolino', a: 'la',
       credito: 'NASA y ESA, telescopio Hubble (dominio público)' },
-    { id: 'sombrero', n: 'Galaxia del Sombrero', a: 'la', ruta: '5/5e/M104_ngc4594_sombrero_galaxy_hi-res.jpg', w: 1920,
+    { id: 'sombrero', n: 'Galaxia del Sombrero', a: 'la',
       credito: 'NASA, ESA y Hubble Heritage Team (dominio público)' },
-    { id: 'ojo-gato', n: 'Nebulosa Ojo de Gato', a: 'la', ruta: '5/5a/NGC6543.jpg', w: 1920,
+    { id: 'ojo-gato', n: 'Nebulosa Ojo de Gato', a: 'la',
       credito: 'J. P. Harrington, K. J. Borkowski y NASA, telescopio Hubble (dominio público)' },
-    { id: 'anillo', n: 'Nebulosa del Anillo', a: 'la', ruta: '1/13/M57_The_Ring_Nebula.JPG', w: 0,
+    { id: 'anillo', n: 'Nebulosa del Anillo', a: 'la',
       credito: 'Hubble Heritage Team (AURA, STScI, NASA) (dominio público)' },
-    { id: 'pleyades', n: 'Pléyades', a: 'las', pl: true, ruta: '4/4e/Pleiades_large.jpg', w: 1920,
+    { id: 'pleyades', n: 'Pléyades', a: 'las', pl: true,
       credito: 'NASA, ESA, AURA/Caltech y Observatorio Palomar (dominio público)' },
-    { id: 'via-lactea', n: 'Vía Láctea', a: 'la', ruta: '6/60/ESO_-_Milky_Way.jpg', w: 1920,
+    { id: 'via-lactea', n: 'Vía Láctea', a: 'la',
       credito: 'ESO/S. Brunier (CC BY 4.0)' },
-    { id: 'agujero-negro', n: 'Agujero negro de M87', a: 'el', ruta: '4/4f/Black_hole_-_Messier_87_crop_max_res.jpg', w: 1920,
+    { id: 'agujero-negro', n: 'Agujero negro de M87', a: 'el',
       credito: 'Event Horizon Telescope (CC BY 4.0)' },
-    { id: 'quinteto', n: 'Quinteto de Stephan', a: 'el', ruta: 'b/b1/Stephan%27s_Quintet_taken_by_James_Webb_Space_Telescope.jpg', w: 1920,
+    { id: 'quinteto', n: 'Quinteto de Stephan', a: 'el',
       credito: 'NASA, ESA, CSA, STScI, telescopio James Webb (dominio público)' },
-    { id: 'caballo', n: 'Nebulosa Cabeza de Caballo', a: 'la', ruta: '6/68/Barnard_33.jpg', w: 1920,
+    { id: 'caballo', n: 'Nebulosa Cabeza de Caballo', a: 'la',
       credito: 'Ken Crawford (CC BY-SA 3.0)' }
   ];
-  GALAXIAS.forEach(function (g) { g.img = foto(g.ruta, g.w); porAstro[g.id] = g; });
+  GALAXIAS.forEach(function (g) { g.img = foto(g.id); porAstro[g.id] = g; });
 
   var NOTAS_GALAXIAS = {
     andromeda: 'Es la galaxia grande más cercana a la nuestra. Su luz viaja 2,5 millones de años para llegar hasta ti.',
@@ -342,15 +335,18 @@
       }
     };
   }
-  // Pone la foto de la pregunta y carga de antemano la siguiente. Devuelve el crédito de la foto.
-  function mostrarGalaxia(id, siguiente) {
+  // La pregunta no se habilita hasta que su foto se haya cargado en el SVG.
+  function mostrarGalaxia(id) {
     var g = porAstro[id];
-    if (fotoGalaxia && g) {
-      fotoGalaxia.classList.remove('lista');
-      fotoGalaxia.setAttribute('href', g.img);
-    }
-    if (siguiente && porAstro[siguiente] && typeof Image !== 'undefined') (new Image()).src = porAstro[siguiente].img;
-    return g ? 'Foto: ' + g.credito : '';
+    if (!fotoGalaxia || !g) return { credito: '', lista: Promise.resolve() };
+    var actual = fotoGalaxia.getAttribute('href');
+    if (actual !== g.img && actual !== window.MundoCarga.srcLista(g.img)) fotoGalaxia.classList.remove('lista');
+    var el = fotoGalaxia;
+    var lista = window.MundoCarga.svgImagen(el, g.img);
+    return { credito: 'Foto: ' + g.credito, lista: lista };
+  }
+  function cargarFotos(cfg) {
+    return window.MundoCarga.grupo(cfg.ids.map(function (id) { return porAstro[id].img; }));
   }
   // Tres opciones falsas, al azar entre las del mapa
   function opcionesGalaxia(id, lista) {
@@ -365,11 +361,11 @@
     ASTROS: porAstro,
     NOTAS: NOTAS,
     MAPAS_SOLAR: MAPAS_SOLAR,
-    escenaSolar: escenaSolar, estrellasDeFondo: estrellasDeFondo,
+    escenaSolar: escenaSolar, estrellasDeFondo: estrellasDeFondo, cargarFotos: cargarFotos,
     MAPAS_CONST: MAPAS_CONST, MAPAS_ESTRELLAS: MAPAS_ESTRELLAS, cargarCielo: cargarCielo,
     escenaConstelaciones: escenaConstelaciones, escenaEstrellas: escenaEstrellas,
     MAPAS_GALAXIAS: MAPAS_GALAXIAS, escenaGalaxias: escenaGalaxias, mostrarGalaxia: mostrarGalaxia, opcionesGalaxia: opcionesGalaxia,
     CREDITO_CIELO: 'Cielo: catálogo Hipparcos y d3-celestial de Olaf Frohn (licencia BSD)',
-    CREDITO_SOLAR: 'Fotos: NASA, JPL, ESA, Hubble, SDO, Apolo 17, MESSENGER, New Horizons, Cassini y Voyager (dominio público)'
+    CREDITO_SOLAR: 'Fotos: NASA/JPL-Caltech, ESA, Hubble, SDO, Apolo 17, MESSENGER, New Horizons, Cassini y Voyager.'
   };
 })();

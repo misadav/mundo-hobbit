@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>Mundo Hobbit — regresión móvil</title>
+<style>body{margin:12px;background:#192b29;color:#fff;font:15px system-ui;display:flex;align-items:flex-start;gap:20px}iframe{border:1px solid #9aa;flex:none}section{min-width:320px;max-width:520px}button{font:inherit;padding:8px;margin:3px}pre{white-space:pre-wrap;line-height:1.4;overflow-wrap:anywhere}</style>
+<iframe title="Mundo Hobbit en viewport de prueba" id="movil" width="390" height="844" src="../index.html?sin-bienvenida=1"></iframe>
+<section><h1>Regresión móvil</h1><p>Comprueba los modos, tamaños, giro, fotos y respuestas en el navegador. No sustituye un teléfono físico.</p><button id="run">Ejecutar 18 modos</button><button id="compact">Ejecutar en 320 × 568</button><button id="safe">Ejecutar con zonas seguras</button><pre id="resultado">Listo para probar.</pre></section>
+<script>
+const f=document.getElementById('movil'), result=document.getElementById('resultado'), sleep=ms=>new Promise(a=>setTimeout(a,ms));
+async function until(p,desc,ms=10000){let end=performance.now()+ms;do{if(p())return;await sleep(40);}while(performance.now()<end);throw Error('Tiempo agotado: '+desc);}
+async function run(w,h,seguras=false){
+ if(result.dataset.estado==='running')return;
+ result.dataset.estado='running';result.textContent='';
+ const log=s=>result.textContent+=s+'\n';
+ const modos=[['Países',null],['Capitales','Busca el país'],['Capitales','Elige la capital'],['Banderas',null],['Costa Rica','Provincias'],['Costa Rica','Cantones'],['Costa Rica','Volcanes'],['Costa Rica','Parques nacionales'],['Agua del mundo','Mares y océanos'],['Relieve','Cordilleras'],['Relieve','Desiertos'],['Relieve','Montañas más altas'],['Relieve','Volcanes famosos'],['Espacio','Sistema solar'],['Espacio','La Luna'],['Espacio','Constelaciones'],['Espacio','Estrellas brillantes'],['Espacio','Galaxias y nebulosas']];
+ let n=0,max=0,firstLayout=0,errors=[];
+ try{
+ f.width=w;f.height=h;f.src='../index.html?sin-bienvenida=1&test='+Date.now();
+ await sleep(400);
+ const W=f.contentWindow,d=f.contentDocument, st=()=>W.MundoHobbit?.estado(), $=id=>d.getElementById(id),
+ visible=e=>e&&!e.closest('.oculto')&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0,
+ btn=(sel,name)=>[...d.querySelectorAll(sel)].find(e=>e.querySelector('.nombre')?.textContent===name);
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
+ W.addEventListener('error',e=>errors.push(e.message));W.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
+ await until(()=>btn('#lista-modos .tarjeta-modo','Países'),'menú');
+ const bordes=horizontal=>seguras?(horizontal?{top:0,right:44,bottom:21,left:44}:{top:20,right:0,bottom:34,left:0}):{top:0,right:0,bottom:0,left:0};
+ const aplicarBordes=horizontal=>{const b=bordes(horizontal);for(const [lado,valor] of Object.entries({arriba:b.top,derecha:b.right,abajo:b.bottom,izquierda:b.left}))d.documentElement.style.setProperty('--segura-'+lado,valor+'px');};
+ aplicarBordes(false);
+
+ const layout=(width,height)=>{
+  let game=$('juego').getBoundingClientRect(), grid=visible($('rejilla')), area=(grid?$('rejilla'):$('mapa')).getBoundingClientRect();
+  assert(game.width<=width+1&&game.height<=height+1,'partida fuera del viewport');
+  assert(area.height>=100&&area.width>=100,'área jugable insuficiente: '+Math.round(area.width)+'×'+Math.round(area.height));
+  if (visible(d.querySelector('.foto-galaxia'))) assert(area.height>=140,'la foto de galaxias tiene menos de 140 px: '+Math.round(area.height));
+  assert(area.bottom<=height+1&&area.right<=width+1,'mapa/banderas recortados');
+  const borde=bordes(width>height);
+  assert(area.left>=borde.left-1&&area.top>=borde.top-1&&area.right<=width-borde.right+1&&area.bottom<=height-borde.bottom+1,'área de juego fuera de las zonas seguras');
+  const elems=[ $('btn-salir'),$('pais-buscado'),...(grid?[]:[$('btn-centrar')]),...([...d.querySelectorAll('#opciones button')].filter(visible))];
+  for(const e of elems){const b=e.getBoundingClientRect();assert(b.left>=borde.left-1&&b.right<=width-borde.right+1&&b.top>=borde.top-1&&b.bottom<=height-borde.bottom+1,'control recortado: '+e.textContent.slice(0,38));}
+  return Math.round(area.width)+'×'+Math.round(area.height);
+ };
+ for(const [modo,variante] of modos){
+  const name=variante||modo;
+  btn('#lista-modos .tarjeta-modo',modo).click();
+  if(variante){await until(()=>btn('#lista-variantes .tarjeta-modo',variante),variante);btn('#lista-variantes .tarjeta-modo',variante).click();}
+  const map=d.querySelector('.tarjeta-mapa');assert(map,'sin mapas');
+  let t=performance.now();map.click();
+  await until(()=>st()&&!st().bloqueado&&!st().cargandoFoto&&visible($('pais-buscado'))&&!visible($('cargando')),name);
+  await sleep(90);
+  let elapsed=Math.round(performance.now()-t);max=Math.max(max,elapsed);
+  let a=layout(w,h), actual=W.MundoHobbit.actual();
+  if(name==='La Luna')assert(!!d.querySelector('.foto-luna.lista'),'foto lunar no lista');
+  if(name==='Galaxias y nebulosas')assert(!!d.querySelector('.foto-galaxia.lista'),'foto galáctica no lista');
+  if(name==='Banderas')await until(()=>[...d.querySelectorAll('.bandera img')].every(i=>i.complete&&i.naturalWidth>0),'banderas');
+  // Gira durante la partida: conserva exactamente la pregunta, intentos y puntuación.
+  const clicks=st().clics,indice=st().indice;
+  f.width=h;f.height=w;aplicarBordes(true);await sleep(520);
+  await until(()=>st()&&!st().cargandoFoto&&!visible($('cargando')),'giro '+name);
+  let b=layout(h,w);
+  assert(st().clics===clicks&&st().indice===indice&&W.MundoHobbit.actual()===actual,'giro cambió la partida');
+  f.width=w;f.height=h;aplicarBordes(false);await sleep(500);
+  await until(()=>st()&&!st().cargandoFoto,'vuelta vertical');
+  assert(W.MundoHobbit.actual()===actual,'regreso cambió pregunta');
+  // Para la respuesta se usan los botones reales cuando existen; en el mapa
+  // el hook de prueba permite comprobar puntuación sin depender de la pregunta aleatoria.
+  const respuestas=[...d.querySelectorAll('#opciones button[data-id],#rejilla button[data-id]')].filter(visible);
+  const wrong=respuestas.find(e=>e.dataset.id!==actual&&!e.disabled);
+  const incorrecto=wrong?wrong.dataset.id:st().preguntas.find(id=>id!==actual);
+  assert(incorrecto,'falta respuesta de prueba');
+  if(wrong)wrong.click();else W.MundoHobbit.responder(incorrecto);
+  assert(st().clics===clicks+1&&st().intentos===1&&st().correctos===0&&!st().bloqueado,'error alteró estado');
+  assert($('aviso').classList.contains('respuesta-fallo')&&d.querySelectorAll('#intentos .gastado.intento-perdido').length===1,'falta aviso o estrella');
+  assert(wrong?wrong.classList.contains('fallo-amable'):!!d.querySelector('#mapa .toque-mal'),'falta señal del error');
+  layout(w,h);
+  const correct=respuestas.find(e=>e.dataset.id===actual);
+  if(correct)correct.click();else W.MundoHobbit.responder(actual);
+  assert(st().clics===clicks+2&&st().correctos===1&&st().resultado[actual]===2&&st().bloqueado,'respuesta no registrada');
+  assert($('aviso').classList.contains('respuesta-acierto')&&d.querySelector('.destello-acierto'),'falta destello del acierto');
+  assert($('aviso').querySelector('.sello-respuesta[aria-hidden="true"]'),'sello decorativo no oculto a lector');
+  assert(W.getComputedStyle($('pais-buscado')).color==='rgb(255, 249, 229)','contraste del título durante acierto');
+  layout(w,h);
+  log('✓ '+name+' · '+a+' / '+b+' · '+elapsed+' ms');
+  n++;
+  $('btn-salir').click();if(st())$('btn-salir').click();
+  await until(()=>visible($('inicio')),'volver al menú');
+ }
+ assert(errors.length===0,'Errores de JavaScript: '+errors.join('; '));log('\n'+n+'/'+modos.length+' modos con acierto, error y giro; sin errores de JavaScript.\nMáxima preparación observada: '+max+' ms (navegador de pruebas, no móvil físico).');result.dataset.estado='passed';
+ }catch(e){log('✗ '+n+'/'+modos.length+' · '+e.message+'\n'+errors.join('; '));result.dataset.estado='failed';}
+}
+document.getElementById('run').onclick=()=>run(390,844);document.getElementById('compact').onclick=()=>run(320,568);document.getElementById('safe').onclick=()=>run(390,844,true);
+</script>
+</html>

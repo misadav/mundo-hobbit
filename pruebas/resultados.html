@@ -1,0 +1,80 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Mundo Hobbit — prueba de resultados</title>
+<style>body{margin:10px;background:#162c28;color:#fff;font:15px system-ui}button{font:inherit;padding:8px;margin:3px}main{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}iframe{border:1px solid #80978b;display:block;margin:auto}h2{margin:6px 0;font-size:15px}pre{white-space:pre-wrap;margin:6px 0}</style>
+<button id="run">Comprobar resultados</button><button id="actions">Comprobar repaso, repetir y volver al menú</button>
+<pre id="log">Listo para probar.</pre>
+<main>
+<section><h2>Resultado de Agua · 390 × 844</h2><iframe id="agua" title="Resultado por intentos" width="390" height="844"></iframe></section>
+<section><h2>Resultado perfecto de Espacio · 320 × 568</h2><iframe id="espacio" title="Resultado perfecto" width="320" height="568"></iframe></section>
+<section><h2>Agua · un intento adicional</h2><iframe id="reintento" title="Resultado sin celebración" width="390" height="844"></iframe></section>
+<section><h2>Agua · perfecto</h2><iframe id="agua-perfecta" title="Celebración en mapa" width="390" height="844"></iframe></section>
+<section><h2>Celebración familiar · demostración</h2><iframe id="festejo" title="Celebración de demostración" width="390" height="844"></iframe></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms)), log=s=>$('log').textContent+=s+'\n';
+const assert=(value,msg)=>{if(!value)throw Error(msg)};
+async function until(fn,desc,ms=15000){let end=performance.now()+ms;do{if(fn())return;await sleep(35)}while(performance.now()<end);throw Error('Tiempo agotado: '+desc)}
+function borde(f,landscape=false){const d=f.contentDocument.documentElement;for(const [k,v] of Object.entries(landscape?{arriba:0,derecha:44,abajo:21,izquierda:44}:{arriba:20,derecha:0,abajo:34,izquierda:0}))d.style.setProperty('--segura-'+k,v+'px')}
+async function jugar(id,modo,variante,mapa,patron){
+ const f=$(id),w=+f.width,h=+f.height;
+ f.src='../index.html?sin-bienvenida=1&qa='+Date.now();
+ await until(()=>f.contentWindow.MundoHobbit&&f.contentDocument.querySelector('.tarjeta-modo'),id+' menú');
+ const d=f.contentDocument,W=f.contentWindow,st=()=>W.MundoHobbit.estado(),el=id=>d.getElementById(id);
+ const tarjeta=(sel,name)=>[...d.querySelectorAll(sel)].find(e=>e.querySelector('.nombre')?.textContent===name);
+ if(id!=='espacio')borde(f);
+ tarjeta('#lista-modos .tarjeta-modo',modo).click();
+ await until(()=>tarjeta('#lista-variantes .tarjeta-modo',variante),variante);
+ tarjeta('#lista-variantes .tarjeta-modo',variante).click();
+ await until(()=>tarjeta('.tarjeta-mapa',mapa),mapa);
+ tarjeta('.tarjeta-mapa',mapa).click();
+ await until(()=>st()&&!st().bloqueado&&!st().cargandoFoto,id+' inicio');
+ const total=st().preguntas.length,esperado=[0,0,0,0];
+ for(let i=0;i<total;i++){
+   await until(()=>st().indice===i&&!st().bloqueado&&!st().cargandoFoto,'pregunta '+i);
+   const actual=W.MundoHobbit.actual(),intento=patron?patron[i]:1;
+   const otro=st().preguntas.find(x=>x!==actual);
+   for(let j=0;j<(intento?intento-1:3);j++)W.MundoHobbit.responder(otro);
+   if(intento){
+     const b=[...d.querySelectorAll('#opciones button[data-id]')].find(e=>e.dataset.id===actual&&!e.disabled);
+     if(b)b.click();else W.MundoHobbit.responder(actual);
+   }
+   esperado[intento]++;
+ }
+ const perfecta=esperado[1]===total;
+ const visible=id=>!el(id).classList.contains('oculto');
+ await until(()=>visible('fin')||visible('festejo'),id+' cierre');
+ assert(visible('festejo')===perfecta,'celebración incorrecta: '+id);
+ if(perfecta){
+   assert(!visible('fin'),'resultado encima del festejo');
+   assert(el('juego').inert&&el('inicio').inert,'interacción detrás del festejo');
+   assert(el('festejo').querySelector('.festejo-logro').textContent==='¡Expedición perfecta!','título del festejo');
+   assert(el('festejo-frase').textContent==='¡Estaba chambita chambita!','frase modificada');
+   el('btn-festejo').click();
+   assert(!visible('festejo')&&visible('fin'),'festejo no abre el resultado');
+   log('✓ '+id+' · festejo real → resultado');
+ }else{
+   assert(visible('fin'),'no aparece el resultado');
+   log('✓ '+id+' · sin festejo');
+ }
+ assert(el('fin-titulo').textContent===(perfecta?'¡Expedición perfecta!':'¡Expedición completada!'),'título de resultado incorrecto');
+ const pct=Math.round(st().correctos/st().clics*100);
+ assert(el('fin-porcentaje').textContent===pct+'%','porcentaje cambiado');
+ for(let i=0;i<4;i++)assert(+el('fin-cantidad-'+i).textContent===esperado[i],'desglose incorrecto '+i);
+ assert(el('btn-repasar').textContent===(id==='espacio'?'Repasar fotos':'Repasar el mapa'),'repaso no adaptado al modo');
+ assert(el('juego').inert,'juego detrás del diálogo sigue habilitado');
+ assert(d.activeElement===el('fin-titulo'),'foco inicial incorrecto');
+ const modal=el('fin').querySelector('.modal'), check=()=>{const r=modal.getBoundingClientRect();assert(r.left>=-1&&r.top>=-1&&r.right<=+f.width+1&&r.bottom<=+f.height+1,'diálogo sale del viewport');assert(modal.scrollWidth<=modal.clientWidth+1,'desborda horizontalmente');};
+ check();f.width=h;f.height=w;if(id!=='espacio')borde(f,true);await sleep(300);check();f.width=w;f.height=h;if(id!=='espacio')borde(f);await sleep(300);check();
+ log('✓ '+id+' · '+pct+'% · reparto '+esperado.join('/')+' · giro correcto');
+}
+$('run').onclick=async()=>{if($('log').dataset.estado==='running')return;$('log').dataset.estado='running';$('log').textContent='';try{
+ $('festejo').src='../index.html#festejo';await until(()=>$('festejo').contentDocument.querySelector('#festejo:not(.oculto)'),'festejo');
+ borde($('festejo'));assert($('festejo').contentDocument.getElementById('festejo-frase').textContent==='¡Estaba chambita chambita!','frase modificada');log('✓ celebración familiar');
+ // Cada partida debe tener el foco exclusivo para verificar el diálogo sin interferencia.
+ await jugar('agua','Agua del mundo','Mares y océanos','Los cinco océanos',[1,2,3,0,1]);
+ await jugar('espacio','Espacio','Galaxias y nebulosas','Las más famosas',null);
+ await jugar('reintento','Agua del mundo','Mares y océanos','Los cinco océanos',[2,1,1,1,1]);
+ await jugar('agua-perfecta','Agua del mundo','Mares y océanos','Los cinco océanos',null);
+ log('Resultados correctos');$('log').dataset.estado='passed';
+ }catch(e){log('✗ '+e.message);$('log').dataset.estado='failed'}};
+$('actions').onclick=async()=>{try{for(const id of ['agua','espacio']){const f=$(id),d=f.contentDocument,W=f.contentWindow,el=id=>d.getElementById(id);assert(!el('fin').classList.contains('oculto'),'abre el resultado primero');el('btn-repasar').click();assert(W.MundoHobbit.estado().repaso&&!el('juego').inert,'repaso no disponible');el('btn-ver-resultado').click();assert(!el('fin').classList.contains('oculto'),'no vuelve al resultado');el('btn-otra-vez').click();await until(()=>W.MundoHobbit.estado()&&W.MundoHobbit.estado().indice===0&&!W.MundoHobbit.estado().bloqueado,'repetir mapa');assert(!el('juego').inert,'juego bloqueado');el('btn-salir').click();await until(()=>!el('inicio').classList.contains('oculto'),'menú');log('✓ '+id+' · repaso / repetir / menú');}const df=$('festejo').contentDocument;df.getElementById('btn-festejo').click();assert(df.getElementById('festejo').classList.contains('oculto')&&!df.getElementById('inicio').inert,'festejo no cierra');log('✓ celebración cierra');}catch(e){log('✗ '+e.message)}};
+</script></html>
