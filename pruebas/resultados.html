@@ -28,6 +28,14 @@ async function jugar(id,modo,variante,mapa,patron){
  tarjeta('.tarjeta-mapa',mapa).click();
  await until(()=>st()&&!st().bloqueado&&!st().cargandoFoto,id+' inicio');
  const total=st().preguntas.length,esperado=[0,0,0,0];
+ const visible=id=>!el(id).classList.contains('oculto');
+ const transitorios=[];
+ const observarCierre=()=>{
+   if(el('pais-buscado').textContent==='¡Listo!' || el('aviso').textContent.includes('Terminaste la expedición.'))transitorios.push('mensaje intermedio');
+   if(st().terminado&&!visible('fin')&&!visible('festejo'))transitorios.push('pausa sin diálogo');
+ };
+ const observer=new W.MutationObserver(observarCierre);
+ for(const objetivo of ['pais-buscado','aviso','fin','festejo','progreso'])observer.observe(el(objetivo),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
  for(let i=0;i<total;i++){
    await until(()=>st().indice===i&&!st().bloqueado&&!st().cargandoFoto,'pregunta '+i);
    const actual=W.MundoHobbit.actual(),intento=patron?patron[i]:1;
@@ -40,8 +48,10 @@ async function jugar(id,modo,variante,mapa,patron){
    esperado[intento]++;
  }
  const perfecta=esperado[1]===total;
- const visible=id=>!el(id).classList.contains('oculto');
  await until(()=>visible('fin')||visible('festejo'),id+' cierre');
+ observarCierre();observer.disconnect();
+ assert(transitorios.length===0,'pantalla intermedia: '+transitorios.join(', '));
+ log('✓ '+id+' · cierre directo sin mensaje ni pausa intermedia');
  assert(visible('festejo')===perfecta,'celebración incorrecta: '+id);
  if(perfecta){
    assert(!visible('fin'),'resultado encima del festejo');
@@ -70,7 +80,7 @@ $('run').onclick=async()=>{if($('log').dataset.estado==='running')return;$('log'
  $('festejo').src='../index.html#festejo';await until(()=>$('festejo').contentDocument.querySelector('#festejo:not(.oculto)'),'festejo');
  borde($('festejo'));assert($('festejo').contentDocument.getElementById('festejo-frase').textContent==='¡Estaba chambita chambita!','frase modificada');log('✓ celebración familiar');
  // Cada partida debe tener el foco exclusivo para verificar el diálogo sin interferencia.
- await jugar('agua','Agua del mundo','Mares y océanos','Los cinco océanos',[1,2,3,0,1]);
+ await jugar('agua','Agua del mundo','Mares y océanos','Los cinco océanos',[1,2,3,1,0]);
  await jugar('espacio','Espacio','Galaxias y nebulosas','Las más famosas',null);
  await jugar('reintento','Agua del mundo','Mares y océanos','Los cinco océanos',[2,1,1,1,1]);
  await jugar('agua-perfecta','Agua del mundo','Mares y océanos','Los cinco océanos',null);
