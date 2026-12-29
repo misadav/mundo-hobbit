@@ -1,0 +1,498 @@
+[
+  {
+    "id": "sol",
+    "archivo": "assets/espacio/sol.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg/1280px-The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA/SDO (AIA)",
+    "credito": "http://sdo.gsfc.nasa.gov/assets/img/browse/2010/08/19/20100819_003221_4096_0304.jpg",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1280,
+      1222
+    ],
+    "bytes": 316782
+  },
+  {
+    "id": "mercurio",
+    "archivo": "assets/espacio/mercurio.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Mercury_in_color_-_Prockter07-edit1.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Mercury_in_color_-_Prockter07-edit1.jpg/500px-Mercury_in_color_-_Prockter07-edit1.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "National Aeronautics and Space Administration / Johns Hopkins University Applied Physics Laboratory / Carnegie Institution of Washington",
+    "credito": "NASA . Edited version of Mercury in color - Prockter07.jpg by jjron (cropped to square).",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      500,
+      500
+    ],
+    "bytes": 27474
+  },
+  {
+    "id": "venus",
+    "archivo": "assets/espacio/venus.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:PIA23791-Venus-NewlyProcessedView-20200608.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/PIA23791-Venus-NewlyProcessedView-20200608.jpg/500px-PIA23791-Venus-NewlyProcessedView-20200608.jpg",
+    "licencia": "JPL Image Use Policy (reutilización con atribución)",
+    "url_licencia": "https://www.jpl.nasa.gov/jpl-image-use-policy/",
+    "autor": "Courtesy NASA/JPL-Caltech",
+    "credito": "https://photojournal.jpl.nasa.gov/figures/PIA23791_fig2.jpg (Image) https://photojournal.jpl.nasa.gov/catalog/PIA23791 (Summary)",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      500,
+      500
+    ],
+    "bytes": 10352
+  },
+  {
+    "id": "tierra",
+    "archivo": "assets/espacio/tierra.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/500px-The_Earth_seen_from_Apollo_17.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA/Apollo 17 crew; taken by either Harrison Schmitt or Ron Evans",
+    "credito": "https://web.archive.org/web/20160112123725/http://grin.hq.nasa.gov/ABSTRACTS/GPN-2000-001138.html ( image link ); see also https://www.nasa.gov/multimedia/imagegallery/image_feature_329.html",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      500,
+      500
+    ],
+    "bytes": 63620
+  },
+  {
+    "id": "marte",
+    "archivo": "assets/espacio/marte.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Mars_Valles_Marineris.jpeg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Mars_Valles_Marineris.jpeg/500px-Mars_Valles_Marineris.jpeg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA / USGS (see PIA04304 catalog page )",
+    "credito": "http://nssdc.gsfc.nasa.gov/photo_gallery/photogallery-mars.html http://nssdc.gsfc.nasa.gov/image/planetary/mars/marsglobe1.jpg",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      500,
+      500
+    ],
+    "bytes": 33386
+  },
+  {
+    "id": "jupiter",
+    "archivo": "assets/espacio/jupiter.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg",
+    "imagen_original": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Jupiter_and_its_shrunken_Great_Red_Spot.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA, ESA, and A. Simon (Goddard Space Flight Center)",
+    "credito": "http://www.spacetelescope.org/images/heic1410a/ or http://hubblesite.org/newscenter/archive/releases/2014/24/image/b/ ( Archive )",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      940,
+      940
+    ],
+    "bytes": 40464
+  },
+  {
+    "id": "saturno",
+    "archivo": "assets/espacio/saturno.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Saturn_during_Equinox.jpg/1280px-Saturn_during_Equinox.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA / JPL / Space Science Institute",
+    "credito": "http://www.ciclops.org/view/5155/Saturn-Four-Years-On http://www.nasa.gov/images/content/365640main_PIA11141_full.jpg http://photojournal.jpl.nasa.gov/catalog/PIA11141",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1280,
+      620
+    ],
+    "bytes": 17146
+  },
+  {
+    "id": "urano",
+    "archivo": "assets/espacio/urano.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Uranus2.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Uranus2.jpg/500px-Uranus2.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA/JPL-Caltech",
+    "credito": "https://web.archive.org/web/20090119235457/http://planetquest.jpl.nasa.gov/milestones_show/slide1.html ( image link ) http://photojournal.jpl.nasa.gov/catalog/PIA18182 ( image link )",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      500,
+      500
+    ],
+    "bytes": 4616
+  },
+  {
+    "id": "neptuno",
+    "archivo": "assets/espacio/neptuno.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Neptune_Full.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Neptune_Full.jpg/500px-Neptune_Full.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA",
+    "credito": "JPL image",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      500,
+      500
+    ],
+    "bytes": 9930
+  },
+  {
+    "id": "pluton",
+    "archivo": "assets/espacio/pluton.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Pluto_in_True_Color_-_High-Res.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Pluto_in_True_Color_-_High-Res.jpg/500px-Pluto_in_True_Color_-_High-Res.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Alex Parker",
+    "credito": "http://pluto.jhuapl.edu/Galleries/Featured-Images/image.php?page=1&gallery_id=2&image_id=543",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      500,
+      500
+    ],
+    "bytes": 40840
+  },
+  {
+    "id": "luna",
+    "archivo": "assets/espacio/luna.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Full_Moon_%285836482263%29.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Full_Moon_%285836482263%29.jpg/500px-Full_Moon_%285836482263%29.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA Goddard Space Flight Center from Greenbelt, MD, USA",
+    "credito": "Full Moon",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      500,
+      500
+    ],
+    "bytes": 45524
+  },
+  {
+    "id": "io",
+    "archivo": "assets/espacio/io.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Io_highest_resolution_true_color.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Io_highest_resolution_true_color.jpg/500px-Io_highest_resolution_true_color.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA / JPL / University of Arizona",
+    "credito": "This image or video was catalogued by Jet Propulsion Laboratory of the United States National Aeronautics and Space Administration (NASA) under Photo ID: PIA02308 .",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      500,
+      500
+    ],
+    "bytes": 34478
+  },
+  {
+    "id": "europa",
+    "archivo": "assets/espacio/europa.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Europa-moon-with-margins.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Europa-moon-with-margins.jpg/500px-Europa-moon-with-margins.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA/JPL/DLR",
+    "credito": "Derivative of File:Europa-moon.jpg",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      500,
+      500
+    ],
+    "bytes": 42676
+  },
+  {
+    "id": "ganimedes",
+    "archivo": "assets/espacio/ganimedes.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Ganymede_g1_true-edit1.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Ganymede_g1_true-edit1.jpg/500px-Ganymede_g1_true-edit1.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA/JPL (edited by PlanetUser )",
+    "credito": "http://photojournal.jpl.nasa.gov/catalog/PIA00716",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      500,
+      500
+    ],
+    "bytes": 38302
+  },
+  {
+    "id": "titan",
+    "archivo": "assets/espacio/titan.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Titan_in_true_color.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Titan_in_true_color.jpg/500px-Titan_in_true_color.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA/JPL-Caltech/Space Science Institute",
+    "credito": "http://photojournal.jpl.nasa.gov/catalog/PIA14602",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      500,
+      500
+    ],
+    "bytes": 4848
+  },
+  {
+    "id": "andromeda",
+    "archivo": "assets/espacio/andromeda.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_%28with_h-alpha%29.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Andromeda_Galaxy_%28with_h-alpha%29.jpg/1920px-Andromeda_Galaxy_%28with_h-alpha%29.jpg",
+    "licencia": "CC BY 2.0",
+    "url_licencia": "https://creativecommons.org/licenses/by/2.0",
+    "autor": "Adam Evans",
+    "credito": "M31, the Andromeda Galaxy (now with h-alpha) Uploaded by NotFromUtrecht",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1600,
+      1051
+    ],
+    "bytes": 447588
+  },
+  {
+    "id": "orion",
+    "archivo": "assets/espacio/orion.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg/1920px-Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team",
+    "credito": "http://hubblesite.org/newscenter/newsdesk/archive/releases/2006/01/ https://www.spacetelescope.org/news/heic0601/",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1600,
+      1600
+    ],
+    "bytes": 122626
+  },
+  {
+    "id": "pilares",
+    "archivo": "assets/espacio/pilares.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Pillars_of_Creation_%28NIRCam_Image%29.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Pillars_of_Creation_%28NIRCam_Image%29.jpg/1280px-Pillars_of_Creation_%28NIRCam_Image%29.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "SCIENCE: NASA, ESA, CSA, STScI; IMAGE PROCESSING: Joseph DePasquale (STScI), Anton M. Koekemoer (STScI), Alyssa Pagan (STScI)",
+    "credito": "https://webbtelescope.org/contents/media/images/2022/052/01GF423GBQSK6ANC89NTFJW8VM",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      924,
+      1600
+    ],
+    "bytes": 510368
+  },
+  {
+    "id": "cangrejo",
+    "archivo": "assets/espacio/cangrejo.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Crab_Nebula.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Crab_Nebula.jpg/1920px-Crab_Nebula.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA , ESA , J. Hester and A. Loll (Arizona State University)",
+    "credito": "A Giant Hubble Mosaic of the Crab Nebula",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1600,
+      1600
+    ],
+    "bytes": 516394
+  },
+  {
+    "id": "remolino",
+    "archivo": "assets/espacio/remolino.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Messier51_sRGB.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Messier51_sRGB.jpg/1920px-Messier51_sRGB.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA and European Space Agency",
+    "credito": "http://antwrp.gsfc.nasa.gov/apod/ap050428.html SOURCE OF 2ND VERSION: http://www.spacetelescope.org/images/heic0506a/ also bigger versions up to about 12000x8000 pixel available",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1600,
+      1110
+    ],
+    "bytes": 259718
+  },
+  {
+    "id": "sombrero",
+    "archivo": "assets/espacio/sombrero.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:M104_ngc4594_sombrero_galaxy_hi-res.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/M104_ngc4594_sombrero_galaxy_hi-res.jpg/1920px-M104_ngc4594_sombrero_galaxy_hi-res.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA/ESA and The Hubble Heritage Team (STScI/AURA)",
+    "credito": "http://www.spacetelescope.org/images/opo0328a/ ([cdn.spacetelescope.org/archives/images/screen/opo0328a.jpg direct link]) http://hubblesite.org/newscenter/newsdesk/archive/releases/2003/28/image/a",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1600,
+      897
+    ],
+    "bytes": 122338
+  },
+  {
+    "id": "ojo-gato",
+    "archivo": "assets/espacio/ojo-gato.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:NGC6543.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/NGC6543.jpg/1920px-NGC6543.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "J.P. Harrington and K.J. Borkowski (University of Maryland), and NASA",
+    "credito": "HST's Greatest Hits",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1600,
+      1600
+    ],
+    "bytes": 46330
+  },
+  {
+    "id": "anillo",
+    "archivo": "assets/espacio/anillo.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:M57_The_Ring_Nebula.JPG",
+    "imagen_original": "https://upload.wikimedia.org/wikipedia/commons/1/13/M57_The_Ring_Nebula.JPG",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "The Hubble Heritage Team (AURA/STScI/NASA)",
+    "credito": "https://hubblesite.org/contents/news-releases/1999/news-1999-01.html ( direct link )",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1215,
+      1241
+    ],
+    "bytes": 41564
+  },
+  {
+    "id": "pleyades",
+    "archivo": "assets/espacio/pleyades.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Pleiades_large.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Pleiades_large.jpg/1920px-Pleiades_large.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA, ESA, AURA/Caltech, Palomar Observatory The science team consists of: D. Soderblom and E. Nelan (STScI), F. Benedict and B. Arthur (U. Texas), and B. Jones (Lick Obs.)",
+    "credito": "https://hubblesite.org/contents/media/images/2004/20/1562-Image.html?Topic=104-stars-and-nebulas&keyword=pleiades ( TIF image link )",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1600,
+      1153
+    ],
+    "bytes": 210706
+  },
+  {
+    "id": "via-lactea",
+    "archivo": "assets/espacio/via-lactea.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:ESO_-_Milky_Way.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/ESO_-_Milky_Way.jpg/1920px-ESO_-_Milky_Way.jpg",
+    "licencia": "CC BY 4.0",
+    "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+    "autor": "ESO/ S. Brunier",
+    "credito": "https://www.eso.org/public/images/eso0932a/",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1600,
+      800
+    ],
+    "bytes": 228432
+  },
+  {
+    "id": "agujero-negro",
+    "archivo": "assets/espacio/agujero-negro.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Black_hole_-_Messier_87_crop_max_res.jpg/1920px-Black_hole_-_Messier_87_crop_max_res.jpg",
+    "licencia": "CC BY 4.0",
+    "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+    "autor": "Event Horizon Telescope , uploader cropped and converted TIF to JPG",
+    "credito": "This media was produced by the European Southern Observatory (ESO), under the identifier eso1907a This tag does not indicate the copyright status of the attached work. A normal copyright tag is still required. See Commons:Licensing .",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1600,
+      1600
+    ],
+    "bytes": 19610
+  },
+  {
+    "id": "quinteto",
+    "archivo": "assets/espacio/quinteto.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Stephan%27s_Quintet_taken_by_James_Webb_Space_Telescope.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Stephan%27s_Quintet_taken_by_James_Webb_Space_Telescope.jpg/1920px-Stephan%27s_Quintet_taken_by_James_Webb_Space_Telescope.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "Image: National Aeronautics and Space Administration (a U.S. federal government agency; https://www.nasa.gov/ ) European space agency ( https://www.esa.int/ ), Canadian Space Agency ( https://www.asc-csa.gc.ca/eng/ ) Space Telescope Science Institute ( https://www.stsci.edu/ , science operations center for the Hubble Space Telescope )",
+    "credito": "https://webbtelescope.org/contents/media/images/2022/034/01G7DA5ADA2WDSK1JJPQ0PTG4A",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1600,
+      1534
+    ],
+    "bytes": 197612
+  },
+  {
+    "id": "caballo",
+    "archivo": "assets/espacio/caballo.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Barnard_33.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Barnard_33.jpg/1920px-Barnard_33.jpg",
+    "licencia": "CC BY-SA 3.0",
+    "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
+    "autor": "Ken Crawford",
+    "credito": "Image description: http://www.imagingdeepsky.com/Nebulae/Horsehead/Horsehead.htm Direct link to the image: http://www.imagingdeepsky.com/Nebulae/Horsehead/FullSizeJpg/Horsehead.jpg",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1600,
+      1573
+    ],
+    "bytes": 177200
+  },
+  {
+    "id": "luna-mapa-1280",
+    "archivo": "assets/espacio/luna-mapa-1280.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO_5000.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Moon_nearside_LRO_5000.jpg/1280px-Moon_nearside_LRO_5000.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA/GSFC/Arizona State University",
+    "credito": "https://solarviews.com/cap/vss/VSS00171.htm",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1280,
+      1280
+    ],
+    "bytes": 458638
+  },
+  {
+    "id": "luna-mapa-1920",
+    "archivo": "assets/espacio/luna-mapa-1920.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO_5000.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Moon_nearside_LRO_5000.jpg/1920px-Moon_nearside_LRO_5000.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA/GSFC/Arizona State University",
+    "credito": "https://solarviews.com/cap/vss/VSS00171.htm",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      1920,
+      1920
+    ],
+    "bytes": 1037550
+  },
+  {
+    "id": "luna-mapa-3840",
+    "archivo": "assets/espacio/luna-mapa-3840.webp",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO_5000.jpg",
+    "imagen_original": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Moon_nearside_LRO_5000.jpg/3840px-Moon_nearside_LRO_5000.jpg",
+    "licencia": "Public domain",
+    "url_licencia": "",
+    "autor": "NASA/GSFC/Arizona State University",
+    "credito": "https://solarviews.com/cap/vss/VSS00171.htm",
+    "modificaciones": "Conversión a WebP y reducción de resolución si procede, sin recorte ni alteración del contenido visual.",
+    "dimensiones": [
+      3840,
+      3840
+    ],
+    "bytes": 4217676
+  }
+]

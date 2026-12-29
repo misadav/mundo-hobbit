@@ -1,0 +1,65 @@
+html.en-bienvenida, html.en-bienvenida body { overflow: hidden; overscroll-behavior: none; }
+.bienvenida-capa { position: fixed; inset: 0; z-index: 1000; height: var(--alto-visible, 100%); background: #163b36; }
+.bienvenida-marco { display: block; width: 100%; height: 100%; border: 0; }
+.bienvenida-fallback { position: absolute; right: 16px; top: 16px; border-radius: 99px; background: #173b34; color: #fff4de; border: 1px solid #f1e1ad; padding: 12px 18px; font: inherit; cursor: pointer; }
+.bienvenida-fallback[hidden] { display: none; }
+#inicio {--bosque:#123e35;--oro:#f9d185; padding:0 20px 48px;max-width:1060px;color:var(--bosque)}
+#inicio .portada {position:relative;isolation:isolate;overflow:hidden;margin:0 -20px 24px;height:clamp(230px,35vw,350px);background:linear-gradient(0deg,#082e28 0%,#082e28bf 20%,transparent 56%),url(../bienvenida/assets/arenal.webp) 35% 47%/cover;border-radius:0 0 26px 26px;box-shadow:0 5px 14px #41321026;border-bottom:3px solid #d9ad5f}
+#inicio .logo {position:absolute;right:4%;top:5%;width:42%;height:75%;object-fit:contain;filter:drop-shadow(0 8px 5px #25190555);z-index:-1}
+.portada>div {position:absolute;bottom:9%;left:5%;text-shadow:0 2px 5px #031e19}
+#inicio h1 {font: bold clamp(2.1rem,6vw,4rem)/1.12 Georgia,serif;letter-spacing:-.04em;color:#fff0c9;margin:3px 0 0}
+#titulo-inicio:focus {outline:none}
+.bienvenida-lema {font-size:.77rem;font-weight:750;text-transform:uppercase;letter-spacing:.11em;color:var(--oro)}
+.repetir-bienvenida {position:absolute;right:4%;bottom:9%;border:1px solid #ffdda690;background:#0b302dda;color:#fff3d0;min-height:44px;font:600 .92rem system-ui;padding:6px 15px;border-radius:24px;cursor:pointer}
+#inicio .elija {font:700 clamp(1.34rem,3.2vw,1.85rem)/1.25 Georgia,serif;margin:26px 0 16px;display:flex;align-items:center;gap:14px}
+.elija:after {content:"";flex:1;height:1px;background:linear-gradient(90deg,#bf9455,transparent)}
+#inicio .lista-modos,#inicio .lista-mapas {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:14px}
+#inicio .tarjeta-modo,#inicio .tarjeta-mapa {min-width:0;position:relative;border:1px solid #d7c7a6;box-shadow:0 3px 0 #e6d8bb,0 5px 12px #4839180a;border-radius:17px;background:linear-gradient(145deg,#fffef9,#fff9eb);padding:18px 15px;gap:6px;color:#173d34}
+#inicio .nombre {color:inherit;font:700 1.23rem/1.12 Georgia,serif;overflow-wrap:anywhere}
+#inicio .detalle {display:block;color:#51594c;font-size:.94rem;line-height:1.32}
+#inicio .record {color:#825c26;font-size:.87rem}
+#inicio .record.vacio {display:none}
+#inicio .tarjeta-modo.elegida {color:#fff4d3;background:linear-gradient(145deg,#21594a,#103b34);border-color:#bd913e;box-shadow:0 3px 0 #ba903f}
+#inicio .elegida .detalle {color:#f4eedc}
+#inicio .marca {top:8px;right:8px;box-shadow:none;background:#ffda91;color:#163931;font-size:.76rem;padding:3px 8px}
+#lista-variantes .elegida {padding-top:36px}
+#inicio #lista-modos {grid-template-columns:repeat(4,minmax(0,1fr))}
+#inicio #lista-modos button {align-items:center;justify-content:flex-start;text-align:center;padding:12px 12px 16px}
+.modo-icono {display:grid;place-items:center;width:108px;height:76px;font-size:3.4rem;line-height:1;filter:drop-shadow(0 3px 2px #57371126)}
+#lista-modos button:is(:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(6)) .modo-icono {font-size:0;background:url(../bienvenida/assets/landmarks.webp) 0 0/300% 200% no-repeat}
+#lista-modos button:nth-child(2) .modo-icono {background-position:50% 100%}
+#lista-modos button:nth-child(5) .modo-icono {background-position:100% 0}
+#lista-modos button:nth-child(6) .modo-icono {background-position:50% 0}
+#inicio #lista-modos button:last-child {grid-column:span 2;background:linear-gradient(90deg,#071a30 15%,#071a3099),url(../assets/espacio/andromeda.webp) center/cover;color:#fff1cd;justify-content:center}
+#inicio #lista-modos button:last-child .detalle {color:#f5f3ee;max-width:340px}
+#inicio #lista-modos button:last-child.elegida {outline:3px solid #dba64e;outline-offset:-3px}
+#inicio #lista-modos button:nth-child(5),#inicio #lista-modos button:nth-child(6){grid-column:span 1}
+#inicio .como-se-juega {margin-top:26px;background:transparent;border:1px solid #d7c7a6;padding:0 16px}
+.como-se-juega summary {cursor:pointer;padding:15px 0;font-weight:700}
+@media(max-width:760px){
+ #inicio {padding:0 14px 36px}
+ #inicio .portada {margin:0 -14px 18px;height:clamp(208px,57vw,290px);background-position:35% 43%;border-radius:0 0 20px 20px}
+ #inicio .logo {top:7%;right:1%;width:54%;height:59%}
+ .portada>div {bottom:8%;left:5%}
+ .bienvenida-lema {font-size:.67rem}
+ .repetir-bienvenida {top:8px;left:10px;bottom:auto;right:auto;font-size:.81rem;padding:5px 11px}
+ #inicio #lista-modos {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #inicio #lista-modos button {padding:9px 8px 13px;gap:4px}
+ #inicio .elija {margin:20px 0 13px}
+ #inicio .detalle {font-size:.9rem}
+ #inicio .nombre {font-size:1.16rem}
+ .modo-icono {height:64px;width:92px;font-size:3rem}
+ #lista-modos .elegida .modo-icono {margin-top:12px}
+ #inicio #lista-modos .marca {font-size:.72rem;top:5px;right:5px}
+}
+@media(min-width:761px) and (max-width:930px){#inicio .nombre{font-size:1.1rem}}
+@media(prefers-reduced-motion:reduce){#inicio button{transition:none}}
+/* Una sola lámina transparente con tres ilustraciones de expedición. */
+.modo-icono:is(.arte-paises,.arte-banderas,.arte-espacio) {
+  width:76px; background:url(../assets/exploracion.webp) 0 center/300% 100% no-repeat;
+}
+.modo-icono.arte-banderas {background-position:50% center}
+.modo-icono.arte-espacio {background-position:100% center}
+@media(max-width:760px){
+  .modo-icono:is(.arte-paises,.arte-banderas,.arte-espacio){width:64px}
+}

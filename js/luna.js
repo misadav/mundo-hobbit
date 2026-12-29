@@ -11,9 +11,9 @@
   var KM = R / 1737.4;             // unidades de la escena por kilómetro (radio de la Luna: 1737,4 km)
 
   // Misma foto en varios anchos: primero la liviana, y al acercar se cambia por una con más detalle
-  var RUTA = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Moon_nearside_LRO_5000.jpg/';
+  var RUTA = 'assets/espacio/luna-mapa-';
   var ANCHOS = [1280, 1920, 3840];
-  function foto(ancho) { return RUTA + ancho + 'px-Moon_nearside_LRO_5000.jpg'; }
+  function foto(ancho) { return RUTA + ancho + '.webp'; }
 
   // lat, lon: centro (norte y este positivos). km: diámetro. arriba: el nombre va encima del aro.
   var CRATERES = [
@@ -155,17 +155,26 @@
       }
     });
     formas.sort(function (a, b) { return b.area - a.area; }); // las pequeñas encima
-    var capaFoto = null, crearEl = null, anchoActual = 0;
+    var capaFoto = null, crearEl = null, anchoActual = 0, anchoListo = 0;
 
     function ponerFoto(ancho) {
-      if (!capaFoto || ancho <= anchoActual) return;
+      if (!capaFoto || ancho <= anchoActual) return Promise.resolve();
       anchoActual = ancho;
       var img = crearEl('image', { x: 0, y: 0, width: LADO, height: LADO, 'class': 'foto-luna' });
-      // la foto nueva se pone encima cuando ya cargó; así nunca se ve un hueco
-      img.addEventListener('load', function () { img.classList.add('lista'); });
-      img.addEventListener('error', function () { img.remove(); if (anchoActual === ancho) anchoActual = 0; });
-      img.setAttribute('href', foto(ancho));
       capaFoto.appendChild(img);
+      return window.MundoCarga.imagen(foto(ancho)).then(function () { return window.MundoCarga.svgImagen(img, foto(ancho)); }).then(function () {
+        if (ancho < anchoListo) { img.remove(); return; }
+        anchoListo = ancho;
+        img.classList.add('lista');
+        // Mantiene la foto anterior hasta que llegue la nueva, sin acumular capas de alta resolución.
+        Array.from(capaFoto.querySelectorAll('image.lista')).forEach(function (i) {
+          if (i !== img) i.remove();
+        });
+      }).catch(function (error) {
+        img.remove();
+        if (anchoActual === ancho) anchoActual = anchoListo;
+        throw error;
+      });
     }
 
     return {
@@ -178,13 +187,13 @@
         crear('circle', { cx: R, cy: R, r: R - 1 }, recorte);
         capaFoto = crear('g', { 'clip-path': 'url(#recorte-foto-luna)' }, capa);
         crear('circle', { cx: R, cy: R, r: R, 'class': 'luna-cargando' }, capaFoto);
-        ponerFoto(ANCHOS[0]);
+        return ponerFoto(ANCHOS[0]);
       },
       // px: ancho del disco en la pantalla, con el zoom de ahora
       alAcercar: function (px) {
         var falta = px * (window.devicePixelRatio || 1) * 0.8;
         var ancho = ANCHOS.find(function (a) { return a >= falta; }) || ANCHOS[ANCHOS.length - 1];
-        ponerFoto(ancho);
+        if (anchoListo) ponerFoto(ancho).catch(function () { /* conserva la última foto disponible */ });
         acomodarNombres(px / LADO);
       }
     };
@@ -192,7 +201,7 @@
   function mayuscula(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
   window.MundoLuna = {
-    LUGARES: LUGARES, MAPAS: MAPAS, escena: escena,
+    LUGARES: LUGARES, MAPAS: MAPAS, escena: escena, cargarFoto: function () { return window.MundoCarga.imagen(foto(ANCHOS[0])); }, fotos: ANCHOS.map(foto),
     CREDITO: 'Foto: NASA/GSFC/Universidad Estatal de Arizona, sonda LRO (dominio público)'
   };
 })();

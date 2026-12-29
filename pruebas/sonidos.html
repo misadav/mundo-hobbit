@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="../"><title>Mundo Hobbit · Prueba de sonidos</title>
+<link rel="icon" href="assets/favicon-helicopter-32.png">
+<style>
+*{box-sizing:border-box}html{min-height:100%;background:#103c32;color:#fdf0cc;font-family:system-ui,sans-serif}body{margin:0;min-height:100dvh;background:linear-gradient(#0a2820b8,#0a2820f5),url(bienvenida/assets/arenal.webp) center/cover fixed;padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom))}
+main{max-width:480px;margin:auto;text-align:center}img{width:155px;height:auto;object-fit:contain}h1{font: bold 2rem Georgia,serif;margin:4px 0 8px}p{margin:0 0 18px;line-height:1.45}.muestras{display:grid;grid-template-columns:1fr;gap:10px}button,a{font:inherit;color:inherit}button{border:1px solid #ddba75;background:#164635;color:#fff3d3;border-radius:14px;padding:14px;min-height:56px;cursor:pointer;font-weight:650;text-align:left}button:active{background:#28644e}button small{display:block;font-weight:400;font-size:.87rem;margin-top:2px}button[data-sonido=perfecta]{color:#183b2d;background:#eed39a}button:disabled{opacity:.6;cursor:default}#estado{font-size:.87rem;margin-top:16px;min-height:2.6em}#parar{min-height:44px;text-align:center;width:100%;background:#12352c;margin-top:10px}a{display:inline-block;padding:13px}button:focus-visible,a:focus-visible{outline:3px solid #ffdc85;outline-offset:3px}
+</style>
+</head>
+<body><main><img src="bienvenida/assets/helicopter.webp" alt="Helicóptero de Mundo Hobbit"><h1>Sonidos de la expedición</h1><p>Escucha los cuatro efectos. En las partidas no hay música de fondo.</p>
+<div class="muestras">
+<button data-sonido="acierto">▶ Acierto<small>Una señal de respuesta correcta.</small></button>
+<button data-sonido="error">▶ Intento adicional<small>Una señal suave para volver a intentarlo.</small></button>
+<button data-sonido="fin">▶ Expedición completada<small>Al terminar una partida normal.</small></button>
+<button data-sonido="perfecta">▶ Expedición perfecta<small>El festejo familiar.</small></button>
+</div>
+<button id="parar">Detener sonido</button><p id="estado" role="status" aria-live="polite">Toca un botón para escuchar.</p><a href="./?sin-bienvenida=1">Volver al juego</a>
+</main>
+<script src="js/sonidos.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id);
+window.dispatchEvent(new Event('mundo-hobbit:precarga'));
+let solicitud=0;
+document.querySelectorAll('[data-sonido]').forEach(b=>b.addEventListener('click',async()=>{
+ const n=b.dataset.sonido,token=++solicitud; $('estado').textContent='Preparando el sonido…';
+ const deadline=Date.now()+2500;
+ while(token===solicitud&&Date.now()<deadline){
+   if(MundoSonido.reproducir(n)){ $('estado').textContent='Reproduciendo: '+b.firstChild.textContent.replace('▶ ','');return; }
+   await new Promise(r=>setTimeout(r,60));
+ }
+ if(token===solicitud)$('estado').textContent='No se pudo activar el sonido. Comprueba el volumen y vuelve a tocar.';
+}));
+$('parar').addEventListener('click',()=>{solicitud++;MundoSonido.detener();$('estado').textContent='Sonido detenido.'});
+</script></body></html>

@@ -78,7 +78,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .como-se-juega li { margin: 8px 0; line-height: 1.45; }
 
 /* ---------- Juego ---------- */
-#juego { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+#juego { display: flex; flex-direction: column; height: 100vh; height: var(--alto-visible, 100vh); height: 100dvh; }
 .barra {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   background: var(--verde); color: #fff; padding: 10px 18px; min-height: 76px;
@@ -116,7 +116,14 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 .contenedor-mapa { position: relative; flex: 1; min-height: 0; background: var(--mar); overflow: hidden; }
 #mapa { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }
 #mapa:active { cursor: grabbing; }
-.cargando { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: rgba(140,192,214,.85); }
+/* Pantalla de carga común, incluso en Banderas (que no usa el mapa). */
+.cargando { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(31,47,35,.78); overflow: auto; }
+.panel-carga { width: min(100%, 370px); max-height: 100%; overflow: auto; padding: 22px; display: flex; flex-direction: column; align-items: stretch; gap: 12px; text-align: center; border: 2px solid #e3d7b5; border-radius: 18px; background: var(--papel); color: var(--texto); box-shadow: 0 10px 36px rgba(0,0,0,.24); }
+.panel-carga p { margin: 0; font-size: 1.1rem; line-height: 1.45; }
+.panel-carga .btn { min-height: 48px; }
+.indicador-carga { align-self: center; width: 34px; height: 34px; border: 4px solid #d6dfce; border-top-color: var(--verde); border-radius: 50%; animation: girar-carga .85s linear infinite; }
+@keyframes girar-carga { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .indicador-carga { animation: none; } }
 
 .pie-mapa { display: contents; } /* en el celular es una franja propia; en la compu, los botones van sobre el mapa */
 .zoom .palabra { display: none; }
@@ -226,7 +233,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 
 /* Espacio: fotos reales sobre fondo negro; se toca el astro y aparece su nombre */
 #mapa.modo-espacio .fondo-mar { fill: #03040a; }
-.contenedor-mapa:has(#mapa.modo-espacio) { background: #03040a; }
+.contenedor-mapa.modo-espacio { background: #03040a; }
 .estrella-fondo { fill: #fff; pointer-events: none; }
 .orbita { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
 .foto-astro { pointer-events: none; mix-blend-mode: lighten; }
@@ -273,12 +280,12 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 #mapa.modo-espacio .e3.punto { fill: var(--tercero); } #mapa.modo-espacio .ex.punto { fill: var(--fallado); }
 
 /* Espacio: galaxias y nebulosas (foto real y cuatro botones) */
-.foto-galaxia { opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+.foto-galaxia { opacity: 0; pointer-events: none; }
 .foto-galaxia.lista { opacity: 1; }
 
 /* Relieve: cordilleras y desiertos (zonas) y montañas y volcanes (puntos) */
 #mapa.modo-relieve .fondo-mar { fill: #a9d3e6; }
-.contenedor-mapa:has(#mapa.modo-relieve) .credito { color: rgba(30,40,50,.7); }
+.contenedor-mapa.modo-relieve .credito { color: rgba(30,40,50,.7); }
 .tierra-relieve { fill: #f1e8d2; stroke: #b9a98a; stroke-width: 0.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; pointer-events: none; }
 .fronteras-relieve { fill: none; stroke: rgba(110,90,60,.28); stroke-width: 0.6; vector-effect: non-scaling-stroke; pointer-events: none; }
 .cordillera-fondo { fill: rgba(150,110,70,.28); stroke: none; pointer-events: none; }
@@ -374,7 +381,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 
 /* Espacio: la Luna (foto real; los cráteres llevan un aro y los mares un contorno punteado) */
 .luna-cargando { fill: #1b1c22; pointer-events: none; }
-.foto-luna { opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+.foto-luna { opacity: 0; pointer-events: none; }
 .foto-luna.lista { opacity: 1; }
 .zona-luna { fill: transparent; stroke: rgba(255,236,170,.85); stroke-width: 1.8; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; cursor: pointer; }
 .zona-luna.encima { fill: rgba(255,183,3,.22); stroke: var(--resaltado); stroke-width: 2.5; stroke-dasharray: none; }
@@ -391,7 +398,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 #mapa.modo-espacio .punto.crater-luna.e3 { fill: rgba(240,160,75,.45); stroke: #ffc083; }
 #mapa.modo-espacio .punto.crater-luna.ex { fill: rgba(209,73,91,.5); stroke: #ff8a99; }
 /* el crédito se lee aunque la foto quede debajo al acercar */
-.contenedor-mapa:has(#mapa.modo-espacio) .credito { text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 5px #000; }
+.contenedor-mapa.modo-espacio .credito { text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 5px #000; }
 
 /* tableta: el título se achica un poco para no partirse en varias filas */
 @media (min-width: 761px) and (max-width: 1000px) {
@@ -412,7 +419,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
   /* la página no se mueve ni se agranda por accidente mientras se juega */
   html.jugando body { position: fixed; inset: 0; width: 100%; }
   #juego { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
-  .barra, .aviso, .pie-mapa { touch-action: none; }
+  .barra, .pie-mapa { touch-action: none; }
   button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
   /* menú */
@@ -451,7 +458,8 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
   .pais-buscado { font-size: 1.6rem; line-height: 1.15; padding: 4px 14px; text-align: center; }
 
   /* espacio fijo para el dato, así el mapa no brinca entre una pregunta y otra */
-  .aviso { min-height: 82px; padding: 6px 12px; font-size: 1.1rem; line-height: 1.3; }
+  .aviso { min-height: 82px; max-height: 28%; flex-shrink: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; justify-content: flex-start; justify-content: safe center; padding: 6px 12px; font-size: 1.1rem; line-height: 1.3; }
+  .aviso > span { flex: none; max-width: 100%; }
   .aviso-dato { font-size: 1.05rem; }
   .leyenda { justify-content: center; margin: 0; }
 
@@ -464,7 +472,7 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
   .zoom #btn-centrar { width: auto; padding: 0 14px; font-size: 1.05rem; }
   .zoom .icono { display: none; }
   .zoom .palabra { display: inline; }
-  .credito, .contenedor-mapa:has(#mapa.modo-relieve) .credito, .contenedor-mapa:has(#mapa.modo-espacio) .credito { position: static; text-shadow: none; flex: 1; min-width: 0; font-size: .66rem; line-height: 1.25; color: #6b6150; }
+  .credito, .contenedor-mapa.modo-relieve .credito, .contenedor-mapa.modo-espacio .credito { position: static; text-shadow: none; flex: 1; min-width: 0; font-size: .66rem; line-height: 1.25; color: #6b6150; }
   .punto { stroke-width: 2; }
   /* el parpadeo en pocos pasos: redibujar el mapa en cada cuadro pone lento a un celular viejo */
   .mostrar.pais, .mostrar.punto, .objetivo.pais, .zona-relieve.mostrar, .astro.mostrar, .linea-jugable.mostrar, .zona-luna.mostrar { animation-timing-function: steps(4, jump-none); }
@@ -489,16 +497,16 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
 
 /* Celular acostado: la pregunta y el dato a la izquierda, y el mapa con todo el alto a la derecha */
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
-  #juego { display: grid; grid-template-columns: minmax(212px, 32%) 1fr; grid-template-rows: 0 auto 1fr; }
+  #juego { display: grid; grid-template-columns: minmax(212px, 32%) minmax(0,1fr); grid-template-rows: 0 auto 1fr; }
   #juego.con-opciones { grid-template-rows: 68px auto 1fr; }
   #juego.con-opciones.repasando { grid-template-rows: 40% auto 1fr; }
   .barra { grid-column: 1; grid-row: 1 / 3; align-content: start; }
-  .aviso { grid-column: 1; grid-row: 3; min-height: 0; overflow-y: auto; border-bottom: 0; border-right: 2px solid #eadfb8; touch-action: pan-y; justify-content: safe center; }
+  .aviso { grid-column: 1; grid-row: 3; min-height: 0; max-height: none; overflow-y: auto; border-bottom: 0; border-right: 2px solid #eadfb8; touch-action: pan-y; justify-content: safe center; }
   .contenedor-mapa, .rejilla { grid-column: 2; grid-row: 1 / 4; }
   .con-opciones .contenedor-mapa { grid-row: 2 / 4; }
-  .opciones, .opciones.repaso { grid-column: 2; grid-row: 1; grid-template-columns: repeat(4, 1fr); padding: 5px 8px; gap: 6px; max-height: none; }
+  .opciones, .opciones.repaso { grid-column: 2; grid-row: 1; grid-template-columns: repeat(4, minmax(0,1fr)); padding: 5px 8px; gap: 6px; max-height: none; }
   .opciones.repaso { grid-template-columns: repeat(3, 1fr); }
-  .opcion { min-height: 0; font-size: .95rem; line-height: 1.1; padding: 3px 6px; }
+  .opcion { min-width: 0; min-height: 44px; overflow-wrap: anywhere; font-size: .95rem; line-height: 1.1; padding: 3px 6px; }
   .opciones.repaso .opcion { min-height: 44px; }
 
   .barra { grid-template-columns: 1fr auto; padding: 6px 10px; }
@@ -522,8 +530,8 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
   .zoom button { width: 52px; height: 50px; }
   .zoom #btn-centrar { width: 52px; height: 58px; padding: 0; font-size: .95rem; line-height: 1.1; }
   .credito { display: none; }
-  .contenedor-mapa:has(#mapa.modo-espacio) .credito { display: none; }
-  .con-credito-foto .contenedor-mapa:has(#mapa.modo-espacio) .credito { display: block; position: absolute; left: 8px; right: 80px; bottom: 4px; color: rgba(255,255,255,.75); }
+  .contenedor-mapa.modo-espacio .credito { display: none; }
+  .con-credito-foto .contenedor-mapa.modo-espacio .credito { display: block; position: absolute; left: 8px; right: 80px; bottom: 4px; color: rgba(255,255,255,.75); }
 
   #lista-modos { grid-template-columns: repeat(4, 1fr); }
   .modal { padding: 14px 18px; max-width: 640px; }
@@ -534,4 +542,37 @@ button:focus-visible { outline: 4px solid var(--resaltado); outline-offset: 2px;
   .botones { flex-direction: row; flex-wrap: nowrap; margin-top: 8px; }
   .botones .btn { padding: 4px 8px; font-size: 1.05rem; }
   .festejo { gap: 18px; }
+}
+
+/* El aviso táctil flota sin cambiar el espacio ni mover el mapa al acercarlo. */
+.ayuda-toque {
+  position:absolute; z-index:3; top:8px; left:50%; transform:translateX(-50%);
+  width:max-content; max-width:calc(100% - 24px); padding:8px 14px;
+  color:#fff; background:rgba(35,69,53,.96); border:1px solid #fdf3d8;
+  border-radius:12px; font-size:1rem; font-weight:700; line-height:1.25;
+  text-align:center; box-shadow:0 3px 12px #0003; pointer-events:none;
+}
+
+/* En fotos astronómicas el crédito debe leerse a todo el ancho, no en una
+   columna estrecha al lado del zoom que quite casi todo el alto a la imagen. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .con-credito-foto .pie-mapa { flex-direction: column; gap: 4px; padding: 4px 8px 6px; }
+  .con-credito-foto .contenedor-mapa.modo-espacio .credito { flex: none; width: 100%; text-align: center; }
+  .con-credito-foto .zoom { justify-content: center; width: 100%; }
+}
+
+/* Celulares compactos: conserva una zona espacial útil aun con cuatro nombres
+   largos. El dato curioso completo sigue desplazable, sin tapar la respuesta. */
+@media (max-width: 380px) and (max-height: 680px) and (orientation: portrait) {
+  #juego.con-opciones:not(.repasando) .aviso { min-height: 56px; max-height: 74px; }
+  #juego.con-opciones:not(.repasando) .opciones { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; padding: 5px 8px; }
+  #juego.con-opciones:not(.repasando) .opcion { min-height: 48px; font-size: 1rem; line-height: 1.15; padding: 5px 6px; overflow-wrap: anywhere; }
+  .con-credito-foto .zoom button { height: 44px; }
+}
+
+/* Horizontal estrecho: cuatro opciones en dos filas, sin que el texto fuerce
+   el ancho de la cuadrícula y empuje los botones de zoom fuera del viewport. */
+@media (max-width: 660px) and (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  #juego.con-opciones:not(.repasando) { grid-template-rows: 104px auto 1fr; }
+  #juego.con-opciones:not(.repasando) .opciones { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 4px 6px; }
 }
